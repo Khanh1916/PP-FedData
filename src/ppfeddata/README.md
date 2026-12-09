@@ -14,6 +14,7 @@ together: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). The modules are li
 | `data/preprocess.py` | fit-on-train encoding, `feature_schema.json`, processed arrays (`preprocess`) |
 | `data/normal_extract.py` | round R: the Normal PCAP extracted again with the authors' export settings (two-pass, display filter on the packets sent to the broker), same script, own folder (`extract-normal`) |
 | `data/extraction_check.py` | provenance of the raw data (`check-extraction`): the local files against the Kaggle release, the Normal PCAP-to-CSV extraction (`tools/extract_normal_pcap.py`) against the authors' attack CSV, completeness of the Normal CSV, the authors' export settings reproduced, their weight on the results |
+| `data/phase0.py` | selection experiment, phase 0 (SPEC_DEVIATIONS C.6): an encoding of the 25 attributes that uses no statistic of the data (attribute rule, public ranges from the field widths of pcapng, IPv4/TCP and MQTT, integer fine bins, full MQTT enumerations, is_na flags), and the measurement representation M (66 columns) every arm of `mg-select` is scored in |
 
 ## Checks (Phase 5) — `checks/`
 

@@ -34,5 +34,6 @@ and start it again. Run one file with `python -m pytest -q tests/test_marginal.p
 | `test_compare_published.py` | section 9.13: the redrawn split, binary scoring of saved predictions, only studies read at the source in the table, no second-hand score, no claim that published scores are inflated |
 | `test_split_check.py` | section 9.14: no capture shared by the group draw, one contiguous stretch per capture and no straddling stream in the block draw, the verdict read from the JSON |
 | `test_mg_nodp.py` | round Q1: FedDP-Marginal without DP (exact sums, no epsilon), the plain Flower releases, the grid tap, the round report |
+| `test_phase0.py` | selection experiment, phase 0: the attribute rule gives the 25 columns in CSV order (the later copy of a field exported twice), the public ranges from the field widths, integer fine bins without empty bins, the 66 columns of M, the codes-to-M round trip, the parsing of units and of values outside the specification |
 | `test_docs.py` | the folder READMEs, the architecture documents and `AGENTS.md` name only modules, files and commands that exist |
 | `test_repo_hygiene.py` | no tracked file breaks the rules of `.githooks/pre-commit` (the hook itself is run on every tracked file), and the hook refuses data, run outputs, local files and files over 5 MB |
