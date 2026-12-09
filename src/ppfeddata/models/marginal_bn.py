@@ -60,21 +60,35 @@ def _coarse(F: np.ndarray, maps: Sequence[np.ndarray]) -> np.ndarray:
 def fit(X: np.ndarray, y: np.ndarray, parts: Sequence[np.ndarray], schema: dict[str, Any], eps: float, delta: float, bins: int = 8,
         split: Sequence[float] = mg.SPLIT, noise_share: float | None = None, seed: int = 0, mechanism: str = "skellam", degree: int = 1,
         class_trees: bool = False, class_maps: bool = False, bins_rare: int | None = None, fine: int = mg.FINE, rare_limit: int = 5000) -> BNModel:
-    K = len(parts)
-    share = 1.0 / K if noise_share is None else float(noise_share)
     attrs, k, clip = mg.attributes(schema, fine), len(schema["label_map"]), float(schema["settings"]["clip_sigma"])
-    A = len(attrs)
-    sc = mg.noise_scales(eps, delta, A, split, mechanism)
-    rng = np.random.default_rng([int(seed), 5113])
     Fc = [mg.discretise_fine(X[p], attrs, clip) for p in parts]
     yc = [np.asarray(y[p], dtype=np.int64) for p in parts]
+    return fit_codes(Fc, yc, attrs, k, eps, delta, bins, split, noise_share, seed, mechanism, degree, class_trees, class_maps, bins_rare, fine,
+                     rare_limit, clip)
+
+
+def fit_codes(Fc: Sequence[np.ndarray], yc: Sequence[np.ndarray], attrs: Sequence[mg.Attr], k: int, eps: float | None, delta: float, bins: int = 8,
+              split: Sequence[float] = mg.SPLIT, noise_share: float | None = None, seed: int = 0, mechanism: str = "skellam", degree: int = 1,
+              class_trees: bool = False, class_maps: bool = False, bins_rare: int | None = None, fine: int = mg.FINE, rare_limit: int = 5000,
+              clip: float = 0.0, class_bins=None, scales: dict[str, float] | None = None) -> BNModel:
+    """`fit` on codes that are already discretised (selection experiment, SPEC_DEVIATIONS C.7). `class_bins` (a function of the noisy class
+    sizes `marginal.class_totals` of the `fine` release and of the noise scales, post-processing) gives the coarse bins of each class
+    when `class_maps` is set, in place of the `rare_limit` / `bins_rare` rule; `scales` replaces the noise of `noise_scales`."""
+    K = len(Fc)
+    share = 1.0 / K if noise_share is None else float(noise_share)
+    A = len(attrs)
+    sc = mg.noise_scales(eps, delta, A, split, mechanism) if scales is None else dict(scales)
+    rng = np.random.default_rng([int(seed), 5113])
     pairs = mg.pair_list(A)
 
     # 1. per-class fine histograms
     fine_t = mg._noisy_sum([mg.client_tables("fine", F, yy, attrs, k) for F, yy in zip(Fc, yc)], sc["fine"], share, rng, mechanism)
     n_class = np.maximum(fine_t[0].sum(1), 0.0)                         # noisy class sizes (post-processing)
     pooled = mg.coarse_maps(fine_t, attrs, bins)
-    if class_maps:
+    if class_maps and class_bins is not None:
+        nb = [int(b) for b in class_bins(mg.class_totals(fine_t, attrs), sc)]
+        maps = [mg.coarse_maps([h[c:c + 1] for h in fine_t], attrs, nb[c]) for c in range(k)]
+    elif class_maps:
         nb = [int(bins_rare or bins) if n_class[c] <= rare_limit else int(bins) for c in range(k)]
         maps = [mg.coarse_maps([h[c:c + 1] for h in fine_t], attrs, nb[c]) for c in range(k)]
     else:
@@ -118,7 +132,8 @@ def fit(X: np.ndarray, y: np.ndarray, parts: Sequence[np.ndarray], schema: dict[
     for c in range(k):
         order = struct[c][0]
         tables.append({a: t for a, t in zip(order, ct[c * A:(c + 1) * A])})
-    info = {"eps_target": float(eps), "delta": float(delta), "noise_share": share, "mechanism": mechanism,
+    info = {"eps_target": None if eps is None else float(eps), "delta": float(delta), "noise_share": share,
+            "mechanism": mechanism if eps is not None else "none",
             **mg.privacy_info(sc, A, delta, share, mechanism), "scales": dict(sc), "bins": int(bins), "bins_rare": bins_rare, "split": list(split),
             "degree": int(degree), "class_trees": bool(class_trees), "class_maps": bool(class_maps), "fine": int(fine), "num_clients": K,
             "n_cells": int(sum(t.size for t in fine_t) + sum(t.size for t in pt) + sum(t.size for t in ct)),
@@ -151,7 +166,7 @@ def _fine_loglik(fine, maps, attrs, c: int, F: np.ndarray, C: np.ndarray) -> np.
     for j, at in enumerate(attrs):
         if at.kind != "numeric":
             continue
-        w = np.maximum(fine[j][c], 0.0) + 1e-3
+        w = np.maximum(fine[j][c], 0.0) + mg.FINE_PSEUDO
         Z = np.bincount(maps[j], weights=w)
         out += np.log(w[F[:, j]] / Z[C[:, j]])
     return out
@@ -198,7 +213,7 @@ def sample(model: BNModel, schema: dict[str, Any], class_counts: Sequence[int], 
                 for v in np.unique(C[:, j]):
                     sel = np.flatnonzero(C[:, j] == v)
                     cand = np.flatnonzero(m == v)
-                    w = np.maximum(model.fine[j][c, cand], 0.0) + 1e-3
+                    w = np.maximum(model.fine[j][c, cand], 0.0) + mg.FINE_PSEUDO
                     fine[sel] = cand[mg._draw(np.tile(w / w.sum(), (len(sel), 1)), rng)]
                 raw[rows, at.start] = -model.clip + (fine + rng.random(len(rows))) * (2 * model.clip / at.n_fine)
             elif at.kind == "flag":
@@ -208,3 +223,25 @@ def sample(model: BNModel, schema: dict[str, Any], class_counts: Sequence[int], 
                 lg[np.arange(len(rows)), C[:, j]] = 30.0
                 raw[rows, at.start:at.start + at.width] = lg
     return postprocess(raw, schema, rng, None, y), y
+
+
+def sample_codes(model: BNModel, class_counts: Sequence[int], seed: int, alpha: float = 1.0) -> tuple[np.ndarray, np.ndarray, np.random.Generator]:
+    """The draws of `sample` as fine codes [n, A] for an encoding's own decoder (selection experiment, SPEC_DEVIATIONS C.7)."""
+    rng = np.random.default_rng(seed)
+    k, A = model.n_classes, len(model.attrs)
+    y = np.repeat(np.arange(k), np.asarray(class_counts, dtype=np.int64))
+    F = np.zeros((len(y), A), dtype=np.int64)
+    for c in range(k):
+        rows = np.flatnonzero(y == c)
+        if not len(rows):
+            continue
+        C = np.zeros((len(rows), A), dtype=np.int64)
+        for a in model.order[c]:
+            t = np.maximum(model.tables[c][a], 0.0) + alpha
+            p = t / t.sum(-1, keepdims=True)
+            par = model.parents[c][a]
+            pr = p[tuple(C[:, q] for q in par)] if par else np.tile(p, (len(rows), 1))
+            C[:, a] = mg._draw(pr, rng)
+        for j, at in enumerate(model.attrs):
+            F[rows, j] = mg.refine_fine(C[:, j], np.full(len(rows), c), model.maps[c][j], model.fine[j], k, rng) if at.kind == "numeric" else C[:, j]
+    return F, y, rng

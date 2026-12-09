@@ -39,6 +39,18 @@ import numpy as np
 FINE = 64
 SPLIT = (0.3, 0.1, 0.6)          # share of rho for the fine, pairs and edges releases
 
+# Numerical constants (SPEC_DEVIATIONS C.4 (g)): module names so that `mg_select.check_constants` can move each by a factor of 100 up and
+# down and show that the tree, the tables and epsilon do not change in any reported digit.
+MI_PSEUDO = 1e-3                 # added to every cell before the mutual information
+FINE_PSEUDO = 1e-3               # added to the within-bin weights of the fine histogram when a coarse value is refined
+CDF_PSEUDO = 1e-9                # added to the pooled fine histogram before its quantiles
+IPF_PSEUDO = 1e-9                # added to the target margins of the raking
+IPF_FLOOR = 1e-12                # floor of a margin in the raking
+IPF_ITERS = 50                   # raking iterations
+FUSED_ALPHA = 1e-6               # pseudo-count of the sampler after fusion (the tables are already smoothed)
+BISECT_LO = 1e-8                 # lower start of the bisection of `skellam_mus`
+BISECT_TOL = 1e-6                # relative tolerance of that bisection
+
 
 # --------------------------------------------------------------------------------------------------
 # Accounting
@@ -88,7 +100,7 @@ def skellam_mus(eps: float, delta: float, sizes: Sequence[int], split: Sequence[
     """Variance per cell of every release: mu_r = rows^2 m_r / (2 t s_r) (the Gaussian split of rho), with the largest t (least noise) whose
     composed Skellam epsilon is <= eps."""
     mus = lambda t: [rows ** 2 * m / (2.0 * t * s) for m, s in zip(sizes, split)]          # noqa: E731
-    lo, hi = 1e-8, rho_from_eps(eps, delta)
+    lo, hi = BISECT_LO, rho_from_eps(eps, delta)
     while skellam_eps(list(zip(sizes, mus(hi))), delta, rows) <= eps:
         lo, hi = hi, hi * 2
     for _ in range(60):
@@ -97,7 +109,7 @@ def skellam_mus(eps: float, delta: float, sizes: Sequence[int], split: Sequence[
             lo = mid
         else:
             hi = mid
-        if hi - lo < 1e-6 * hi:
+        if hi - lo < BISECT_TOL * hi:
             break
     return mus(lo)
 
@@ -151,7 +163,7 @@ def coarse_maps(fine_hist: list[np.ndarray], attrs: Sequence[Attr], bins: int) -
         if a.kind != "numeric":
             out.append(np.arange(a.n_fine))
             continue
-        p = np.maximum(h.sum(0), 0.0) + 1e-9                    # pooled over classes
+        p = np.maximum(h.sum(0), 0.0) + CDF_PSEUDO              # pooled over classes
         cdf = np.cumsum(p) / p.sum()
         cut = np.searchsorted(cdf, np.arange(1, bins) / bins, side="left")
         m = np.zeros(a.n_fine, dtype=np.int64)
@@ -260,13 +272,13 @@ def fused_marginals(model: "MarginalModel") -> list[np.ndarray]:
     return out
 
 
-def _ipf(J: np.ndarray, r: np.ndarray, c: np.ndarray, iters: int = 50) -> np.ndarray:
+def _ipf(J: np.ndarray, r: np.ndarray, c: np.ndarray, iters: int | None = None) -> np.ndarray:
     """Rake a non-negative table to row sums r and column sums c (c rescaled to the total of r)."""
-    r = r + 1e-9
-    c = (c + 1e-9) * (r.sum() / (c.sum() + 1e-9))
-    for _ in range(iters):
-        J = J * (r / np.maximum(J.sum(1), 1e-12))[:, None]
-        J = J * (c / np.maximum(J.sum(0), 1e-12))[None, :]
+    r = r + IPF_PSEUDO
+    c = (c + IPF_PSEUDO) * (r.sum() / (c.sum() + IPF_PSEUDO))
+    for _ in range(IPF_ITERS if iters is None else iters):
+        J = J * (r / np.maximum(J.sum(1), IPF_FLOOR))[:, None]
+        J = J * (c / np.maximum(J.sum(0), IPF_FLOOR))[None, :]
     return J
 
 
@@ -303,7 +315,7 @@ def refine(model: "MarginalModel", alpha: float = 1.0, fuse: bool = False, root:
             J = np.maximum(t, 0.0) + alpha
             tabs.append(np.stack([_ipf(J[:, :, c], fm[a][:, c], fm[b][:, c]) for c in range(k)], 2))
         m.edge_tables = tabs
-        m.info["alpha"] = 1e-6
+        m.info["alpha"] = FUSED_ALPHA
     else:
         m.info["alpha"] = float(alpha)
     m.info["refine"] = {"alpha": float(alpha), "fuse": bool(fuse), "root": root}
@@ -311,7 +323,7 @@ def refine(model: "MarginalModel", alpha: float = 1.0, fuse: bool = False, root:
 
 
 def mutual_information(t: np.ndarray) -> float:
-    p = np.maximum(t, 0.0) + 1e-3
+    p = np.maximum(t, 0.0) + MI_PSEUDO
     p /= p.sum()
     pi, pj = p.sum(1, keepdims=True), p.sum(0, keepdims=True)
     return float((p * np.log(p / (pi * pj))).sum())
@@ -417,15 +429,28 @@ def fit(X: np.ndarray, y: np.ndarray, parts: Sequence[np.ndarray], schema: dict[
     (distributed); 1.0 -> local DP. `mechanism`: "gaussian" (O3.1) or "skellam" (O2: integer noise, exact under SecAgg).
     Follow-up round: `rows` = records per protected unit after capping (group DP; the caller caps the data), `honest_t` = each client adds
     1/t of the variance so that the target epsilon holds with t honest clients. Round Q1: `eps` None = no DP (exact sums)."""
-    K = len(parts)
-    share = 1.0 / honest_t if honest_t else (1.0 / K if noise_share is None else float(noise_share))
     attrs, k, clip = attributes(schema), len(schema["label_map"]), float(schema["settings"]["clip_sigma"])
-    A = len(attrs)
-    sc = noise_scales(eps, delta, A, split, mechanism, rows)
-    rng = np.random.default_rng([int(seed), 4241])
     Fc = [discretise_fine(X[p], attrs, clip) for p in parts]
     yc = [np.asarray(y[p], dtype=np.int64) for p in parts]
-    fine = _noisy_sum([client_tables("fine", F, yy, attrs, k) for F, yy in zip(Fc, yc)], sc["fine"], share, rng, mechanism)
+    return fit_codes(Fc, yc, attrs, k, eps, delta, bins, split, noise_share, seed, mechanism, rows, honest_t, clip)
+
+
+def fit_codes(Fc: Sequence[np.ndarray], yc: Sequence[np.ndarray], attrs: Sequence[Attr], k: int, eps: float | None, delta: float, bins: int = 8,
+              split: Sequence[float] = SPLIT, noise_share: float | None = None, seed: int = 0, mechanism: str = "gaussian", rows: int = 1,
+              honest_t: int | None = None, clip: float = 0.0, scales: dict[str, float] | None = None,
+              fine_tables: Sequence[np.ndarray] | None = None) -> MarginalModel:
+    """`fit` on codes that are already discretised (one [n_k, A] matrix of fine values per client, for any encoding; selection experiment,
+    SPEC_DEVIATIONS C.7). `scales` replaces the noise of `noise_scales` (a sequential split of the budget, C.7); `fine_tables` is a
+    Release 1 already made with noise `scales["fine"]` (the sequential rule of C.4 H7), used instead of a new one."""
+    K = len(Fc)
+    share = 1.0 / honest_t if honest_t else (1.0 / K if noise_share is None else float(noise_share))
+    A = len(attrs)
+    sc = noise_scales(eps, delta, A, split, mechanism, rows) if scales is None else dict(scales)
+    rng = np.random.default_rng([int(seed), 4241])
+    if fine_tables is None:
+        fine = _noisy_sum([client_tables("fine", F, yy, attrs, k) for F, yy in zip(Fc, yc)], sc["fine"], share, rng, mechanism)
+    else:
+        fine = [np.asarray(t, dtype=np.float64) for t in fine_tables]
     maps = coarse_maps(fine, attrs, bins)
     pt = _noisy_sum([client_tables("pairs", F, yy, attrs, k, maps) for F, yy in zip(Fc, yc)], sc["pairs"], share, rng, mechanism)
     W = mi_matrix(pt, A)
@@ -481,7 +506,7 @@ def sample(model: MarginalModel, schema: dict[str, Any], class_counts: Sequence[
                 for v in np.unique(C[y == c, j]):
                     rows = np.flatnonzero((y == c) & (C[:, j] == v))
                     cand = np.flatnonzero(m == v)
-                    w = np.maximum(model.fine[j][c, cand], 0.0) + 1e-3
+                    w = np.maximum(model.fine[j][c, cand], 0.0) + FINE_PSEUDO
                     fine[rows] = cand[_draw(np.tile(w / w.sum(), (len(rows), 1)), rng)]
             width = 2 * model.clip / at.n_fine
             raw[:, at.start] = -model.clip + (fine + rng.random(n)) * width
@@ -494,3 +519,43 @@ def sample(model: MarginalModel, schema: dict[str, Any], class_counts: Sequence[
     # like the CVAE decoder output, the numeric columns are encoded values; postprocess decodes and re-encodes them (integer rounding,
     # raw bounds, is_na consistency)
     return postprocess(raw, schema, rng, None, y), y
+
+
+def sample_codes(model: MarginalModel, class_counts: Sequence[int], seed: int, alpha: float | None = None) -> tuple[np.ndarray, np.ndarray, np.random.Generator]:
+    """The draws of `sample`, returned as fine codes [n, A] (numeric: fine bin; flags and categories: value) for an encoding's own decoder
+    (selection experiment, SPEC_DEVIATIONS C.7); also returns the generator so the decoder continues the same stream."""
+    alpha = model.info.get("alpha", 1.0) if alpha is None else alpha
+    rng = np.random.default_rng(seed)
+    k, A = model.n_classes, len(model.attrs)
+    y = np.repeat(np.arange(k), np.asarray(class_counts, dtype=np.int64))
+    n = len(y)
+    C = np.zeros((n, A), dtype=np.int64)
+    C[:, model.info.get("root", 0)] = _draw(_probs(model.root_table, alpha, 0)[:, y].T, rng)
+    for (a, b), t in zip(model.edges, model.edge_tables):
+        C[:, b] = _draw(_probs(t, alpha, 1)[C[:, a], :, y], rng)
+    F = C.copy()
+    for j, at in enumerate(model.attrs):
+        if at.kind == "numeric":
+            F[:, j] = refine_fine(C[:, j], y, model.maps[j], model.fine[j], k, rng)
+    return F, y, rng
+
+
+def refine_fine(coarse: np.ndarray, y: np.ndarray, m: np.ndarray, fine_hist: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
+    """A coarse value -> a fine bin, drawn with the class's noisy fine histogram inside the coarse bin (as `sample`)."""
+    fine = np.zeros(len(coarse), dtype=np.int64)
+    for c in range(k):
+        for v in np.unique(coarse[y == c]):
+            rows = np.flatnonzero((y == c) & (coarse == v))
+            cand = np.flatnonzero(m == v)
+            w = np.maximum(fine_hist[c, cand], 0.0) + FINE_PSEUDO
+            fine[rows] = cand[_draw(np.tile(w / w.sum(), (len(rows), 1)), rng)]
+    return fine
+
+
+def class_totals(fine: Sequence[np.ndarray], attrs: Sequence[Attr]) -> np.ndarray:
+    """Noisy class sizes from Release 1 (post-processing): the class totals of the tables of the flags and categorical attributes
+    (which do not depend on B_fine), combined with weights inversely proportional to their noise variance (number of cells), clipped
+    at 0 (SPEC_DEVIATIONS C.4 (a))."""
+    tabs = [t for t, a in zip(fine, attrs) if a.kind != "numeric"]
+    w = np.array([1.0 / t.shape[1] for t in tabs])
+    return np.maximum(sum(wi * t.sum(1) for wi, t in zip(w, tabs)) / w.sum(), 0.0)
