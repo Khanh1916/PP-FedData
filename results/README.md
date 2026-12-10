@@ -15,6 +15,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `recommend.md`, `recommend.html` | `recommend` | which configuration for which deployment requirement; the HTML page has the same filters |
 | `scorecard.md` | `scorecard` | every configuration on every metric and the Pareto front |
 | `privacy_units.md` | `privacy-units` | group-level DP (stream, capture) and honest-client threshold of FedDP-Marginal |
+| `mg_select.md` | `mg-select --stage report` | how every number of FedDP-Marginal is chosen, at the points run (SPEC_DEVIATIONS C.2-C.13): the configuration each arm chose, comparisons on test (bootstrap over rows and over whole TCP streams), stop references, forest settings, search paths, privacy of the selection, hypotheses |
 | `mg_nodp.md` | `mg-nodp` | FedDP-Marginal without DP, plain and through SecAgg+: the protection matrix, the cost of DP and of SecAgg+, the attack |
 | `compare_published.md` | `compare-published` | published results on this dataset, the closest binary tasks, what the split and the identifier columns do to the score, how each study was read |
 | `split_check.md` | `split-check` | the real-data IDS with NORMAL and BCF tested on unseen captures or on blocks of their training captures, rows drawn and scores per seed |
@@ -42,6 +43,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `scorecard.json`, `scorecard_baseline.json` | `scorecard`, `scorecard --freeze-baseline` | scorecard rows and the frozen reference of the optimisation round |
 | `recommend.json` | `recommend` | requirement, front and pick of every example scenario |
 | `privacy_units.json` | `privacy-units` | rows of the P1 tables |
+| `mg_select.json` | `mg-select --stage report` | every number of `reports/mg_select.md`, the path of every search (each configuration scored) and the rule each seed computed from its Release 1 |
 | `mg_nodp.json` | `mg-nodp` | rows and paired comparisons of round Q1 (section 9.12 of the report) |
 | `compare_published.json` | `compare-published` | the protocol measurement per seed and the binary scores behind section 9.13 of the report (no ledger row) |
 | `split_check.json` | `split-check` | the scores per seed behind section 9.14 of the report (no ledger row) |
@@ -63,6 +65,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `partition_alpha0.5_seed0.png`, `fl_convergence.png` | `b3` | class share per client, FL convergence |
 | `utility_privacy_m1.png`, `utility_privacy_m1_tuned.png` | `m1`, `m1 --tuned` | utility against epsilon for M1 |
 | `secagg_checks.png` | `secagg-report` | secure vs plain aggregation per round |
+| `mg_select_bins.png`, `mg_select_bins.pdf` | `mg-select --stage report` | validation macro-F1 in the last sweep of the fine and the coarse bins of each search, with the threshold of the one-standard-error rule |
 
 ## Data descriptions and reproducibility
 
