@@ -99,7 +99,7 @@ flowchart TB
 | Liên kết | Phase 8-10, O2-O4, P1 | `partition.py`, `fl/*`, `group_dp.py` | tập train đã xử lý | `data/partitions/`, `artifacts/<config>_<seed>/` |
 | Bộ sinh | Phase 7-10, O1-O3 | `models/cvae.py`, `models/train.py`, `models/generate.py`, `models/marginal.py`, `models/marginal_bn.py` | dữ liệu hoặc bảng của client | `synthetic.npz`, tệp mô hình |
 | Đánh giá | từ Phase 6 | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | dữ liệu sinh, val / test thật | `results/runs.csv`, `artifacts/<run_id>/preds/` |
-| Điều phối thí nghiệm | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | các lần chạy, `configs/best_*.yaml` |
+| Điều phối thí nghiệm | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | các lần chạy, `configs/best_*.yaml` |
 | Phân tích | Phase 11-12, O0, O4 | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py` | sổ chạy, dự đoán, kết quả JSON | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
 | Bàn giao | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `package.py` | mọi thứ trong `results/` | khối README, demo, `dod_checklist.md`, `results/repro/` |
 
@@ -178,7 +178,7 @@ flowchart LR
 src/ppfeddata/
   cli.py                 một điểm vào, mỗi bước một lệnh con (import khi cần)
   utils.py               đọc cấu hình, seed, hash, log
-  data/                  Phase 1-4: inventory, harmonize, split_sample, parse_multi, preprocess; extraction_check (nguồn gốc dữ liệu)
+  data/                  Phase 1-4: inventory, harmonize, split_sample, parse_multi, preprocess; extraction_check (nguồn gốc dữ liệu); phase0 (thí nghiệm chọn thiết lập)
   checks/                Phase 5: kiểm tra rò rỉ và báo cáo
   eval/                  Phase 6: baselines, utility, fidelity, privacy, overhead, stats, compare, dp_check, runs, taug_rare
   models/                cvae, train, generate, b2, benchmark (CVAE); marginal, marginal_bn (FedDP-Marginal)
@@ -190,6 +190,7 @@ src/ppfeddata/
   privacy_units.py       DP mức nhóm và ngưỡng client trung thực (P1)
   ids_followup.py        tuỳ chọn phía IDS, tăng cường cục bộ (P2)
   mg_nodp.py             FedDP-Marginal không DP, thường và qua SecAgg+ (Q1)
+  mg_select.py           cách chọn mọi con số của FedDP-Marginal, mã hoá phase 0 so với mã hoá gộp (C.2-C.13)
   compare_published.py   kết quả đã công bố trên bộ dữ liệu này, ảnh hưởng của cách đánh giá (mục 9.13)
   split_check.py         kiểm tra trên cùng capture so với capture chưa thấy (mục 9.14)
   robustness.py, sensitivity.py   liên kết khác, cách chia khác

@@ -99,7 +99,7 @@ flowchart TB
 | Federation | Phases 8-10, O2-O4, P1 | `partition.py`, `fl/*`, `group_dp.py` | processed train split | `data/partitions/`, `artifacts/<config>_<seed>/` |
 | Generators | Phases 7-10, O1-O3 | `models/cvae.py`, `models/train.py`, `models/generate.py`, `models/marginal.py`, `models/marginal_bn.py` | client data or tables | `synthetic.npz`, model files |
 | Evaluation | Phase 6 onward | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | synthetic data, real val / test | `results/runs.csv`, `artifacts/<run_id>/preds/` |
-| Experiment control | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | runs, `configs/best_*.yaml` |
+| Experiment control | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | runs, `configs/best_*.yaml` |
 | Analysis | Phases 11-12, O0, O4 | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py` | ledger, predictions, JSON results | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
 | Delivery | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `package.py` | everything in `results/` | README blocks, demo, `dod_checklist.md`, `results/repro/` |
 
@@ -178,7 +178,7 @@ flowchart LR
 src/ppfeddata/
   cli.py                 one entry point, one sub-command per stage (lazy imports)
   utils.py               config loading, seeding, hashing, logging
-  data/                  Phases 1-4: inventory, harmonize, split_sample, parse_multi, preprocess; extraction_check (provenance)
+  data/                  Phases 1-4: inventory, harmonize, split_sample, parse_multi, preprocess; extraction_check (provenance); phase0 (selection experiment)
   checks/                Phase 5: leakage checks and report
   eval/                  Phase 6: baselines, utility, fidelity, privacy, overhead, stats, compare, dp_check, runs, taug_rare
   models/                cvae, train, generate, b2, benchmark (CVAE); marginal, marginal_bn (FedDP-Marginal)
@@ -190,6 +190,7 @@ src/ppfeddata/
   privacy_units.py       group-level DP and honest-client threshold (P1)
   ids_followup.py        IDS-side options, local augmentation (P2)
   mg_nodp.py             FedDP-Marginal without DP, plain and through SecAgg+ (Q1)
+  mg_select.py           how every number of FedDP-Marginal is chosen, phase-0 encoding against the pooled one (C.2-C.13)
   compare_published.py   published results on this dataset, effect of the evaluation protocol (section 9.13)
   split_check.py         testing on the same capture against unseen captures (section 9.14)
   robustness.py, sensitivity.py   other federations, other splits
