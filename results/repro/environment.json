@@ -1,6 +1,6 @@
 {
   "python": "3.13.5",
-  "platform": "Windows-11-10.0.26200-SP0",
+  "platform": "Windows-11-10.0.26300-SP0",
   "machine": "AMD64",
   "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
   "libraries": {
@@ -22,7 +22,7 @@
     "pytest": "9.1.1",
     "psutil": "7.2.2"
   },
-  "git_commit": "a5437cfb54eba61515143b36852e337723914bd9",
+  "git_commit": "c4dcdcef10747bc66ea88ed6234869f83e6a18e5",
   "git_dirty": false,
   "config_hash": "8c86c0b143d4",
   "label_mode": "6class",

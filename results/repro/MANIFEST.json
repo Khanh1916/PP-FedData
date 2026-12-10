@@ -1,6 +1,6 @@
 {
   "label_mode": "6class",
-  "git_commit": "a5437cfb54eba61515143b36852e337723914bd9",
+  "git_commit": "c4dcdcef10747bc66ea88ed6234869f83e6a18e5",
   "files": {
     "results/runs.csv": {
       "sha256": "0a340e9a93b779b703c1923b71dfffb6e1a8f61be290ad1efa23cc80923d7ff3",
@@ -31,11 +31,11 @@
       "bytes": 2337
     },
     "results/repro/pip_freeze.txt": {
-      "sha256": "7676e70bbda39849435c50983261a6471367c7cf7ceb141bfa0267d29ec07f87",
-      "bytes": 4891
+      "sha256": "9d31a0846b3850fa1eb53bf4af4b9813588894b6a1696a44374015de970103dd",
+      "bytes": 4947
     },
     "results/repro/environment.json": {
-      "sha256": "9c947c872fde594e5447ca725f68674868c6260b851044d33029de725bb26835",
+      "sha256": "d46f9501167f214386244b176c338bab01fd2c47f43f3a212ab971c6002d0cf7",
       "bytes": 807
     },
     "results/repro/configs/best_cvae.yaml": {
