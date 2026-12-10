@@ -42,6 +42,7 @@ demucs==4.1.0
 denoiser==0.1.5
 diffq-fixed==0.2.4
 einops==0.8.2
+et_xmlfile==2.0.0
 fastapi==0.138.2
 faster-whisper==1.2.1
 fastjsonschema==2.22.2
@@ -132,6 +133,7 @@ onnx2torch-py313==1.6.0
 onnxruntime==1.32.0
 opacus==1.6.0
 opencv-python==4.13.0.92
+openpyxl==3.1.5
 opt_einsum==3.4.0
 optuna==5.0.0
 packaging==25.0
@@ -164,6 +166,7 @@ pyphen==0.17.2
 pystoi==0.4.1
 pytest==9.1.1
 python-dateutil==2.9.0.post0
+python-docx==1.2.0
 python-dotenv==1.2.3
 python-liquid==3.0.0
 python-multipart==0.0.32
