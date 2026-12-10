@@ -198,6 +198,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("split-check", help="Section 9.14: the real-data IDS with the classes that have several captures redrawn by whole capture or by block of the same capture, to measure how much testing on the same capture moves the score -> results/split_check.json, results/reports/split_check.md (no ledger row)")
     p_nd = sub.add_parser("mg-nodp", help="Round Q1: FedDP-Marginal without DP, through Flower SecAgg+ (MGs-nodp) and in plain Flower rounds (MGp-nodp); bins chosen on validation (3 seeds), 3 seeds each, membership attack -> configs/best_marginal_nodp.yaml, results/runs.csv, results/mia_marginal.json, results/reports/mg_nodp.md")
     p_nd.add_argument("--stage", choices=["all", "search", "final", "mia", "report"], default="all")
+    p_ms = sub.add_parser("mg-select", help="Selection experiment (SPEC_DEVIATIONS C.2-C.10): FedDP-Marginal with the pooled encoding and the phase-0 encoding, each chosen on the pooled validation split, by a federated selection and by the Release-1 rule; 18 seeds, one-standard-error rule, epsilon grid by stop rules, test once. Stages: plan (counts, runs nothing), measure, rf, pilot (epsilon 1), select, hyp-n, hyp-block, test, checks, report -> <work_dir>/mg_select/, results/mg_select.json, results/reports/mg_select.md (no ledger row)")
+    p_ms.add_argument("--stage", choices=["plan", "measure", "rf", "pilot", "select", "hyp-n", "hyp-block", "test", "checks", "report"], default="plan")
+    p_ms.add_argument("--approve", action="store_true", help="needed by every stage that trains generators beyond `measure`: a person has read the plan and approved the cost")
+    p_ms.add_argument("--workers", type=int, default=None, help="parallel seed processes (default: CPU count / 4)")
+    p_ms.add_argument("--encs", nargs="+", choices=["PO", "P0"], default=["PO", "P0"])
     p_if = sub.add_parser("ids-followup", help="Follow-up round P2: IDS-side options on synthetic data (all rows, class-probability weights chosen on validation) and local augmentation at each client -> results/ids_followup.json, results/reports/ids_followup.md")
     p_if.add_argument("--items", nargs="+", choices=["5", "6"], default=["5", "6"])
     p_tr = sub.add_parser("taug-rare", help="Optimisation round: TAugR = real data + synthetic rows for the rare classes only, ratio chosen on validation (seed 0), from the saved synthetic sets of the scorecard generators -> results/runs.csv (`<prefix>-TAugR-<clf>`); run `aggregate` and `scorecard` after it")
@@ -599,6 +604,63 @@ def main(argv: list[str] | None = None) -> None:
         out = nd.report(c)
         logger.info("Q1: bins %s, SecAgg+ cost %s, same release %s", out["bins"], out["secagg_cost"], out["same_release"])
 
+    def cmd_mg_select(a):
+        import json as _json
+
+        import logging as _logging
+
+        from ppfeddata import mg_select as ms
+        c = load_config(a.config)
+        # every stage also logs to <work_dir>/mg_select/run.log, next to state.json: a stage stopped midway is resumed by running the
+        # same command again (each evaluation is cached and the state is saved after each step)
+        log_path = ms.state_path(c).parent / "run.log"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        fh = _logging.FileHandler(log_path, encoding="utf-8")
+        fh.setFormatter(_logging.Formatter("%(asctime)s | %(name)s | %(levelname)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S"))
+        _logging.getLogger("ppfeddata").addHandler(fh)
+        heavy = {"rf", "pilot", "select", "hyp-n", "hyp-block", "test", "checks"}
+        if a.stage in heavy and not a.approve:
+            logger.error("mg-select --stage %s trains generators: read `mg-select --stage plan` first, then pass --approve", a.stage)
+            sys.exit(2)
+        if a.stage == "plan":
+            out = ms.plan(c, timing=ms.load_state(c).get("timing"))
+            p = ms.state_path(c).parent / "plan.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(_json.dumps(out, indent=1, default=str), encoding="utf-8")
+            print(ms.plan_text(out))
+            return
+        # the memory budget that the rows' upper limit and the forest's chunk of trees follow is recorded at the first stage and reused on
+        # every later stage and resume, so they do not depend on the memory free at the moment (SPEC_DEVIATIONS C.8 (d), C.9)
+        st0 = ms.load_state(c)
+        runner = ms.Runner(c, workers=a.workers, memory_budget=st0.get("memory_budget_bytes"))
+        if "memory_budget_bytes" not in st0:
+            st0["memory_budget_bytes"] = runner.memory_budget
+            ms.save_state(c, st0)
+        logger.info("mg-select: memory budget %.2f GB (recorded in the state)", runner.memory_budget / 2 ** 30)
+        if a.stage == "measure":
+            st = ms.load_state(c)
+            st["timing"] = ms.measure(c, runner)
+            ms.save_state(c, st)
+            print(_json.dumps(st["timing"], indent=1, default=str))
+        elif a.stage == "rf":
+            ms.run_rf(c, runner)
+        elif a.stage == "pilot":
+            ms.run_pilot(c, runner, a.encs)
+        elif a.stage == "select":
+            ms.run_select(c, runner, a.encs)
+        elif a.stage == "hyp-n":
+            ms.run_hyp_n(c, runner, a.encs)
+        elif a.stage == "hyp-block":
+            ms.run_hyp_block(c, runner, a.encs)
+        elif a.stage == "test":
+            ms.run_test(c, runner)
+        elif a.stage == "checks":
+            ms.run_checks(c, runner)
+        elif a.stage == "report":
+            out = ms.report(c, runner)
+            logger.info("mg-select report: %s", out.get("paths"))
+        logger.info("mg-select %s: %d configurations run (%d seed runs, %.0f s)", a.stage, runner.n_eval, runner.n_seed_runs, runner.seconds)
+
     def cmd_compare_published(a):
         from ppfeddata.compare_published import run
         out = run(load_config(a.config))
@@ -684,6 +746,7 @@ def main(argv: list[str] | None = None) -> None:
         "ids-followup": cmd_ids_followup,
         "privacy-units": cmd_privacy_units,
         "mg-nodp": cmd_mg_nodp,
+        "mg-select": cmd_mg_select,
         "compare-published": cmd_compare_published,
         "split-check": cmd_split_check,
         "check-extraction": cmd_check_extraction,
