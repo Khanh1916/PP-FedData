@@ -81,7 +81,10 @@ python -m pytest -q tests/test_marginal.py   # one file
 - Choices (hyper-parameters, configurations, routes) are made on validation, never on test.
 - Report limitations as they are (for example C2ST near 1.0, membership attacks at chance, tuning on non-private data).
   Do not claim that synthetic data improve the IDS, that the attacks show a measured privacy benefit, or that the method is
-  novel. A claim about the literature needs sources that were actually read, and must say the search was not systematic.
+  novel. A claim about the literature needs sources that were actually read, and is bounded by the search behind it. Call
+  a search systematic only when its protocol, strings, run dates, criteria and counts per stage are recorded (the thesis
+  searches of 2026-12-10 and 2026-12-11 are in `Latex_FinalCapstone/analysis/literature_search/`), and state what it did not reach
+  (sources not searched, full texts not read). A claim from any other search must say the search was not systematic.
 - When writing about the data, say the Normal PCAP was extracted with the authors' export settings; do not say the group
   "filtered" the data.
 
