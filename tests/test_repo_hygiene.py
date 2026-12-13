@@ -52,7 +52,7 @@ def test_no_tracked_file_breaks_the_pre_commit_rules():
 def test_the_hook_refuses_data_outputs_and_local_files_and_lets_the_placeholders_through():
     bad = ["data/x.npz", "artifacts/run/model.pt", "results/runs.CSV", "configs/local.yaml", "Latex_FinalCapstone/main.tex", "CLAUDE.local.md",
            ".claude/settings.local.json", "notes/table.parquet"]
-    ok = ["data/README.md", "artifacts/.gitkeep", "AGENTS.md"]
+    ok = ["data/README.md", "artifacts/.gitkeep", "AGENTS.md", "literature_search/A_extraction.csv"]
     r = _run_hook(bad + ok)
     assert r.returncode == 1
     for p in bad:

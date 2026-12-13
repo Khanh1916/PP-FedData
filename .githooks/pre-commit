@@ -28,6 +28,7 @@ while IFS= read -r path; do
     [ -z "$path" ] && continue
     case "$path" in
         data/README.md|data/.gitkeep|artifacts/README.md|artifacts/.gitkeep) ;;
+        literature_search/*.csv) ;;   # extraction tables of the literature search: records of the search, not data of the study
         data/*|artifacts/*|data_v1/*|artifacts_v1/*) refuse "$path" "data or run output"; continue ;;
         configs/local.yaml) refuse "$path" "machine-specific config"; continue ;;
         Latex_FinalCapstone/*|ghi_chu_hoc/*) refuse "$path" "local working file of the team"; continue ;;
