@@ -91,6 +91,7 @@ Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ
 | chọn cấu hình cho một triển khai | [results/reports/recommend.md](results/reports/recommend.md), trang tương tác `results/reports/recommend.html` (tải về rồi mở), trang 3 của demo |
 | biết các luật công việc tuân theo | [docs/PP-FedData_Implementation_Spec.vi.md](docs/PP-FedData_Implementation_Spec.vi.md) |
 | biết vì sao có chỗ khác spec, kèm bằng chứng | [docs/SPEC_DEVIATIONS.vi.md](docs/SPEC_DEVIATIONS.vi.md) |
+| xem các nhận định về công trình trước được tìm kiếm thế nào: protocol, bản ghi, sàng lọc, số đếm ở từng bước | [literature_search/README.md](literature_search/README.md) |
 | kiểm tra nguồn gốc dữ liệu thô | [results/reports/data_provenance.md](results/reports/data_provenance.md), mục "Nguồn gốc dữ liệu" bên dưới |
 | chạy lại toàn bộ | Cài đặt, Dữ liệu, Chạy từng Phase, Tái lập (bên dưới) |
 
@@ -334,6 +335,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | O3 | vòng tối ưu: bộ sinh thứ hai = bảng đếm biên có DP theo kiểu liên bang với cây Chow-Liu (ba lần công bố bảng đếm, cộng qua tổng hợp an toàn, nhiễu Gauss chia cho các client hoặc cục bộ); tìm lưới số bin thô × cách chia ngân sách theo từng epsilon trên val, sau đó mọi seed thành `MGd-eps<e>` (phân tán) và `MGl-eps<e>` (cục bộ) | `python -m ppfeddata.cli tune-marginal` (sau đó `python -m ppfeddata.cli tune-marginal --final`) | `configs/best_marginal.yaml`, `results/runs.csv` |
 | O3 | vòng tối ưu: các tuỳ chọn của FedDP-Marginal (mạng Bayes theo lớp: bậc 2, cấu trúc riêng mỗi lớp, bin riêng mỗi lớp, số bin mịn, cách chia ngân sách), thử từng cái rồi ghép các cái thắng, chấm bằng trung bình 3 seed trên val; chỉ giữ khi hơn cây quá độ lệch seed | `python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |
 | O3 | vòng tối ưu: tấn công suy luận thành viên khi có các bảng FedDP-Marginal đã công bố (log-likelihood, hiệu chỉnh bằng mô hình tham chiếu fit trên dòng khác), kèm đối chứng dương không nhiễu | `python -m ppfeddata.cli mia-marginal` | `results/mia_marginal.json` (cột MIA của bảng điểm) |
+| O3 | chọn các thiết lập của FedDP-Marginal: các con số của FedDP-Marginal được chọn thế nào, với mã hoá gộp và mã hoá phase 0, trên validation và một lần trên test; `--stage plan` đếm số lần chạy và không chạy gì, `measure` đo thời gian các cấu hình ở các góc của lưới, các giai đoạn huấn luyện (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) cần `--approve`, `report` ghi các đầu ra (không ghi vào sổ) | `python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`, `results/reports/mg_select.md` |
 | O4 | vòng tối ưu: FedDP-Marginal với các kiểu liên bang khác (Dirichlet α 0,1 / 10 và 10 / 20 client, ε 5; biến thể phân tán 1 seed vì tổng đã công bố không phụ thuộc cách chia, biến thể cục bộ 3 seed) và với 11 lớp (B0, MGs, MGr, 3 seed) | `python -m ppfeddata.cli robustness` | `results/robustness.json`, `results/reports/robustness.md` |
 | P1 | vòng tiếp theo: DP mức nhóm cho FedDP-Marginal (đơn vị bảo vệ là một stream TCP hoặc một capture: mỗi đơn vị thuộc trọn một client, tối đa m dòng, m chọn trên val bằng 3 seed) và ngưỡng client trung thực t (mỗi client thêm 1/t nhiễu); 3 seed qua Flower SecAgg+ | `python -m ppfeddata.cli privacy-units` | `configs/best_group_dp.yaml`, `results/reports/privacy_units.md` |
 | P2 | vòng tiếp theo: các tuỳ chọn phía IDS trên dữ liệu sinh (đủ 20.000 dòng mỗi lớp, trọng số xác suất từng lớp chọn trên val; mọi bộ sinh) và tăng cường cục bộ ở từng client (dữ liệu thật của client + dữ liệu sinh của liên bang cho các lớp nó thiếu) | `python -m ppfeddata.cli ids-followup` | `results/ids_followup.json`, `results/reports/ids_followup.md` |
@@ -341,7 +343,6 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | R | kết quả đã công bố trên bộ dữ liệu này so với nghiên cứu (mục 9.13): dự đoán đã lưu của nghiên cứu theo các bài toán nhị phân của các bài báo, và IDS học trên dữ liệu thật với cách chia khác và có các cột định danh (không ghi vào sổ) | `python -m ppfeddata.cli compare-published` | `results/compare_published.json`, `results/reports/compare_published.md` |
 | R | việc kiểm tra trên một khối của cùng capture làm điểm thay đổi bao nhiêu (mục 9.14): IDS học trên dữ liệu thật, với các lớp có nhiều capture được chia lại theo capture hoặc theo khối (không ghi vào sổ) | `python -m ppfeddata.cli split-check` | `results/split_check.json`, `results/reports/split_check.md` |
 | O4 | vòng tối ưu: cấu hình nào cho yêu cầu triển khai nào (có tin server / client không, ngân sách epsilon, MB mỗi vòng, MB tổng, số vòng, ưu tiên macro / nhị phân / lớp hiếm, recall lớp hiếm tối thiểu); không có tuỳ chọn thì chạy các kịch bản IoT mẫu; kèm trang tĩnh có cùng bộ lọc | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| C | chọn các thiết lập của FedDP-Marginal (SPEC_DEVIATIONS C.1-C.13): các con số của FedDP-Marginal được chọn thế nào, với mã hoá gộp và mã hoá phase 0, trên validation và một lần trên test; `--stage plan` đếm số lần chạy và không chạy gì, `measure` đo thời gian các cấu hình ở các góc của lưới, các giai đoạn huấn luyện (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) cần `--approve`, `report` ghi các đầu ra (không ghi vào sổ) | `python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`, `results/reports/mg_select.md` |
 
 `configs/best_cvae.yaml` và `configs/best_cvae_dp.yaml` được commit: có thể bỏ qua `tune`, `tune-dp`, `verify-dp` và dùng thẳng siêu tham số đã chọn. Các cấu hình của ma trận nằm ở `configs/exp/*.yaml`
 (`python -m ppfeddata.cli run --stage trial --dry-run` in kế hoạch mà không chạy gì).
@@ -378,6 +379,8 @@ PP-FedData/
 │   └── SPEC_DEVIATIONS.md                    mọi chỗ lệch spec, kèm bằng chứng; .vi.md: tiếng Việt
 ├── tests/                pytest cho mọi bước
 ├── tools/                extract_normal_pcap.py: script đã tạo CSV Normal từ PCAP (giữ nguyên như lúc chạy)
+├── literature_search/    tìm kiếm tài liệu làm cơ sở cho các nhận định về công trình trước (A, B, C): protocol,
+│                         bản ghi, sàng lọc, bảng trích xuất, số đếm ở từng bước, script
 ├── demo/                 app.py (Streamlit)
 ├── .streamlit/           config.toml: demo không gửi thống kê sử dụng
 ├── notebooks/            cố ý để trống; dành cho notebook chỉ để xem (không chứa logic)
@@ -391,7 +394,7 @@ PP-FedData/
 
 README (tiếng Anh) của từng thư mục liệt kê các tệp và cách chúng được tạo: [src/ppfeddata](src/ppfeddata/README.md),
 [configs](configs/README.md), [results](results/README.md), [tests](tests/README.md), [tools](tools/README.md), [demo](demo/README.md),
-[.streamlit](.streamlit/README.md), [notebooks](notebooks/README.md), [artifacts](artifacts/README.md) (những gì các lần chạy để lại trên đĩa), [data](data/README.md) (dữ liệu làm việc: kiểm kê,
+[literature_search](literature_search/README.md), [.streamlit](.streamlit/README.md), [notebooks](notebooks/README.md), [artifacts](artifacts/README.md) (những gì các lần chạy để lại trên đĩa), [data](data/README.md) (dữ liệu làm việc: kiểm kê,
 dòng đã lấy mẫu, đặc trưng đã mã hoá, phân hoạch client). Các phần phối hợp với nhau thế nào: [docs/ARCHITECTURE.vi.md](docs/ARCHITECTURE.vi.md).
 
 ## Thời gian chạy tham khảo

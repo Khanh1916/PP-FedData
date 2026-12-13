@@ -91,6 +91,7 @@ The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagram
 | choose a configuration for a deployment | [results/reports/recommend.md](results/reports/recommend.md), the interactive page `results/reports/recommend.html` (download and open it), demo page 3 |
 | know the rules the work follows | [docs/PP-FedData_Implementation_Spec.md](docs/PP-FedData_Implementation_Spec.md) |
 | know why something differs from the spec, with the evidence | [docs/SPEC_DEVIATIONS.md](docs/SPEC_DEVIATIONS.md) |
+| see how the statements about prior work were searched: protocol, records, screening, counts per stage | [literature_search/README.md](literature_search/README.md) |
 | check where the raw data come from | [results/reports/data_provenance.md](results/reports/data_provenance.md), section "Where the data come from" below |
 | re-run everything | Installation, Data, Running each phase, Reproducing the results (below) |
 
@@ -336,6 +337,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | O3 | optimisation round: second generator = federated DP marginals with a Chow-Liu tree (three releases of count tables summed by secure aggregation, Gaussian noise split over the clients or local); grid of coarse bins x budget split per epsilon on validation, then every seed as `MGd-eps<e>` (distributed) and `MGl-eps<e>` (local) | `python -m ppfeddata.cli tune-marginal` (then `python -m ppfeddata.cli tune-marginal --final`) | `configs/best_marginal.yaml`, `results/runs.csv` |
 | O3 | optimisation round: FedDP-Marginal options (per-class Bayesian network: degree 2, structure per class, bins per class, fine bins, budget split), each alone and the winning combinations, scored by the mean of 3 seeds on validation; kept only when they beat the tree by more than the seed std | `python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |
 | O3 | optimisation round: membership inference with access to the released FedDP-Marginal tables (log-likelihood, calibrated by a reference model fitted on disjoint rows), with positive controls without noise | `python -m ppfeddata.cli mia-marginal` | `results/mia_marginal.json` (MIA column of the scorecard) |
+| O3 | selection of the FedDP-Marginal settings: how the numbers of FedDP-Marginal are chosen, with the pooled and the phase-0 encodings, on validation and once on test; `--stage plan` counts the runs and runs nothing, `measure` times the configurations at the corners of the grids, the training stages (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) need `--approve`, `report` writes the outputs (no ledger row) | `python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`, `results/reports/mg_select.md` |
 | O4 | optimisation round: FedDP-Marginal under other federations (Dirichlet α 0.1 / 10 and 10 / 20 clients, ε 5; distributed variant one seed since the released sums do not depend on the partition, local variant 3 seeds) and with 11 classes (B0, MGs, MGr, 3 seeds) | `python -m ppfeddata.cli robustness` | `results/robustness.json`, `results/reports/robustness.md` |
 | P1 | follow-up round: group-level DP of FedDP-Marginal (a TCP stream or a capture is the protected unit: whole units per client, capped at m records, m chosen on validation with 3 seeds) and the honest-client threshold t (each client adds 1/t of the noise); 3 seeds through Flower SecAgg+ | `python -m ppfeddata.cli privacy-units` | `configs/best_group_dp.yaml`, `results/reports/privacy_units.md` |
 | P2 | follow-up round: IDS-side options on the synthetic data (all 20,000 rows per class, class-probability weights chosen on validation; every generator) and local augmentation at each client (own real rows + synthetic rows of the federation for the classes it lacks) | `python -m ppfeddata.cli ids-followup` | `results/ids_followup.json`, `results/reports/ids_followup.md` |
@@ -343,7 +345,6 @@ Every command runs from the root of the repository. Every long process writes ch
 | R | published results on this dataset against the study (section 9.13): the study's saved predictions on the binary tasks of the papers, and the real-data IDS under another split and with the identifier columns (no ledger row) | `python -m ppfeddata.cli compare-published` | `results/compare_published.json`, `results/reports/compare_published.md` |
 | R | how much testing on a block of the same capture moves the score (section 9.14): the real-data IDS with the classes that have several captures redrawn by whole capture or by block (no ledger row) | `python -m ppfeddata.cli split-check` | `results/split_check.json`, `results/reports/split_check.md` |
 | O4 | optimisation round: which configuration for which deployment requirement (server / clients trusted, epsilon budget, MB per round, MB in total, rounds, priority macro / binary / rare, minimum rare recall); without options the example IoT scenarios; a static page with the same filters | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| C | selection of the FedDP-Marginal settings (SPEC_DEVIATIONS C.1-C.13): how the numbers of FedDP-Marginal are chosen, with the pooled and the phase-0 encodings, on validation and once on test; `--stage plan` counts the runs and runs nothing, `measure` times the configurations at the corners of the grids, the training stages (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) need `--approve`, `report` writes the outputs (no ledger row) | `python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`, `results/reports/mg_select.md` |
 
 `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` are committed: you can skip `tune`, `tune-dp` and `verify-dp` and use the selected hyper-parameters directly. The configurations of the matrix are in
 `configs/exp/*.yaml` (`python -m ppfeddata.cli run --stage trial --dry-run` prints the plan without running anything).
@@ -380,6 +381,8 @@ PP-FedData/
 │   └── SPEC_DEVIATIONS.md                    every deviation from the spec, with evidence; .vi.md: Vietnamese
 ├── tests/                pytest for every stage
 ├── tools/                extract_normal_pcap.py: the script that made the Normal CSV from the PCAP (kept as it was run)
+├── literature_search/    the literature search behind the statements about prior work (searches A, B, C): protocol,
+│                         records, screening, extraction tables, counts per stage, scripts
 ├── demo/                 app.py (Streamlit)
 ├── .streamlit/           config.toml: no usage statistics sent by the demo
 ├── notebooks/            empty on purpose; reserved for view-only notebooks (no logic)
@@ -393,7 +396,7 @@ PP-FedData/
 
 The README of each folder lists its files and how they are produced: [src/ppfeddata](src/ppfeddata/README.md),
 [configs](configs/README.md), [results](results/README.md), [tests](tests/README.md), [tools](tools/README.md), [demo](demo/README.md),
-[.streamlit](.streamlit/README.md), [notebooks](notebooks/README.md), [artifacts](artifacts/README.md) (what the runs leave on disk), [data](data/README.md) (the working data: inventory, sampled rows,
+[literature_search](literature_search/README.md), [.streamlit](.streamlit/README.md), [notebooks](notebooks/README.md), [artifacts](artifacts/README.md) (what the runs leave on disk), [data](data/README.md) (the working data: inventory, sampled rows,
 encoded features, client partitions). How the pieces work together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Reference run times

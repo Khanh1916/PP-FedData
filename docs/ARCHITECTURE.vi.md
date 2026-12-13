@@ -84,7 +84,7 @@ flowchart TB
   C --> E["6 baseline B0, B1a, B1b"]
   C --> P["phân hoạch: Dirichlet cho 5 client<br/>data/partitions/"]
   P --> F["7-10 hướng CVAE: B2, B3, M1, M2, M3<br/>tune, tune-dp, tune-dp-full"]
-  P --> G["O2-O4 FedDP-Marginal: tune-marginal, privacy-units, mg-nodp, robustness"]
+  P --> G["O2-O4 FedDP-Marginal: tune-marginal, mg-select, privacy-units, mg-nodp, robustness"]
   E & F & G --> L[("results/runs.csv<br/>artifacts/run_id/")]
   L --> H["11-12 aggregate + diễn giải<br/>summary.csv, hình, final_report.md, khối README"]
   H --> I["scorecard -> recommend"]
@@ -202,10 +202,12 @@ src/ppfeddata/
   readme_gen.py, demo_lib.py, acceptance.py, package.py             bàn giao
 ```
 
-Ngoài package, `tools/extract_normal_pcap.py` là script đã tạo CSV Normal từ PCAP, giữ nguyên như lúc chạy.
+Ngoài package, `tools/extract_normal_pcap.py` là script đã tạo CSV Normal từ PCAP, giữ nguyên như lúc chạy, và
+`literature_search/` chứa phần tìm kiếm tài liệu làm cơ sở cho các nhận định về công trình trước (protocol, bản ghi,
+sàng lọc, bảng trích xuất, số đếm ở từng bước).
 
 Mỗi thư mục có mã hoặc kết quả có README riêng (tiếng Anh): [`src/ppfeddata/`](../src/ppfeddata/README.md), [`configs/`](../configs/README.md),
-[`results/`](../results/README.md), [`tests/`](../tests/README.md), [`tools/`](../tools/README.md), [`demo/`](../demo/README.md).
+[`results/`](../results/README.md), [`tests/`](../tests/README.md), [`tools/`](../tools/README.md), [`demo/`](../demo/README.md), [`literature_search/`](../literature_search/README.md).
 
 ## 9. Quy tắc thiết kế cần biết trước khi sửa mã
 

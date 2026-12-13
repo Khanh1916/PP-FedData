@@ -84,7 +84,7 @@ flowchart TB
   C --> E["6 baselines B0, B1a, B1b"]
   C --> P["partition: Dirichlet over 5 clients<br/>data/partitions/"]
   P --> F["7-10 CVAE routes: B2, B3, M1, M2, M3<br/>tuning: tune, tune-dp, tune-dp-full"]
-  P --> G["O2-O4 FedDP-Marginal: tune-marginal, privacy-units, mg-nodp, robustness"]
+  P --> G["O2-O4 FedDP-Marginal: tune-marginal, mg-select, privacy-units, mg-nodp, robustness"]
   E & F & G --> L[("results/runs.csv<br/>artifacts/run_id/")]
   L --> H["11-12 aggregate + interpret<br/>summary.csv, figures, final_report.md, README blocks"]
   H --> I["scorecard -> recommend"]
@@ -202,10 +202,12 @@ src/ppfeddata/
   readme_gen.py, demo_lib.py, acceptance.py, package.py             delivery
 ```
 
-Outside the package, `tools/extract_normal_pcap.py` is the script that made the Normal CSV from the PCAP, kept as it was run.
+Outside the package, `tools/extract_normal_pcap.py` is the script that made the Normal CSV from the PCAP, kept as it was run, and
+`literature_search/` holds the literature search behind the statements about prior work (protocol, records, screening,
+extraction tables, counts per stage).
 
 Each folder with code or results has its own README: [`src/ppfeddata/`](../src/ppfeddata/README.md), [`configs/`](../configs/README.md),
-[`results/`](../results/README.md), [`tests/`](../tests/README.md), [`tools/`](../tools/README.md), [`demo/`](../demo/README.md).
+[`results/`](../results/README.md), [`tests/`](../tests/README.md), [`tools/`](../tools/README.md), [`demo/`](../demo/README.md), [`literature_search/`](../literature_search/README.md).
 
 ## 9. Design rules worth knowing before changing code
 
