@@ -22,7 +22,7 @@
     "pytest": "9.1.1",
     "psutil": "7.2.2"
   },
-  "git_commit": "c4dcdcef10747bc66ea88ed6234869f83e6a18e5",
+  "git_commit": "93dcd4eed9ce0249884b90e522849f0fb38396bd",
   "git_dirty": false,
   "config_hash": "8c86c0b143d4",
   "label_mode": "6class",

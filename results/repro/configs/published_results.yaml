@@ -1,27 +1,95 @@
 # Published results on the DoS/DDoS-MQTT-IoT dataset (section 9.13 of the report, `compare-published`).
-# Typed by hand from the papers: every value says what the paper states, and where it was read. A study enters `included` only if it
-# trains or tests on this dataset and its full text was read at the source, so that its task, input, split and metric come from the paper.
-snapshot:
-  date: "2026-11-09"
-  index: "OpenAlex, works citing doi:10.1016/j.comnet.2023.109809"
-  citing: 103
-  no_abstract: 21
-  mqtt_and_detection: 36
+# The studies are those of search C of the literature search (`literature_search/`): the works citing the dataset paper, screened
+# under one protocol, that train or test on this dataset and whose full text was read. Every value is typed by hand from the full
+# text and says where it was read. `record` is the identifier of the study in `literature_search/C_fulltext.csv`.
+search:
+  name: "search C of the literature search (`literature_search/`)"
+  index: "OpenAlex (cites:W4377024351)"
+  date: "2026-12-10"
+  identified: 115
+  after_duplicates: 113
+  excluded_title_abstract: 69
+  full_text_sought: 44
+  full_text_read: 32
+  excluded_full_text: 18
+  use_dataset: 14
+  unresolved: 12
 
 included:
-  - key: alatram2023
+  - record: "dataset paper"
     name: "Alatram et al. 2023"
-    role: "the dataset's own authors, the reference every later paper starts from"
     citation: "Alatram, Sikos, Johnstone, Szewczyk, Kang. Computer Networks 231:109809, 2023"
     url: "https://doi.org/10.1016/j.comnet.2023.109809"
-    read: "full text, published version (CC BY, figshare copy)"
+    read: "full text, published version (CC BY, figshare copy), Tables 6 and 10"
     task: "attack / normal (labels 1 / 0, assigned from the source IP); Table 10 is captioned for the Sub_DDoS set"
     input: "packets; the 30-feature list (Table 6) has ip.src, tcp.stream, frame.time_epoch, frame.time_relative; the paper does not say which columns the classifiers received"
     split: "not described; 3,654,560 records used (2.3 %)"
     result: "accuracy, Random Forest 92.69 to 100.00 %, XGBoost 92.72 to 100.00 % over the five unlabelled blocks of Table 10; no F1"
-  - key: zhang2026
+  - record: "C027"
+    name: "Saiyed & Al-Anbagi 2023"
+    citation: "Saiyed, Al-Anbagi. Internet of Things 24:100976, 2023"
+    url: "https://doi.org/10.1016/j.iot.2023.100976"
+    read: "full text, Table 11"
+    task: "TCP SYN flood against normal traffic"
+    input: "flows per time window; flow features, entropy and KL divergence compared with thresholds"
+    split: "no training on attacks; thresholds from the mean of 12 runs of legitimate traffic (which traffic for this dataset is not stated)"
+    result: "accuracy 97 %, precision 95 %, recall 90 %, F1 93 % (Table 11)"
+  - record: "C074"
+    name: "Otor et al. 2023"
+    citation: "Otor et al. International Journal of Advanced Trends in Computer Science and Engineering 12(6):277-283, 2023"
+    url: "https://doi.org/10.30534/ijatcse/2023/031262023"
+    read: "full text, Section 4 and Table 1"
+    task: "binary, on the Invalid Subscription flooding subset"
+    input: "states estimated by a Kalman filter, then RF, ANN, KNN or SVM; features not listed"
+    split: "75 / 25; how records were assigned is not stated"
+    result: "F1 (RF) 0.9588, accuracy 95.7 %; ANN 0.9554, 95.5 %"
+  - record: "C022, C066"
+    name: "Rudrakar et al. 2024, 2025"
+    citation: "Rudrakar, Rughani, Sadineni. ICCCNT 2024; Rudrakar et al. Scientific Reports 15:17797, 2025"
+    url: "https://doi.org/10.1038/s41598-025-02635-2"
+    read: "full text of both papers, Table III (2024), Tables 9 and 11 (2025)"
+    task: "the five attacks listed for the dataset; normal traffic not listed"
+    input: "not described"
+    split: "not described"
+    result: "F1 (KNN) 99.56 %; DT, RF, SVM 97.15 to 98.39 %; averaging not stated; the same scores in both papers"
+  - record: "C068"
+    name: "Otor et al. 2024"
+    citation: "Otor et al. International Journal of Computer Applications 186(12), 2024"
+    url: "https://doi.org/10.5120/ijca2024923505"
+    read: "full text, Figure 9 and its text"
+    task: "normal against SYN flood"
+    input: "packets of the captures matched by custom Snort rules"
+    split: "no split; the rules were written from the normal and SYN flood captures and run on the same captures"
+    result: "precision 0.9381, recall 0.8114, F1 0.8702 (Figure 9)"
+  - record: "C036"
+    name: "Nguyen et al. 2024"
+    citation: "Nguyen et al. IEEE Internet of Things Journal, 2024"
+    url: "https://doi.org/10.1109/jiot.2024.3459015"
+    read: "full text, the subsection on generalization to unseen data"
+    task: "detector trained on CICDDoS2019; this dataset as unseen test data"
+    input: "tabular features turned into images; vision transformer"
+    split: "training on another dataset"
+    result: "no score for this dataset; accuracy on unseen data stated only as about 2 to 3 % lower"
+  - record: "C016"
+    name: "Swain et al. 2025"
+    citation: "Swain et al. Computers & Security 157:104526, 2025"
+    url: "https://doi.org/10.1016/j.cose.2025.104526"
+    read: "full text, Tables 8 and 9"
+    task: "binary, per MQTT TCP flow (also per attack)"
+    input: "sequences of MQTT messages from deep packet inspection of the payloads"
+    split: "normal profile from 200,000 normal flows; threshold from normal and attack mismatch values; 3,094,119 benign and 5,544,416 malicious flows tested; overlap with the profile not stated"
+    result: "accuracy 98.50 % (window 3) to 99.79 % (window 9); false positive rate 0.01 to 0.02 %; no F1"
+  - record: "C038"
+    name: "Puccetti & Ceccarelli 2026"
+    citation: "Puccetti, Ceccarelli. Empirical Software Engineering 31:23, 2026"
+    url: "https://doi.org/10.1007/s10664-025-10766-3"
+    read: "full text, Tables 4 and 5"
+    task: "attack against normal; five attacks inserted as sequences into normal traffic"
+    input: "packets; up to 100 features chosen by Laplacian score after removing highly correlated ones"
+    split: "normal traffic of two different days for training and test; attack packets drawn at random for each"
+    result: "at a false positive rate of at most 0.01: F1 (Extra Trees) 0.787, recall 0.66 (Table 4); F1 per attack 0.716 to 0.843 (Table 5)"
+  - record: "C014"
     name: "Zhang et al. 2026"
-    role: "the highest F1 read, obtained from a different input (packet payload)"
     citation: "Zhang, Cui, Cui, Huang, Li, Shi, Lan. Cybersecurity 9:65, 2026"
     url: "https://doi.org/10.1186/s42400-025-00495-x"
     read: "full text (open access), Tables 4, 5, 6"
@@ -29,9 +97,8 @@ included:
     input: "packet payload: keywords of 7-14 bytes found in windows of 30 packets grouped by IP addresses and protocol, hashed (MD5) to 8 integers"
     split: "a contiguous part of the captures, balanced by selection (Table 4); the train / test ratio is not stated"
     result: "F1 (RF): BF 1.0000, Delay 1.0000, Sub 0.9928, WILL 0.9988 (Table 5); 99.88 % in Table 6"
-  - key: parra2026
+  - record: "C087"
     name: "Parra & Bayas 2026"
-    role: "the setup closest to this study: no payload and a statistical view of the traffic"
     citation: "Parra, Bayas. Technologies 14(5):253, 2026"
     url: "https://doi.org/10.3390/technologies14050253"
     read: "full text (open access), Tables 3, 4"
@@ -39,37 +106,50 @@ included:
     input: "TCP flows in windows of 1 s; 4 statistics: inter-arrival time, packet rate, byte rate, frame length"
     split: "stratified 70 / 30 and stratified 5-fold; no separation by capture stated; at most 300,000 records per category"
     result: "F1 0.846, accuracy 0.802, AUC 0.876 (hold-out, Table 3); 5-fold F1 0.842, Random Forest 0.839 (Table 4)"
-
-# Use the dataset, but their full text could not be read: no task, input or split can be stated, so no score is quoted.
-uses_dataset_not_read:
-  - name: "Dandapat & Mondal 2026"
-    citation: "Evolutionary Intelligence 19:138, 2026"
+  - record: "C034"
+    name: "Dandapat & Mondal 2026"
+    citation: "Dandapat, Mondal. Evolutionary Intelligence 19:138, 2026"
     url: "https://doi.org/10.1007/s12065-026-01256-6"
-    why: "behind a paywall; the abstract names the dataset as a second validation set and gives accuracy and precision, but no task, features or split"
-  - name: "Swain et al. 2025"
-    citation: "Computers & Security 157:104526, 2025"
-    url: "https://doi.org/10.1016/j.cose.2025.104526"
-    why: "full text not reachable; its score is known only second-hand, from the comparison table of Zhang et al. 2026, which does not give its task or split"
-  - name: "Saiyed & Al-Anbagi 2023 (FLUID)"
-    citation: "Internet of Things 24:100976, 2023"
-    url: "https://doi.org/10.1016/j.iot.2023.100976"
-    why: "full text not reachable; its score is known only second-hand, from the comparison table of Zhang et al. 2026, which does not give its task or split"
+    read: "full text, Table 6 and the results text"
+    task: "binary, normal against Basic Connect Flooding (DoS and DDoS)"
+    input: "3,112,389 records with 33 features, preprocessed as by Alatram et al.; duplicates removed; PSO feature selection; SMOTE"
+    split: "stratified random 80 / 20; no separation by capture"
+    result: "F1 (XGBoost) 95.4 %, accuracy 91.23 %; LightGBM 94.51 %, 89.62 %"
+  - record: "C013"
+    name: "KouhiRonaghi & Lashkari 2026"
+    citation: "KouhiRonaghi, Lashkari. The Journal of Supercomputing 82:334, 2026"
+    url: "https://doi.org/10.1007/s11227-026-08485-7"
+    read: "full text, Table 8"
+    task: "10 classes: this dataset merged with MQTTset (normal and 9 attacks)"
+    input: "MQTT flows from MQTTFlowLyzer; at most 3,000 flows per class"
+    split: "stratified random 80 / 20 of the merged data; no score per source dataset"
+    result: "TabNet: accuracy 81 %, macro-F1 0.81 (Table 8)"
+  - record: "C094"
+    name: "Chaudhary et al. 2026"
+    citation: "Chaudhary et al. IEEE Access 14, 2026 (the dataset is called DDMI there)"
+    url: "https://doi.org/10.1109/access.2026.3705409"
+    read: "full text, the results of the camouflage stage and the abstract"
+    task: "malicious packets hidden among LLM-made fake-normal packets, at four ratios"
+    input: "30 numeric packet features and the payload text"
+    split: "disjoint pools of 20,000 packets per category; 5,000 per class held out for test; five seeds"
+    result: "recall at ratio 15:1: MaID-Agent 0.981 (0.988 in the abstract); TranAD baseline 0.200"
+  - record: "C111"
+    name: "Sunitha & Shaik 2026"
+    citation: "Sunitha, Shaik. Scientific Reports, 2026 (article in press)"
+    url: "https://doi.org/10.1038/s41598-026-80251-4"
+    read: "full text (article in press), Table 4 and its text"
+    task: "attack windows against normal windows; four MQTT flooding attacks, DoS and DDoS"
+    input: "distribution of MQTT control-message types per window; Hellinger distance to a normal profile"
+    split: "no training on attacks; benign traffic split into reference, calibration and held-out evaluation subsets"
+    result: "accuracy 98.18 %, recall 100 %, false positive rate 1.86 %"
 
-# Opened because they looked relevant, and found not to evaluate on this dataset.
-checked_other_data:
-  - {name: "Swain et al. 2026, Cluster Computing 29:495", data: "MQTTSET, MQTT-IoT-IDS2020, MQTTEEB-D (abstract); federated"}
-  - {name: "Federated hybrid IDS, CCIC 2026 (doi:10.1109/CCIC68129.2026.11486056)", data: "MQTT-IoT-IDS2020 (abstract); federated"}
-  - {name: "Solanki & Gupta 2026, Ann. Math. Artif. Intell. 94:395", data: "MQTT-IoT-IDS2020 (abstract)"}
-  - {name: "Drozdev et al. 2026, ICIEAM", data: "MQTTset (abstract)"}
-  - {name: "KouhiRonaghi et al. 2026, J. Supercomputing 82:334", data: "their own BCCC-IoT-MQTT-IDS-Augmented-2025 (abstract)"}
-  - {name: "ICITCOM 2026 (doi:10.1109/ICITCOM70739.2026.11714330)", data: "their own testbed (abstract)"}
-  - {name: "Putro et al. 2025, IEEE OJCOMS 6:7855", data: "names this dataset in its related-work discussion only"}
-  - {name: "Reddy & Kumar 2026, Frontiers in Big Data 9", data: "a review: cites this dataset, trains no model on it"}
-
-# The published F1 next to which this study's predictions are scored, on the closest binary task.
+# The binary tasks of the studies that train a binary classifier on this dataset alone and report its F1 without fixing the false
+# positive rate; the attack names are the study's 6-class labels.
 closest_task:
   - {name: "Normal / BCF + DELAYED", attacks: [BCF, DELAYED], study: "Parra & Bayas 2026", f1: 0.846}
   - {name: "Normal / BCF", attacks: [BCF], study: "Zhang et al. 2026", f1: 1.0}
+  - {name: "Normal / BCF", attacks: [BCF], study: "Dandapat & Mondal 2026", f1: 0.954}
   - {name: "Normal / DELAYED", attacks: [DELAYED], study: "Zhang et al. 2026", f1: 1.0}
   - {name: "Normal / INVALID", attacks: [INVALID], study: "Zhang et al. 2026", f1: 0.9928}
+  - {name: "Normal / INVALID", attacks: [INVALID], study: "Otor et al. 2023", f1: 0.9588}
   - {name: "Normal / WILL", attacks: [WILL], study: "Zhang et al. 2026", f1: 0.9988}
