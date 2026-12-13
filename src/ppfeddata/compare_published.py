@@ -172,23 +172,27 @@ def _row(out: dict[str, Any], split: str, idset: str) -> dict[str, Any]:
 
 def section(out: dict[str, Any], pub: dict[str, Any]) -> list[str]:
     """The lines of section 9.13."""
-    sn, st = pub["snapshot"], out["study"]
+    se, st = pub["search"], out["study"]
     base, rnd, ip, ts, both, cap = (_row(out, *c) for c in (("capture", "none"), ("random", "none"), ("random", "ip"), ("random", "time_stream"), ("random", "all"), ("capture", "all")))
     inc = pub["included"]
+    shared = [p["name"] for p in inc if "," in p["record"]]
     d = out["max_diff_vs_ledger"]
     same = "The first row is exactly the ledger's B0." if d < 1e-9 else f"The first row differs from the ledger's B0 by at most {d:.1e} per seed."
     L = ["### 9.13 Against published results on the same dataset", "",
          f"Most published scores on this dataset are far above the macro-F1 of this study, but they answer other questions. This section sets them side by side and then measures how much the evaluation protocol alone moves the score. No number above changes (`compare-published`, SPEC_DEVIATIONS R.11; details in `results/reports/compare_published.md`).", "",
+         f"**Which studies.** A score can be read only with its task, input and split: the measurement below moves the macro-F1 of one classifier on one dataset from {base['macro_f1']:.3f} to {max(ts['macro_f1'], both['macro_f1']):.3f} by changing the protocol alone. So a study enters the table only if (1) it trains or tests on this dataset and (2) its full text was read, so that those facts come from the paper itself. "
+         f"The works citing the dataset paper were found and screened by {se['name']}, under one protocol written before screening: of the {se['after_duplicates']} citing works in {se['index']} on {se['date']}, {se['full_text_sought']} needed the full text to decide, {se['full_text_read']} of these were read, and {se['use_dataset']} of them use the dataset. "
+         f"The other {se['excluded_full_text']} name it only in related work, a table or the reference list, or cite the dataset paper for another dataset. With the dataset paper itself, {se['use_dataset'] + 1} studies meet both conditions"
+         + (f"; {', '.join(shared)} report the same scores in two papers, which share one row" if shared else "")
+         + f". The {se['unresolved']} citing works whose full texts could not be read remain undecided, so no score of theirs is quoted.", "",
          "| Study | Task | Input | Split | Reported result |", "|---|---|---|---|---|"]
     L += [f"| [{p['name']}]({p['url']}) | {p['task']} | {p['input']} | {p['split']} | {p['result']} |" for p in inc]
     L += [f"| **This study** | 6 classes, one packet at a time (and the binary tasks below) | packets; {out['n_features']} encoded features, without source IP, absolute time or stream index | by capture, or by block of a capture for {out['block_subclasses']} of {out['subclasses']} sub-classes; {out['n_test']:,} real test packets, class-balanced | macro-F1: real data {st['B0']['macro_f1']:.3f}, SMOTE {st['SMOTE']['macro_f1']:.3f}, {st['MG']['label']} (synthetic data only, ε 10) {st['MG']['macro_f1']:.3f}; binary F1 {st['B0']['binary_f1']:.3f}, {st['SMOTE']['binary_f1']:.3f}, {st['MG']['binary_f1']:.3f} |", ""]
-    roles = "; ".join(f"{p['name']}, {p['role']}" for p in inc)
-    L += [f"**Why only these three.** A score can be read only with its task, input and split: the measurement below moves the macro-F1 of one classifier on one dataset from {base['macro_f1']:.3f} to {max(ts['macro_f1'], both['macro_f1']):.3f} by changing the protocol alone. So a study enters the table only if (1) it trains or tests on this dataset and (2) its full text was read at the source, so that those facts come from the paper itself. "
-          f"Exactly {len(inc)} studies meet both, and they cover the three reference points a comparison needs: {roles}. "
-          f"The other {len(pub['uses_dataset_not_read'])} studies found to use the dataset fail (2), so their scores are left out rather than quoted without a protocol. This is a limit of access to the papers, not a judgement of their quality:", ""]
-    L += [f"- [{p['name']}]({p['url']}), {p['citation']}: {p['why']}." for p in pub["uses_dataset_not_read"]]
-    L += ["", f"The search is not systematic: {sn['citing']} works cite the dataset paper ({sn['index']}, {sn['date']}), {sn['no_abstract']} of them have no abstract there, {sn['mqtt_and_detection']} mention MQTT and detection, and only the most likely ones were opened. {len(pub['checked_other_data'])} that were opened evaluate on other data (`results/reports/compare_published.md`). None of the studies read combines federated learning, differential privacy and synthetic data on this dataset, so the protected results have no published reference.", "",
-          f"**On the closest binary tasks.** The saved test predictions are scored as a binary detector: every attack class counts as \"attack\", with no retraining. Real data = class weights, RF (B1a); synthetic data = {st['MG']['label']}, {st['MG']['classifier'].upper()} (the classifier chosen on validation). Mean of {len(out['seeds'])} seeds.", "",
+    L += ["Most of these studies separate attack from normal traffic or detect a single attack. Rudrakar et al. classify the five attacks, and KouhiRonaghi & Lashkari classify nine attacks and normal traffic on this dataset merged with MQTTset, without a score for each dataset. "
+          "Three studies split the records at random (Parra & Bayas, Dandapat & Mondal, KouhiRonaghi & Lashkari), and several others do not say how the records were assigned. Puccetti & Ceccarelli are the only ones who keep the normal traffic of different days apart, and Saiyed & Al-Anbagi and Sunitha & Shaik set thresholds from normal traffic without training on attacks. "
+          "Swain et al. do not say whether their normal profile and their test flows overlap, and Otor et al. 2024 write their rules from the captures that they then evaluate. "
+          "None of the studies read combines federated learning, differential privacy and synthetic data on this dataset, so the protected results have no published reference.", "",
+          f"**On the closest binary tasks.** The tasks are those of the studies that train a binary classifier on this dataset alone and report its F1 without fixing the false positive rate. The saved test predictions are scored as a binary detector: every attack class counts as \"attack\", with no retraining. Real data = class weights, RF (B1a); synthetic data = {st['MG']['label']}, {st['MG']['classifier'].upper()} (the classifier chosen on validation). Mean of {len(out['seeds'])} seeds.", "",
           "| Task | Published | Study | Real data | Synthetic data (ε 10) |", "|---|---|---|---|---|"]
     L += [f"| {r['name']} | {r['f1']:.3f} | {r['study']} | {r['real']:.3f} | {r['synthetic']:.3f} |" for r in out["closest"]]
     L += ["", "The tasks are close, not identical: the papers train a binary model, this study reuses its 6-class models; the first row holds 2 attack packets for 1 normal one, the others 1 for 1; BCF here has both the DoS and the DDoS variant, BF in Zhang et al. the DDoS one.", "",
@@ -215,9 +219,12 @@ def write_report(cfg: dict[str, Any], out: dict[str, Any], pub: dict[str, Any]) 
     L += [ln.replace("### 9.13 ", "## ") for ln in section(out, pub)]
     L += ["## Scores per seed", "", "| Split | Identifiers | Seed | Macro-F1 | Accuracy | Binary F1 | Share of RF importance of the added columns |", "|---|---|---|---|---|---|---|"]
     L += [f"| {r['split']} | {r['identifiers']} | {x['seed']} | {x['macro_f1']:.4f} | {x['accuracy']:.4f} | {x['binary_f1']:.4f} | {x['importance']:.3f} |" for r in out["protocol"] for x in r["runs"]]
-    L += ["", "## How each study was read", "", "| Study | Citation | How it was read |", "|---|---|---|"]
-    L += [f"| {p['name']} | {p['citation']} | {p['read']} |" for p in pub["included"]]
-    L += ["", "## Opened, and evaluated on other data", "", "| Work | Data |", "|---|---|"]
-    L += [f"| {p['name']} | {p['data']} |" for p in pub["checked_other_data"]]
+    L += ["", "## How each study was read", "", "| Study | Record | Citation | How it was read |", "|---|---|---|---|"]
+    L += [f"| {p['name']} | {p['record']} | {p['citation']} | {p['read']} |" for p in pub["included"]]
+    se = pub["search"]
+    L += ["", "## The other citing works", "",
+          f"{se['identified']} records were identified and {se['after_duplicates']} remained after removing duplicates; {se['excluded_title_abstract']} were excluded on title and abstract, "
+          f"{se['excluded_full_text']} at full text, and {se['unresolved']} remain undecided because their full texts could not be read. The decision on each record, with its reason, is in "
+          "`literature_search/C_screen_ta.txt` (title and abstract) and `literature_search/C_fulltext.csv` (full text); `literature_search/flow_counts.md` gives the counts per stage."]
     res = Path(cfg["compute"]["runs_csv"]).parent
     (res / "reports" / "compare_published.md").write_text("\n".join(L) + "\n", encoding="utf-8")

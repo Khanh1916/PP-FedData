@@ -100,7 +100,7 @@ flowchart TB
 | Bộ sinh | Phase 7-10, O1-O3 | `models/cvae.py`, `models/train.py`, `models/generate.py`, `models/marginal.py`, `models/marginal_bn.py` | dữ liệu hoặc bảng của client | `synthetic.npz`, tệp mô hình |
 | Đánh giá | từ Phase 6 | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | dữ liệu sinh, val / test thật | `results/runs.csv`, `artifacts/<run_id>/preds/` |
 | Điều phối thí nghiệm | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | các lần chạy, `configs/best_*.yaml` |
-| Phân tích | Phase 11-12, O0, O4 | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py` | sổ chạy, dự đoán, kết quả JSON | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
+| Phân tích | Phase 11-12, O0, O4, R | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py`, `compare_published.py` | sổ chạy, dự đoán, kết quả JSON, kết quả đã công bố của các nghiên cứu tìm được qua lượt tìm C (`configs/published_results.yaml`) | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
 | Bàn giao | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `package.py` | mọi thứ trong `results/` | khối README, demo, `dod_checklist.md`, `results/repro/` |
 
 ## 4. Dữ liệu
@@ -191,7 +191,7 @@ src/ppfeddata/
   ids_followup.py        tuỳ chọn phía IDS, tăng cường cục bộ (P2)
   mg_nodp.py             FedDP-Marginal không DP, thường và qua SecAgg+ (Q1)
   mg_select.py           cách chọn mọi con số của FedDP-Marginal, mã hoá phase 0 so với mã hoá gộp (C.2-C.13)
-  compare_published.py   kết quả đã công bố trên bộ dữ liệu này, ảnh hưởng của cách đánh giá (mục 9.13)
+  compare_published.py   kết quả đã công bố trên bộ dữ liệu này (lượt tìm C), ảnh hưởng của cách đánh giá (mục 9.13)
   split_check.py         kiểm tra trên cùng capture so với capture chưa thấy (mục 9.14)
   robustness.py, sensitivity.py   liên kết khác, cách chia khác
   fed_classifier.py, fed_protected.py   chính IDS huấn luyện bằng FL (hướng thay thế)
@@ -203,7 +203,7 @@ src/ppfeddata/
 ```
 
 Ngoài package, `tools/extract_normal_pcap.py` là script đã tạo CSV Normal từ PCAP, giữ nguyên như lúc chạy, và
-`literature_search/` chứa phần tìm kiếm tài liệu làm cơ sở cho các nhận định về công trình trước (protocol, bản ghi,
+`literature_search/` chứa phần tìm kiếm tài liệu làm cơ sở cho các nhận định về công trình trước và cho các kết quả đã công bố ở mục 9.13 (protocol, bản ghi,
 sàng lọc, bảng trích xuất, số đếm ở từng bước).
 
 Mỗi thư mục có mã hoặc kết quả có README riêng (tiếng Anh): [`src/ppfeddata/`](../src/ppfeddata/README.md), [`configs/`](../configs/README.md),

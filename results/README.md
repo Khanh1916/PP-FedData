@@ -17,7 +17,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `privacy_units.md` | `privacy-units` | group-level DP (stream, capture) and honest-client threshold of FedDP-Marginal |
 | `mg_select.md` | `mg-select --stage report` | how every number of FedDP-Marginal is chosen, at the points run (SPEC_DEVIATIONS C.2-C.13): the configuration each arm chose, comparisons on test (bootstrap over rows and over whole TCP streams), stop references, forest settings, search paths, privacy of the selection, hypotheses |
 | `mg_nodp.md` | `mg-nodp` | FedDP-Marginal without DP, plain and through SecAgg+: the protection matrix, the cost of DP and of SecAgg+, the attack |
-| `compare_published.md` | `compare-published` | published results on this dataset, the closest binary tasks, what the split and the identifier columns do to the score, how each study was read |
+| `compare_published.md` | `compare-published` | published results on this dataset, the closest binary tasks, what the split and the identifier columns do to the score, how each study was read, where the decisions on the other citing works are |
 | `split_check.md` | `split-check` | the real-data IDS with NORMAL and BCF tested on unseen captures or on blocks of their training captures, rows drawn and scores per seed |
 | `ids_followup.md` | `ids-followup` | IDS-side options and local augmentation at each client |
 | `robustness.md` | `robustness` | FedDP-Marginal under other federations and 11 classes, the CVAE in 11 classes (A3) |

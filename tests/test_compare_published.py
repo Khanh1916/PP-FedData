@@ -1,4 +1,8 @@
 """Section 9.13: the protocol measurement, the binary scoring of saved predictions and the rules of the published table."""
+import csv
+import json
+from pathlib import Path
+
 import numpy as np
 import yaml
 
@@ -51,23 +55,36 @@ def _pub():
     return yaml.safe_load(cp.PUBLISHED.read_text(encoding="utf-8"))
 
 
-def test_the_published_table_holds_only_studies_read_at_the_source():
+def _search_c():
+    root = Path("./literature_search")
+    ft = list(csv.DictReader((root / "C_fulltext.csv").open(encoding="utf-8")))
+    ta = [ln.split() for ln in (root / "C_screen_ta.txt").read_text(encoding="utf-8").splitlines() if ln[:1] == "C"]
+    return {"identified": json.loads((root / "C_openalex.json").read_text(encoding="utf-8"))["count"],
+            "after_duplicates": json.loads((root / "C_merged.json").read_text(encoding="utf-8"))["after_dedup"],
+            "excluded_title_abstract": sum(t[1].startswith("exc") for t in ta), "full_text_sought": len(ft),
+            "full_text_read": sum(r["fulltext"].startswith("read") for r in ft), "excluded_full_text": sum(r["final"].startswith("exc") for r in ft),
+            "use_dataset": sum(r["final"] == "inc" for r in ft), "unresolved": sum(r["final"] == "ft" for r in ft)}, {r["id"]: r["final"] for r in ft}
+
+
+def test_the_published_table_holds_the_studies_of_search_c_read_in_full():
     pub = _pub()
-    assert [p["key"] for p in pub["included"]] == ["alatram2023", "zhang2026", "parra2026"]
+    counts, final = _search_c()
+    assert {k: pub["search"][k] for k in counts} == counts                         # the counts are those of the search files
+    records = [r.strip() for p in pub["included"][1:] for r in p["record"].split(",")]
+    assert pub["included"][0]["record"] == "dataset paper" and sorted(records) == sorted(k for k, v in final.items() if v == "inc")
     for p in pub["included"]:
-        assert all(p[k] for k in ("role", "citation", "url", "read", "task", "input", "split", "result")) and p["read"].startswith("full text")
-    assert all(p["why"] for p in pub["uses_dataset_not_read"])
+        assert all(p[k] for k in ("record", "name", "citation", "url", "read", "task", "input", "split", "result")) and p["read"].startswith("full text")
     assert all(t["study"] in {p["name"] for p in pub["included"]} for t in pub["closest_task"])
 
 
-def test_the_section_explains_the_selection_and_quotes_no_second_hand_score():
+def test_the_section_explains_the_selection_from_the_search():
     pub = _pub()
     text = "\n".join(cp.section(_out(), pub))
-    assert "**Why only these three.**" in text and "not a judgement of their quality" in text
-    for p in pub["included"] + pub["uses_dataset_not_read"]:
-        assert p["name"] in text
-    for second_hand in ("98.82", "91.23", "96.95", "| 93"):
-        assert second_hand not in text
+    assert "**Which studies.**" in text and "of the 113 citing works" in text and "15 studies meet both conditions" in text
+    assert "Rudrakar et al. 2024, 2025 report the same scores in two papers" in text and "The 12 citing works" in text
+    for p in pub["included"]:
+        assert f"[{p['name']}]({p['url']})" in text
+    assert "not systematic" not in text
 
 
 def test_the_section_does_not_claim_that_published_scores_are_inflated():

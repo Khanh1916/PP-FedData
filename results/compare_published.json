@@ -247,6 +247,13 @@
    "synthetic": 0.85700651
   },
   {
+   "name": "Normal / BCF",
+   "study": "Dandapat & Mondal 2026",
+   "f1": 0.954,
+   "real": 0.88775892,
+   "synthetic": 0.85700651
+  },
+  {
    "name": "Normal / DELAYED",
    "study": "Zhang et al. 2026",
    "f1": 1.0,
@@ -257,6 +264,13 @@
    "name": "Normal / INVALID",
    "study": "Zhang et al. 2026",
    "f1": 0.9928,
+   "real": 0.78560217,
+   "synthetic": 0.72753966
+  },
+  {
+   "name": "Normal / INVALID",
+   "study": "Otor et al. 2023",
+   "f1": 0.9588,
    "real": 0.78560217,
    "synthetic": 0.72753966
   },
