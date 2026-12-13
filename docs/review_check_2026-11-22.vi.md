@@ -1,6 +1,6 @@
 # Đối chiếu bản review luận văn (22/11/2026) với code và luận văn hiện tại
 
-**Đầu vào:** file review `Review_main_PPFedData_2026-11-22.md`; luận văn `Latex_FinalCapstone/main.pdf`. PDF này có cùng SHA-256 với bản người review dùng (`042aa791…`), commit luận văn `082e9bf`. Code ở commit `a400d7d`; người review dùng `ab0aa76`, và phần khác nhau giữa hai commit chỉ là mục 9.14 (split-check).
+**Đầu vào:** file review `Review_main_PPFedData_2026-11-22.md`; bản PDF của luận văn, có cùng SHA-256 với bản người review dùng (`042aa791…`). Code ở commit `a400d7d`; người review dùng `ab0aa76`, và phần khác nhau giữa hai commit chỉ là mục 9.14 (split-check).
 
 **Cách kiểm:** mở đúng dòng code mà review dẫn, đọc đúng trang luận văn (trang PDF = trang in + 15), và tính lại số từ `results/*.json`, `results/summary.csv`, cùng các file `artifacts/*/spec.json` trên máy này. Không chạy lại thí nghiệm nào.
 
@@ -71,7 +71,7 @@
 ### R06 Gói tái lập
 - **Trên máy này:** cả 41 file trong `results/repro/MANIFEST.json` (nay ở commit `2ef961e`) **khớp hash tuyệt đối**, kể cả `runs.csv` và `summary.csv`.
 - **Vấn đề thật:**
-  - `.gitignore` loại `results/*.csv`, `data/`, `artifacts/` (chứa `preds/`) và `Latex_FinalCapstone/`. Người clone từ GitHub sẽ không có các file đó.
+  - `.gitignore` loại `results/*.csv`, `data/` và `artifacts/` (chứa `preds/`). Người clone từ GitHub sẽ không có các file đó.
   - Người review gặp lỗi CRLF vì `core.autocrlf=true` và `.gitattributes` chỉ có quy tắc cho một file.
 - **Phụ lục C (trang 135):**
   - Ghi "the code and the result files are in the project repository", nhưng các file CSV thì không có.

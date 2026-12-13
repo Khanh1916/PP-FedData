@@ -18,6 +18,8 @@ Where to read first:
 - `docs/ARCHITECTURE.md`: components, data flow, code map.
 - `docs/PP-FedData_Implementation_Spec.md`: the rules of the study (the spec).
 - `docs/SPEC_DEVIATIONS.md`: every deviation from the spec and every decision, with evidence (row codes such as `R.13`).
+- `literature_search/README.md`: the literature search behind the statements about prior work (protocol, records,
+  screening, extraction, counts per stage).
 - The `README.md` of each folder lists its files and how they are produced.
 
 ## Environment and commands
@@ -71,6 +73,9 @@ python -m pytest -q tests/test_marginal.py   # one file
 - Every change of method, report fix or user decision gets a new row in BOTH deviation logs, same code, same position: at the
   end of the last phase section, or in a new phase section after it. The spec holds rules only, never results.
 - Code and reports cite the log by name and row code ("SPEC_DEVIATIONS R.13"), not by path.
+- This repository stands on its own: nothing in it points into the paper's repository (its paths, chapters, sections,
+  scripts or files). The paper cites this repository, never the reverse; the ignore rules for its local folder are the
+  only mention of it.
 - The folder READMEs must list every module, configuration file, test file and committed result; `tests/test_docs.py`
   fails otherwise. Add the line when you add a file.
 
@@ -82,8 +87,8 @@ python -m pytest -q tests/test_marginal.py   # one file
 - Report limitations as they are (for example C2ST near 1.0, membership attacks at chance, tuning on non-private data).
   Do not claim that synthetic data improve the IDS, that the attacks show a measured privacy benefit, or that the method is
   novel. A claim about the literature needs sources that were actually read, and is bounded by the search behind it. Call
-  a search systematic only when its protocol, strings, run dates, criteria and counts per stage are recorded (the thesis
-  searches of 2026-12-10 and 2026-12-11 are in `Latex_FinalCapstone/analysis/literature_search/`), and state what it did not reach
+  a search systematic only when its protocol, strings, run dates, criteria and counts per stage are recorded (searches A, B
+  and C of 2026-12-10 and 2026-12-11 are in `literature_search/`), and state what it did not reach
   (sources not searched, full texts not read). A claim from any other search must say the search was not systematic.
 - When writing about the data, say the Normal PCAP was extracted with the authors' export settings; do not say the group
   "filtered" the data.
