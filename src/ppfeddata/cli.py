@@ -195,6 +195,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_xn.add_argument("--broker", default=None, help="the broker's address; default the one found by check-extraction (results/data_provenance.json)")
     p_xn.add_argument("--out-dir", default=None, help="folder under NormalData, default CSV_Authors_Settings")
     sub.add_parser("compare-published", help="Section 9.13: published results on this dataset (configs/published_results.yaml), the study's saved predictions scored on their binary tasks, and how much the split and the identifier columns move the real-data IDS -> results/compare_published.json, results/reports/compare_published.md (no ledger row)")
+    sub.add_parser("noise-signal", help="SPEC_DEVIATIONS C.15: noise against signal of the two generator routes, from the run specifications, the partitions, the ledger and the pooled training split (DP-SGD steps of the CVAE routes, sigma by rounds for M1, the cells of the FedDP-Marginal releases); trains nothing -> results/noise_signal.json, results/reports/noise_signal.md (no ledger row)")
     sub.add_parser("split-check", help="Section 9.14: the real-data IDS with the classes that have several captures redrawn by whole capture or by block of the same capture, to measure how much testing on the same capture moves the score -> results/split_check.json, results/reports/split_check.md (no ledger row)")
     p_nd = sub.add_parser("mg-nodp", help="Round Q1: FedDP-Marginal without DP, through Flower SecAgg+ (MGs-nodp) and in plain Flower rounds (MGp-nodp); bins chosen on validation (3 seeds), 3 seeds each, membership attack -> configs/best_marginal_nodp.yaml, results/runs.csv, results/mia_marginal.json, results/reports/mg_nodp.md")
     p_nd.add_argument("--stage", choices=["all", "search", "final", "mia", "report"], default="all")
@@ -666,6 +667,11 @@ def main(argv: list[str] | None = None) -> None:
         out = run(load_config(a.config))
         logger.info("compare-published: macro-F1 %s", {f"{r['split']}/{r['identifiers']}": round(r["macro_f1"], 3) for r in out["protocol"]})
 
+    def cmd_noise_signal(a):
+        from ppfeddata.noise_signal import run
+        out = run(load_config(a.config))
+        logger.info("noise-signal: %d CVAE and %d FedDP-Marginal configurations", len(out["cvae"]), len(out["marginal"]))
+
     def cmd_split_check(a):
         from ppfeddata.split_check import run
         out = run(load_config(a.config))
@@ -749,6 +755,7 @@ def main(argv: list[str] | None = None) -> None:
         "mg-select": cmd_mg_select,
         "compare-published": cmd_compare_published,
         "split-check": cmd_split_check,
+        "noise-signal": cmd_noise_signal,
         "check-extraction": cmd_check_extraction,
         "extract-normal": cmd_extract_normal,
         "robustness": cmd_robustness,

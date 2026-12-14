@@ -193,6 +193,7 @@ src/ppfeddata/
   mg_select.py           how every number of FedDP-Marginal is chosen, phase-0 encoding against the pooled one (C.2-C.13)
   compare_published.py   published results on this dataset (search C), effect of the evaluation protocol (section 9.13)
   split_check.py         testing on the same capture against unseen captures (section 9.14)
+  noise_signal.py        noise against signal of the two generator routes (C.15)
   robustness.py, sensitivity.py   other federations, other splits
   fed_classifier.py, fed_protected.py   the IDS itself trained by FL (alternative route)
   fed_distributed.py     the same IDS with distributed DP (DP-FedSGD, noise split over SecAgg+)

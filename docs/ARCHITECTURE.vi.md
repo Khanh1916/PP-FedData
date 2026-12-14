@@ -193,6 +193,7 @@ src/ppfeddata/
   mg_select.py           cách chọn mọi con số của FedDP-Marginal, mã hoá phase 0 so với mã hoá gộp (C.2-C.13)
   compare_published.py   kết quả đã công bố trên bộ dữ liệu này (lượt tìm C), ảnh hưởng của cách đánh giá (mục 9.13)
   split_check.py         kiểm tra trên cùng capture so với capture chưa thấy (mục 9.14)
+  noise_signal.py        nhiễu so với tín hiệu của hai hướng sinh dữ liệu (C.15)
   robustness.py, sensitivity.py   liên kết khác, cách chia khác
   fed_classifier.py, fed_protected.py   chính IDS huấn luyện bằng FL (hướng thay thế)
   fed_distributed.py     cùng IDS đó với DP phân tán (DP-FedSGD, nhiễu chia qua SecAgg+)
