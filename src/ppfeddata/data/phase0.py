@@ -10,7 +10,8 @@ Everything here comes from a specification or a derivation, never from the rows:
 - numeric ranges (C.6 (a)): field widths of pcapng (timestamps of 64 bits counted in ticks of 10^-6 s, `if_tsresol` 6 in all 362
   captures), IPv4/TCP (RFC 791, RFC 9293, RFC 7323) and MQTT 3.1.1 / 5.0; every numeric column is an integer (whole octets, whole
   ticks, whole seconds), so the time columns are converted to ticks;
-- scale (C.6 (b)): log(1 + x), and sign(x) log(1 + |x|) for the signed time columns; the fine bins are equal on that scale over the
+- scale (C.6 (b)): log(1 + x), and for the signed time columns the log-modulus transformation sign(x) log(1 + |x|), which is the
+  case lambda = 0 of the modulus family of John and Draper (1980); the fine bins are equal on that scale over the
   public range, then cut at integers, and a bin that holds no integer is dropped (integrality is public), so a column has at most
   B_fine fine bins;
 - categories (C.6 (c)): the full enumerations of the union of MQTT 3.1.1 and 5.0, OTHER for a value outside the specification
