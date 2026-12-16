@@ -29,6 +29,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `g3_baseline.md` | `baseline` | baselines B0, B1a, B1b (Gate G3) |
 | `b2_cvae.md` | `b2` | centralised CVAE |
 | `compute_budget.md` | `benchmark` | measured cost of one epoch and extrapolation |
+| `b3_k1_check.md` | `b3-k1-check` | why the one-client gate of B3 fails in round R: three arms retrained on three seeds, the recorded runs reproduced, the same evaluation rule on both sides (SPEC_DEVIATIONS C.17) |
 | `b3_fl.md`, `b3_fl_11class.md` | `b3`, `b3 --label-mode 11class` | CVAE with non-IID FedAvg: the main study (6 classes) and the 11-class run of extension A3 (SPEC_DEVIATIONS C.16) |
 | `m1_dp.md`, `m1_dp_tuned.md` | `m1`, `m1 --tuned` | CVAE with client-side DP-SGD (Phase 7 and DP-specific hyper-parameters) |
 | `m2_m3_secagg.md` | `secagg-report` | CVAE with SecAgg+ (M2) and DP + SecAgg+ (M3), checks T-SA1-3 |
@@ -48,6 +49,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `mg_nodp.json` | `mg-nodp` | rows and paired comparisons of round Q1 (section 9.12 of the report) |
 | `compare_published.json` | `compare-published` | the protocol measurement per seed and the binary scores behind section 9.13 of the report (no ledger row) |
 | `split_check.json` | `split-check` | the scores per seed behind section 9.14 of the report (no ledger row) |
+| `b3_k1_check.json` | `b3-k1-check` | the validation loss after every epoch of each arm and seed, the recorded values it is compared with, and every number of `reports/b3_k1_check.md` (no ledger row) |
 | `noise_signal.json` | `noise-signal` | every number of `reports/noise_signal.md`, per gateway and seed for the CVAE routes (no ledger row) |
 | `ids_followup.json` | `ids-followup` | rows of the P2 tables, per client |
 | `robustness.json` | `robustness` | federations and 11-class results |

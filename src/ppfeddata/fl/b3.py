@@ -265,6 +265,17 @@ def write_b3_report(cfg: dict[str, Any], out: str | Path | None = None,
               f"- **Resume:** 10 rounds then resume to 20 vs 20 rounds straight: max |weight difference| {rs['max_abs_diff']:.2e}; log rows {rs['log_rows_resumed']} vs {rs['log_rows_full']}; "
               f"client step counters equal: {rs['steps_full'] == rs['steps_resumed']} ({'OK' if gate['resume_identical'] else 'FAIL'}).",
               ]
+        kp = Path(f"./results/b3_k1_check{sfx}.json")
+        if not gate["single_client_within_5pct"] and kp.exists():
+            kc = json.loads(kp.read_text(encoding="utf-8"))
+            sr = kc.get("summary", {}).get("same_rule")
+            if sr:
+                L.insert(len(L) - 1, f"  Examined in `b3_k1_check{sfx}.md` (`b3-k1-check`, SPEC_DEVIATIONS C.17): the check compares the last round "
+                         "of B3-k1 with the restored best epoch of B2 on one seed; with one rule on both sides over seeds "
+                         f"{', '.join(map(str, kc['seeds']))} the difference is {sr['tail_mean']['fl_vs_b2'] * 100:+.1f} % (mean of the last "
+                         f"epochs), {sr['best']['fl_vs_b2'] * 100:+.1f} % (best epoch) and {sr['last']['fl_vs_b2'] * 100:+.1f} % (last epoch); "
+                         f"the fresh Adam of every round alone moves the mean of the last epochs by {sr['tail_mean']['fl_vs_fl_adam'] * 100:+.1f} %. "
+                         "The gate result above is kept.")
         if len(curve_iid) and len(curve_non):
             fi, fn = curve_iid[-1, 1], curve_non[-1, 1]
             gate["noniid_not_better"] = bool(fn >= fi * 0.999)

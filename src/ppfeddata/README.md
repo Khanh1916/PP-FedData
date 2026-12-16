@@ -65,6 +65,7 @@ together: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). The modules are li
 | `fl/bandwidth.py` | M2 with uint32 / uint16 masked vectors |
 | `fl/dpfedsgd.py` | DP-FedSGD with the noise split over the clients (M3f, simulated) |
 | `fl/b3.py`, `fl/m1.py`, `fl/m2.py` | the CVAE configurations B3, M1, M2 / M3 and their reports |
+| `fl/k1_check.py` | SPEC_DEVIATIONS C.17: why the one-client gate of B3 fails, three arms retrained without Flower (`b3-k1-check`) |
 | `fl/mg_app.py` | the three FedDP-Marginal releases through Flower's real SecAgg+ |
 
 ## Experiment control and tuning

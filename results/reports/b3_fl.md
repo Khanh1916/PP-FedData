@@ -118,6 +118,7 @@ Seed 0, alpha 0.5: client sizes [7557, 7270, 4810, 28757, 40106] (minimum requir
 ## Sanity checks (seed 0)
 
 - **One client vs centralised B2:** validation loss 1.2757 (FL, 1 client, 30 rounds x 1 epoch) vs 1.1853 (B2); relative difference 7.62 % (gate < 5 %): FAIL.
+  Examined in `b3_k1_check.md` (`b3-k1-check`, SPEC_DEVIATIONS C.17): the check compares the last round of B3-k1 with the restored best epoch of B2 on one seed; with one rule on both sides over seeds 0, 1, 2 the difference is +2.3 % (mean of the last epochs), +3.7 % (best epoch) and +4.2 % (last epoch); the fresh Adam of every round alone moves the mean of the last epochs by +1.4 %. The gate result above is kept.
 - **Resume:** 10 rounds then resume to 20 vs 20 rounds straight: max |weight difference| 0.00e+00; log rows 20 vs 20; client step counters equal: True (OK).
 - **IID vs non-IID:** final validation loss 1.2575 (alpha=100) vs 1.2344 (alpha=0.5); **non-IID is better than IID, the opposite of the expectation.**
   Explanation tested: with alpha=0.5 the clients differ a lot in size (see the partition table), a larger client takes more optimiser steps per epoch and also carries more FedAvg weight, so the averaged model gets 228 effective steps per round against 140 for near-IID equal-sized clients. An IID control with 4 local epochs (281 effective steps) ends at validation loss 1.1546 (non-IID 1.2344, IID with the standard local epochs 1.2575). The gap to the standard IID run is explained by the number of steps, not by the label skew.

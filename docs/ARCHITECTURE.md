@@ -182,7 +182,7 @@ src/ppfeddata/
   checks/                Phase 5: leakage checks and report
   eval/                  Phase 6: baselines, utility, fidelity, privacy, overhead, stats, compare, dp_check, runs, taug_rare
   models/                cvae, train, generate, b2, benchmark (CVAE); marginal, marginal_bn (FedDP-Marginal)
-  fl/                    core (FedAvg), app + run (Flower), dp_utils, dp_stats, secagg, bandwidth, dpfedsgd, b3, m1, m2, mg_app
+  fl/                    core (FedAvg), app + run (Flower), dp_utils, dp_stats, secagg, bandwidth, dpfedsgd, b3, k1_check, m1, m2, mg_app
   partition.py           Dirichlet split over clients
   group_dp.py            stream / capture units for group-level DP
   run_experiment.py      the experiment matrix (trial / full)

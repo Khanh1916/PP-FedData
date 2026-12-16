@@ -33,6 +33,7 @@ and start it again. Run one file with `python -m pytest -q tests/test_marginal.p
 | `test_group_dp.py`, `test_ids_followup.py` | follow-up round P1-P2: group-level DP, honest-client threshold, IDS-side options, local augmentation, report section 9.11 |
 | `test_compare_published.py` | section 9.13: the redrawn split, binary scoring of saved predictions, only studies read at the source in the table, no second-hand score, no claim that published scores are inflated |
 | `test_split_check.py` | section 9.14: no capture shared by the group draw, one contiguous stretch per capture and no straddling stream in the block draw, the verdict read from the JSON |
+| `test_k1_check.py` | SPEC_DEVIATIONS C.17: the curve statistics, the same-rule comparisons and the reproduction flags, the report on stored curves |
 | `test_noise_signal.py` | SPEC_DEVIATIONS C.15: the DP-SGD ratios, the records in cells below one noise standard deviation, the class tables count every record once per table, the report |
 | `test_mg_nodp.py` | round Q1: FedDP-Marginal without DP (exact sums, no epsilon), the plain Flower releases, the grid tap, the round report |
 | `test_phase0.py` | selection experiment, phase 0: the attribute rule gives the 25 columns in CSV order (the later copy of a field exported twice), the public ranges from the field widths, integer fine bins without empty bins, the 66 columns of M, the codes-to-M round trip, the parsing of units and of values outside the specification |
