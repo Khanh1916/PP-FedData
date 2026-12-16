@@ -311,7 +311,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | 7 | tune the CVAE hyper-parameters (Optuna, resumable) | `python -m ppfeddata.cli tune` | `configs/best_cvae.yaml` |
 | 7 | B2: centralised CVAE | `python -m ppfeddata.cli b2` | `results/reports/b2_cvae.md` |
 | 7 | resource benchmark | `python -m ppfeddata.cli benchmark` | `results/reports/compute_budget.md` |
-| 8 | B3: CVAE + non-IID FedAvg | `python -m ppfeddata.cli b3` | `results/reports/b3_fl.md` |
+| 8 | B3: CVAE + non-IID FedAvg | `python -m ppfeddata.cli b3` | `results/reports/b3_fl.md` (with `--label-mode 11class`: `b3_fl_11class.md`) |
 | 9 | M1: + DP-SGD at the client | `python -m ppfeddata.cli m1` | `results/reports/m1_dp.md` |
 | 9 | hyper-parameter search specific to DP | `python -m ppfeddata.cli tune-dp` | `artifacts/optuna_dp_eps5_<mode>.db` |
 | 9 | run real FL for the best trials and pick the winner on validation | `python -m ppfeddata.cli verify-dp --trials <number of trials of tune-dp>` | `configs/best_cvae_dp.yaml` |

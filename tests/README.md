@@ -18,7 +18,7 @@ and start it again. Run one file with `python -m pytest -q tests/test_marginal.p
 | `test_leakage.py` | Phase 5: leakage checks on data with leakage planted on purpose |
 | `test_eval.py` | Phase 6: metrics, protocols, bootstrap, fidelity, privacy, overhead, run ledger, Markdown tables |
 | `test_models.py` | Phase 7: CVAE shapes, loss, generation, conditioning, reproducibility |
-| `test_fl.py` | Phase 8: Dirichlet partition, FedAvg, checkpoint / resume through a real Flower simulation |
+| `test_fl.py` | Phase 8: Dirichlet partition, FedAvg, checkpoint / resume through a real Flower simulation, B3 report names per label mode |
 | `test_dp.py` | Phase 9: DP-SGD accounting and training, DP resume through Flower |
 | `test_secagg.py`, `test_secagg_compact.py` | Phase 10: SecAgg+ correctness, hiding, dropout, compact uint16 / uint32 encodings |
 | `test_experiment.py` | Phase 11: the experiment matrix, planning against the ledger, resume |

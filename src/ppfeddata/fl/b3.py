@@ -155,9 +155,17 @@ def plot_convergence(cfg: dict[str, Any], out: str | Path, extra_curves: dict[st
     return Path(out)
 
 
-def write_b3_report(cfg: dict[str, Any], out: str | Path = "./results/reports/b3_fl.md",
+def mode_suffix(cfg: dict[str, Any]) -> str:
+    """'' for the main 6-class study, '_11class' otherwise: the report and its figures of the two modes never overwrite each other
+    (as the partition files and run ids, SPEC_DEVIATIONS 3.2, 6.2 and C.16)."""
+    return "" if cfg["label_mode"] == "6class" else f"_{cfg['label_mode']}"
+
+
+def write_b3_report(cfg: dict[str, Any], out: str | Path | None = None,
                     fig_dir: str | Path = "./results/figures") -> dict[str, Any]:
     mode, th, fl = cfg["label_mode"], cfg["thresholds"], cfg["fl"]
+    sfx = mode_suffix(cfg)
+    out = Path(out) if out is not None else Path(f"./results/reports/b3_fl{sfx}.md")
     df = RunLedger(runs_csv_path(cfg)).frame()
     df = df[df["label_mode"] == mode]
     data, schema = load_data(cfg)
@@ -237,7 +245,7 @@ def write_b3_report(cfg: dict[str, Any], out: str | Path = "./results/reports/b3
         gate["partition"] = bool(pc["disjoint"] and pc["covers_train_pool"] and pc["min_size"] >= pc["min_required"])
         parts, _ = load_partition(partition_path(cfg, float(fl["dirichlet_alpha"]), seeds[0]))
         table = label_table(data["train"]["y"], parts, classes)
-        fig = plot_heatmap(table, Path(fig_dir) / f"partition_alpha{fl['dirichlet_alpha']:g}_seed{seeds[0]}.png",
+        fig = plot_heatmap(table, Path(fig_dir) / f"partition_alpha{fl['dirichlet_alpha']:g}_seed{seeds[0]}{sfx}.png",
                            f"Dirichlet alpha={fl['dirichlet_alpha']}, seed {seeds[0]}: rows per client and class")
         L += ["## Partition (gate)", "",
               f"Seed {seeds[0]}, alpha {fl['dirichlet_alpha']}: client sizes {pc['sizes']} (minimum required {pc['min_required']}, {pc['draws']} Dirichlet draw(s)); "
@@ -271,7 +279,7 @@ def write_b3_report(cfg: dict[str, Any], out: str | Path = "./results/reports/b3
                       f"({m['effective_steps']:.0f} effective steps) ends at validation loss {m['final_val_loss']:.4f} (non-IID {fn:.4f}, IID with the standard local epochs {fi:.4f}). "
                       + ("The gap to the standard IID run is explained by the number of steps, not by the label skew." if gate["noniid_explained"] else
                          "The step count does not explain the gap; the cause is open."), ""]
-        fig = plot_convergence(cfg, Path(fig_dir) / "fl_convergence.png")
+        fig = plot_convergence(cfg, Path(fig_dir) / f"fl_convergence{sfx}.png")
         L += [f"![convergence]({(Path('../figures') / fig.name).as_posix()})", ""]          # forward slashes: GitHub does not read ..\figures
     L += ["## Gate Phase 8 checks", ""] + [f"- {k}: {'OK' if v else 'FAIL'}" for k, v in gate.items()] + [""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)

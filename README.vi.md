@@ -309,7 +309,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | 7 | tune siêu tham số CVAE (Optuna, chạy tiếp được) | `python -m ppfeddata.cli tune` | `configs/best_cvae.yaml` |
 | 7 | B2: CVAE tập trung | `python -m ppfeddata.cli b2` | `results/reports/b2_cvae.md` |
 | 7 | benchmark tài nguyên | `python -m ppfeddata.cli benchmark` | `results/reports/compute_budget.md` |
-| 8 | B3: CVAE + FedAvg non-IID | `python -m ppfeddata.cli b3` | `results/reports/b3_fl.md` |
+| 8 | B3: CVAE + FedAvg non-IID | `python -m ppfeddata.cli b3` | `results/reports/b3_fl.md` (với `--label-mode 11class`: `b3_fl_11class.md`) |
 | 9 | M1: + DP-SGD ở client | `python -m ppfeddata.cli m1` | `results/reports/m1_dp.md` |
 | 9 | tìm siêu tham số riêng cho DP | `python -m ppfeddata.cli tune-dp` | `artifacts/optuna_dp_eps5_<mode>.db` |
 | 9 | chạy FL thật cho các trial tốt nhất và chọn trial thắng trên val | `python -m ppfeddata.cli verify-dp --trials <số trial của tune-dp>` | `configs/best_cvae_dp.yaml` |

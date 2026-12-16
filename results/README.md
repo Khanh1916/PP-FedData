@@ -29,7 +29,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `g3_baseline.md` | `baseline` | baselines B0, B1a, B1b (Gate G3) |
 | `b2_cvae.md` | `b2` | centralised CVAE |
 | `compute_budget.md` | `benchmark` | measured cost of one epoch and extrapolation |
-| `b3_fl.md` | `b3` | CVAE with non-IID FedAvg |
+| `b3_fl.md`, `b3_fl_11class.md` | `b3`, `b3 --label-mode 11class` | CVAE with non-IID FedAvg: the main study (6 classes) and the 11-class run of extension A3 (SPEC_DEVIATIONS C.16) |
 | `m1_dp.md`, `m1_dp_tuned.md` | `m1`, `m1 --tuned` | CVAE with client-side DP-SGD (Phase 7 and DP-specific hyper-parameters) |
 | `m2_m3_secagg.md` | `secagg-report` | CVAE with SecAgg+ (M2) and DP + SecAgg+ (M3), checks T-SA1-3 |
 | `g4_trial.md` | `run --stage trial` | one-seed trial of the whole matrix (Gate G4) and run times |
@@ -64,7 +64,8 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `f1_by_config.png`, `recall_rare_classes.png`, `utility_privacy.png`, `fidelity_vs_eps.png`, `overhead.png`, `pareto.png` | `aggregate` | the six figures of the final report |
 | `presence_heatmap.png` | `harmonize` | which columns exist in which source |
 | `c3_single_feature.png`, `c3b_leave_one_out.png`, `c4_split_gap.png` | `check` | leakage checks |
-| `partition_alpha0.5_seed0.png`, `fl_convergence.png` | `b3` | class share per client, FL convergence |
+| `partition_alpha0.5_seed0.png`, `fl_convergence.png` | `b3` | class share per client, FL convergence (6 classes) |
+| `partition_alpha0.5_seed0_11class.png` | `b3 --label-mode 11class` | class share per client in the 11-class run of extension A3 |
 | `utility_privacy_m1.png`, `utility_privacy_m1_tuned.png` | `m1`, `m1 --tuned` | utility against epsilon for M1 |
 | `secagg_checks.png` | `secagg-report` | secure vs plain aggregation per round |
 | `mg_select_bins.png`, `mg_select_bins.pdf` | `mg-select --stage report` | validation macro-F1 in the last sweep of the fine and the coarse bins of each search, with the threshold of the one-standard-error rule |

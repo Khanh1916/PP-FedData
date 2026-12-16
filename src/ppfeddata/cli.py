@@ -64,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_b3.add_argument("--seeds", nargs="+", type=int, default=None)
     p_b3.add_argument("--no-resume", action="store_true")
     p_b3.add_argument("--skip-sanity", action="store_true", help="skip the single-client / IID / resume sanity runs")
+    p_b3.add_argument("--report-only", action="store_true", help="only rewrite the report and its figures from the finished runs (no training)")
     # Phase 9
     p_m1 = sub.add_parser("m1", help="CVAE + FedAvg + client-side DP-SGD (M1): runs, sanity checks and report")
     p_m1.add_argument("--label-mode", choices=["6class", "11class"], default=None)
@@ -319,9 +320,10 @@ def main(argv: list[str] | None = None) -> None:
         c = load_config(a.config)
         if a.label_mode:
             c["label_mode"] = a.label_mode
-        run_b3(c, a.seeds, resume=not a.no_resume)
-        if not a.skip_sanity:
-            run_sanity(c, resume=not a.no_resume)
+        if not a.report_only:
+            run_b3(c, a.seeds, resume=not a.no_resume)
+            if not a.skip_sanity:
+                run_sanity(c, resume=not a.no_resume)
         logger.info("B3 gate: %s", write_b3_report(c))
 
     def cmd_m1(a):

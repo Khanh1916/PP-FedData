@@ -63,6 +63,15 @@ def test_make_partition_stores_and_reloads(tmp_path):
     assert t["n"].sum() == 1000 and (t[["a", "b", "c"]].sum(axis=1) == t["n"]).all()
 
 
+def test_b3_report_names_follow_the_label_mode_like_the_partition_files(tmp_path):
+    """The B3 report and its figures carry the label mode as the partition files do, so the 11-class run cannot overwrite the main study."""
+    from ppfeddata.fl.b3 import mode_suffix
+    for mode, sfx in (("6class", ""), ("11class", "_11class")):
+        cfg = {"label_mode": mode, "paths": {"work_dir": str(tmp_path)}}
+        assert mode_suffix(cfg) == sfx
+        assert partition_path(cfg, 0.5, 0).name == f"alpha0.5_seed0{sfx}.json"
+
+
 # ----------------------------------------------------------------------------- FedAvg
 def test_flower_aggregation_equals_hand_computed_weighted_mean():
     from flwr.app import ArrayRecord, MetricRecord, RecordDict
