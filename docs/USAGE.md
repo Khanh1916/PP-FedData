@@ -75,6 +75,12 @@ python -m ppfeddata.cli demo --port 8700 --headless
 
 The demo sends no usage statistics (`.streamlit/config.toml`). Stop it with Ctrl+C.
 
+To see the framework train, step by step and without running the study, use the terminal demo. It asks for the language (English or Vietnamese), trains both generators with seed 0 and writes only to `artifacts/_live_demo/`; it needs the processed data in `data/processed/` (path D or E):
+
+```bash
+python demo/live_demo.py                           # --lang en|vi, --only mg|cvae, --no-pause, --wait 10
+```
+
 ## 5. Path C: the configuration for a deployment
 
 `recommend` reads only `results/scorecard.json`, which is committed: no raw data, no run. Describe the deployment with options:

@@ -385,7 +385,7 @@ PP-FedData/
 ├── tools/                extract_normal_pcap.py: the script that made the Normal CSV from the PCAP (kept as it was run)
 ├── literature_search/    the literature search behind the statements about prior work (searches A, B, C): protocol,
 │                         records, screening, extraction tables, counts per stage, scripts
-├── demo/                 app.py (Streamlit)
+├── demo/                 app.py (Streamlit), live_demo.py (a live run in the terminal, English or Vietnamese)
 ├── .streamlit/           config.toml: no usage statistics sent by the demo
 ├── notebooks/            empty on purpose; reserved for view-only notebooks (no logic)
 ├── data/                 written by the runs: processed data, partitions (not committed)

@@ -75,6 +75,12 @@ python -m ppfeddata.cli demo --port 8700 --headless
 
 Demo không gửi thống kê sử dụng (`.streamlit/config.toml`). Dừng bằng Ctrl+C.
 
+Để xem khung huấn luyện từng bước mà không phải chạy cả nghiên cứu, dùng demo trong terminal. Nó hỏi ngôn ngữ (tiếng Anh hoặc tiếng Việt), huấn luyện cả hai bộ sinh với seed 0 và chỉ ghi vào `artifacts/_live_demo/`; cần dữ liệu đã xử lý trong `data/processed/` (lối D hoặc E):
+
+```bash
+python demo/live_demo.py                           # --lang en|vi, --only mg|cvae, --no-pause, --wait 10
+```
+
 ## 5. Lối C: cấu hình cho một triển khai
 
 `recommend` chỉ đọc `results/scorecard.json`, file đã commit: không cần dữ liệu thô, không phải chạy thí nghiệm. Mô tả triển khai bằng các tùy chọn:

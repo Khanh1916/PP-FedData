@@ -1,4 +1,4 @@
-# `demo/` — Streamlit demo
+# `demo/` — Streamlit demo and live terminal demo
 
 ```bash
 python -m ppfeddata.cli demo
@@ -20,3 +20,17 @@ is tested (`tests/test_demo.py`); `app.py` only lays it out.
 
 Pages 2 and 4 need the experiment outputs (`results/summary.csv`, `artifacts/`), which are not committed: run the experiments first or
 copy them from a machine that did. No telemetry is sent (`.streamlit/config.toml`).
+
+## Live terminal demo
+
+```bash
+python demo/live_demo.py                       # asks English / Tiếng Việt, waits for Enter between the steps
+python demo/live_demo.py --lang vi --no-pause
+python demo/live_demo.py --wait 10             # no Enter: 10 s between the steps
+python demo/live_demo.py --only mg             # FedDP-Marginal only; `--only cvae` for the other one
+```
+
+`live_demo.py` is a light way to see the framework work without running the study. It trains for real and shows the progress: the data, the split over the clients, the CVAE route M3 (FedAvg, DP-SGD at epsilon 5 and SecAgg+) round by
+round, the three releases of FedDP-Marginal with DP and secure aggregation, and after each training synthetic packets from the model just trained. It calls the training
+code of the study with seed 0 and writes only to `artifacts/_live_demo/`. It does not evaluate the new models: the scores of the last step are the
+recorded ones of `results/summary.csv` and are labelled so. It needs the processed data (`data/processed/`). Tests: `tests/test_live_demo.py`.

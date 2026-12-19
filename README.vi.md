@@ -383,7 +383,7 @@ PP-FedData/
 ├── tools/                extract_normal_pcap.py: script đã tạo CSV Normal từ PCAP (giữ nguyên như lúc chạy)
 ├── literature_search/    tìm kiếm tài liệu làm cơ sở cho các nhận định về công trình trước (A, B, C): protocol,
 │                         bản ghi, sàng lọc, bảng trích xuất, số đếm ở từng bước, script
-├── demo/                 app.py (Streamlit)
+├── demo/                 app.py (Streamlit), live_demo.py (chạy trực tiếp trong terminal, tiếng Anh hoặc tiếng Việt)
 ├── .streamlit/           config.toml: demo không gửi thống kê sử dụng
 ├── notebooks/            cố ý để trống; dành cho notebook chỉ để xem (không chứa logic)
 ├── data/                 do các lần chạy ghi: dữ liệu đã xử lý, phân hoạch (không commit)
