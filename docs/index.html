@@ -78,7 +78,7 @@ code{font-size:.9em}
 .steps button:hover{color:var(--ink)}
 .steps .done{border-color:var(--mg)}
 .steps [aria-current]{border-color:var(--ink);color:var(--ink);font-weight:650}
-.caption{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 56px;margin-top:22px;min-height:176px;align-items:start}
+.caption{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 56px;margin-top:22px;min-height:clamp(240px,520px - 25vw,280px);align-items:start}
 .caption h3{font-size:clamp(1.3rem,2.2vw,1.75rem);line-height:1.15;letter-spacing:-.015em;margin-bottom:8px}
 .caption p{color:var(--ink2);max-width:62ch}
 .play{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -86,7 +86,11 @@ code{font-size:.9em}
 .play button:hover{border-color:var(--ink)}
 .play #toggle{background:var(--mg);border-color:var(--mg);color:var(--screen);min-width:7.4em}
 .play button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
-.sees{font-size:.95rem;color:var(--ink2)}.sees b{color:var(--ink);font-weight:600}
+.eq:empty,.sees:empty{display:none}
+.eq{margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}.eq p{font-size:.93rem;margin-bottom:5px}
+.eq div{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 13px}.eq span{display:grid;grid-template-columns:auto auto;justify-content:start}.eq b,.eq small{grid-column:2}.eq i{grid-column:1;margin-right:13px}.eq b,.eq i{font-size:1.22rem;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
+.eq i{font-style:normal;font-weight:400;color:var(--ink2)}.eq small{font-size:.84rem;color:var(--ink2);line-height:1.25}
+.sees{font-size:.95rem;color:var(--ink2);margin-bottom:8px}.sees b{color:var(--ink);font-weight:600}
 
 /* bands below */
 .band{padding-block:clamp(44px,6.4vw,92px)}
@@ -132,7 +136,7 @@ text.v{fill:var(--ink)}
 }
 @media (max-width:820px){
   .hero,.say,.caption,.wide,.two,.pick,.gwbox,.care{grid-template-columns:minmax(0,1fr)}
-  .caption{min-height:330px;align-content:start}
+  .caption{min-height:400px;align-content:start}
   .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .fig dd{font-size:clamp(1.6rem,7.6vw,2.6rem)}.fig .off{font-size:1.05rem;line-height:1.6}
   .wide .fig{order:-1}
@@ -170,9 +174,9 @@ text.v{fill:var(--ink)}
   <div class="steps" id="dots"></div>
   <canvas id="stage" role="img"></canvas>
   <div class="caption">
-    <div><h3 id="cap_h"></h3><p id="cap_p" aria-live="polite"></p></div>
+    <div><h3 id="cap_h"></h3><p id="cap_p" aria-live="polite"></p><div class="eq" id="cap_e"></div></div>
     <div><div class="play"><button id="back" data-t="back"></button><button id="toggle"></button><button id="next" data-t="next"></button></div>
-      <ul class="legend" id="cap_l"></ul><p class="sees" id="cap_s"></p></div>
+      <ul class="legend" id="cap_l"></ul><p class="sees" id="cap_n"></p><p class="sees" id="cap_s"></p></div>
   </div>
 </div></section>
 
@@ -224,7 +228,7 @@ text.v{fill:var(--ink)}
 "en":{
 "code":"Code on GitHub",
 "h1":"Five gateways build one dataset. No raw packet leaves them.",
-"lead":"Each IoT gateway sees only part of the MQTT attacks, and its traffic is private. FedDP-Marginal lets them build a synthetic dataset together, and an intrusion detector learns from it. Move ε and watch every figure on this page follow.",
+"lead":"Each IoT gateway sees only part of the MQTT attacks, and its traffic is private. FedDP-Marginal lets them build a synthetic dataset together, and an intrusion detector learns from it. ε is the privacy budget: the smaller it is, the more noise is added. Move it and every figure on this page follows.",
 "cls":"Traffic class",
 "eps_label":"Privacy budget epsilon",
 "none":"no noise",
@@ -239,7 +243,7 @@ text.v{fill:var(--ink)}
 "real":"Real data",
 "realp":"Real packets",
 "synp":"Synthetic packets",
-"noise":"Noise: above the line added, below taken away",
+"noise":"Noise, on a larger scale: above the line added, below taken away",
 "others":"other classes",
 "counted":"Packets counted",
 "masked":"Masked table",
@@ -258,7 +262,7 @@ text.v{fill:var(--ink)}
 "s2_p":"Each gateway adds a small random whole number to every cell. Together the five shares give the noise that this ε asks for: about ±{sd} on each cell of the total.",
 "s2_none":"Without a privacy budget no noise is added. Choose a value of ε above to see it.",
 "s3_h":"Hide the tables behind masks",
-"s3_p":"Every pair of gateways agrees on random numbers that one adds and the other subtracts. A masked table looks like random digits. The masks shown here are drawn by this page, because a run does not record them.",
+"s3_p":"Every pair of gateways agrees on random numbers that one adds and the other subtracts. What a gateway sends then looks like random digits and tells the server nothing by itself. The masks here are drawn by this page, because a run does not record them.",
 "s4_h":"The server adds, and the masks cancel",
 "s4_p":"In the sum of the five masked tables every mask meets its opposite. The server gets the noisy total, not the table of any gateway. The bar is that total and the line the true one. What lies between them is the noise, in yellow. Only you see the line and the noise.",
 "s5_h":"Two more rounds find what belongs together",
@@ -276,7 +280,7 @@ text.v{fill:var(--ink)}
 "true_total":"true total (not visible to the server)",
 "hub":"tree of {n} attributes",
 "f1_line":"trained on real packets: {b}",
-"count_tip":"{name}\ncounted: {a}\nnoise: {b}\nsent before masking: {c}",
+"count_tip":"{name}\ncounted: {a}\nnoise: {b}\nbefore masking: {c}",
 "total_tip":"{name}\nnoisy total: {a}\ntrue total: {b}\nnoise: {c}",
 "score_h":"Less privacy noise, better detector",
 "score_p":"Score of a detector that learned only from synthetic packets, tested on real ones (macro-F1, from 0 to 1, mean of three runs). Random forest or neural network, chosen on separate validation packets. Select a point to set ε.",
@@ -338,12 +342,31 @@ text.v{fill:var(--ink)}
 "only_count_tip":"{name}\ncounted: {a}",
 "cost_mb_p":"One square is one megabyte.",
 "cost_r_p":"One dot is one round between the gateways and the server.",
-"noise_gap":"noise, between the two"
+"noise_gap":"noise, between the two",
+"masked_tip":"{name}\nsent to the server: {a}",
+"nz_lab":"noise per bar",
+"nz_rng":"{a} to {b}",
+"sent":"{cell}, as sent",
+"eq_one":"One cell to follow, underlined above: {cell} at gateway {n}",
+"eq_all":"The same cell, all five gateways added: {cell}",
+"t_cnt":"counted",
+"t_noise":"noise",
+"t_noisy":"noisy count",
+"t_mask":"mask",
+"t_sent":"sent to the server",
+"t_all":"counted",
+"t_masks":"masks, cancelled",
+"t_total":"the server gets",
+"note_bars":"Bars, from the left: {list}.",
+"note_mod":"The server adds modulo 2³²: past about 4.3 billion the sum starts again at 0, as a clock does after 12.",
+"cdesc":{"NORMAL":"ordinary MQTT traffic, no attack","BCF":"Basic Connect Flooding","DELAYED":"Delayed Connect Flooding","SYN":"SYN TCP Flooding","INVALID":"Invalid Subscription Flooding","WILL":"Connect Flooding with WILL payload"},
+"note_share":"The number beside each pair is the share among the synthetic packets.",
+"note_f1":"F1 of a class counts both missed packets and false alarms. Macro-F1 is its mean over the six classes, from 0 to 1 (best)."
 },
 "vi":{
 "code":"Code trên GitHub",
 "h1":"Năm gateway cùng tạo một dataset. Không raw packet nào rời đi.",
-"lead":"Mỗi IoT gateway chỉ thấy một phần các tấn công MQTT, và traffic của nó là dữ liệu riêng. FedDP-Marginal giúp chúng cùng tạo một synthetic dataset để train intrusion detector. Hãy kéo ε và xem mọi hình trên trang thay đổi theo.",
+"lead":"Mỗi IoT gateway chỉ thấy một phần các tấn công MQTT, và traffic của nó là dữ liệu riêng. FedDP-Marginal giúp chúng cùng tạo một synthetic dataset để train intrusion detector. ε là privacy budget: càng nhỏ thì noise thêm vào càng nhiều. Hãy kéo ε, mọi hình trên trang sẽ thay đổi theo.",
 "cls":"Traffic class",
 "eps_label":"Privacy budget epsilon",
 "none":"no noise",
@@ -358,7 +381,7 @@ text.v{fill:var(--ink)}
 "real":"Real data",
 "realp":"Real packet",
 "synp":"Synthetic packet",
-"noise":"Noise: trên vạch là cộng, dưới vạch là trừ",
+"noise":"Noise, vẽ phóng to: trên vạch là cộng, dưới vạch là trừ",
 "others":"các class khác",
 "counted":"Số packet đếm được",
 "masked":"Masked table",
@@ -377,7 +400,7 @@ text.v{fill:var(--ink)}
 "s2_p":"Mỗi gateway cộng một số nguyên ngẫu nhiên nhỏ vào từng ô. Năm phần gộp lại thành đúng lượng noise mà mức ε này cần: khoảng ±{sd} trên mỗi ô của tổng.",
 "s2_none":"Không đặt privacy budget thì không thêm noise. Hãy chọn một mức ε ở trên để xem.",
 "s3_h":"Giấu bảng sau mask",
-"s3_p":"Mỗi cặp gateway thống nhất các số ngẫu nhiên, bên này cộng thì bên kia trừ. Masked table trông như các chữ số ngẫu nhiên. Mask ở đây do trang này tự tạo, vì lần chạy không ghi lại chúng.",
+"s3_p":"Mỗi cặp gateway thống nhất các số ngẫu nhiên, bên này cộng thì bên kia trừ. Vì vậy số mà gateway gửi đi trông như chữ số ngẫu nhiên, tự nó không cho server biết gì. Mask ở đây do trang này tự tạo, vì lần chạy không ghi lại chúng.",
 "s4_h":"Server cộng lại, các mask tự triệt tiêu",
 "s4_p":"Trong tổng của năm masked table, mỗi mask gặp đúng số đối của nó. Server nhận được tổng có noise, không nhận được bảng của gateway nào. Thanh là tổng đó, vạch là tổng thật. Phần màu vàng giữa hai cái là noise. Chỉ bạn thấy vạch và noise.",
 "s5_h":"Hai round nữa để biết attribute nào đi với nhau",
@@ -457,7 +480,26 @@ text.v{fill:var(--ink)}
 "only_count_tip":"{name}\nđếm được: {a}",
 "cost_mb_p":"Mỗi ô vuông là một megabyte.",
 "cost_r_p":"Mỗi chấm là một round giữa các gateway và server.",
-"noise_gap":"noise, nằm giữa hai cái"
+"noise_gap":"noise, nằm giữa hai cái",
+"masked_tip":"{name}\ngửi lên server: {a}",
+"nz_lab":"noise mỗi cột",
+"nz_rng":"{a} đến {b}",
+"sent":"{cell} gửi đi",
+"eq_one":"Theo dõi một ô, có gạch chân ở hình trên: {cell} của gateway {n}",
+"eq_all":"Cũng ô đó, cộng cả năm gateway: {cell}",
+"t_cnt":"đếm được",
+"t_noise":"noise",
+"t_noisy":"sau khi thêm noise",
+"t_mask":"mask",
+"t_sent":"gửi lên server",
+"t_all":"đếm được",
+"t_masks":"mask, đã triệt tiêu",
+"t_total":"server nhận được",
+"note_bars":"Các cột, từ trái sang: {list}.",
+"note_mod":"Server cộng theo modulo 2³²: quá khoảng 4,3 tỷ thì tổng quay lại từ 0, như đồng hồ qua 12 giờ.",
+"cdesc":{"NORMAL":"MQTT traffic bình thường, không có tấn công","BCF":"Basic Connect Flooding","DELAYED":"Delayed Connect Flooding","SYN":"SYN TCP Flooding","INVALID":"Invalid Subscription Flooding","WILL":"Connect Flooding with WILL payload"},
+"note_share":"Số cạnh mỗi cặp thanh là tỷ lệ trong synthetic packet.",
+"note_f1":"F1 của một class tính cả packet bỏ sót lẫn báo động nhầm. Macro-F1 là trung bình F1 của sáu class, từ 0 đến 1 (tốt nhất)."
 }
 }
 </script>
@@ -543,7 +585,7 @@ const rnd = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(se
 const M32 = 4294967296;
 
 /* ---------- the animation ---------- */
-const STEPS = 8, MOVE = 2400, HOLD = 5200, cv = $("stage"), cx = cv.getContext("2d");
+const STEPS = 8, MOVE = 2400, HOLD = s => s > 1 && s < 5 ? 10000 : 5200, cv = $("stage"), cx = cv.getContext("2d");
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, part = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a))));
 const NV = D.flow.values.length;
 const flowNames = () => D.flow.values.map(v => v === "NONE" ? L("no_msg") : v === "OTHER" ? L("other") : MSG[v] || v);
@@ -556,7 +598,8 @@ function tables() {                                      // counts, noise, maske
   const noisy = cnt.map((g, i) => g.map((v, j) => v + noise[i][j])), masked = noisy.map(g => g.map(v => (v + M32) % M32)), r = rnd(7 + c);
   for (let a = 0; a < K; a++) for (let b = a + 1; b < K; b++) for (let j = 0; j < NV; j++) { const m = r(); masked[a][j] = (masked[a][j] + m) % M32; masked[b][j] = (masked[b][j] - m + M32) % M32; }
   const sum = Array.from({length: NV}, (_, j) => masked.reduce((s, g) => (s + g[j]) % M32, 0)).map(v => v > M32 / 2 ? v - M32 : v);
-  return {f, cnt, noise, noisy, masked, total: sum, truth: Array.from({length: NV}, (_, j) => cnt.reduce((s, g) => s + g[j], 0))};
+  const fol = cnt.reduce((a, g, i) => g[0] > cnt[a][0] ? i : a, 0);                   // the gateway whose first cell the reader follows from step 3 to step 5
+  return {f, cnt, noise, noisy, masked, fol, total: sum, truth: Array.from({length: NV}, (_, j) => cnt.reduce((s, g) => s + g[j], 0))};
 }
 let C = {};
 function colours() {
@@ -642,13 +685,15 @@ function gateway(i, [x, y, w, h], X, s, t, wide) {
       cx.fillStyle = hatch; rr(xb, foot - hh, wb, hh); cx.fill(); cx.strokeStyle = C.mask; cx.lineWidth = 1; cx.stroke();
     }
     if (X.cnt[i][j] > X.cnt[i][top]) top = j;
-    if (s > 0 && s < 5) hits.push([bx + j * slot, sy, slot, sh, s < 3 ? L(s < 2 ? "only_count_tip" : "count_tip", {name: names[j], a: nf(X.cnt[i][j]), b: signed(X.noise[i][j]), c: nf(X.noisy[i][j])}) : `${names[j]}\n${nf(X.masked[i][j])}`]);
+    if (s > 0 && s < 5) hits.push([bx + j * slot, sy, slot, sh, s < 3 ? L(s < 2 ? "only_count_tip" : "count_tip", {name: names[j], a: nf(X.cnt[i][j]), b: signed(X.noise[i][j]), c: nf(X.noisy[i][j])}) : L("masked_tip", {name: names[j], a: nf(X.masked[i][j])})]);
   }
   cx.globalAlpha = dim;
+  if (i === X.fol && s > 1 && s < 5) { cx.fillStyle = C.ink; cx.fillRect(Math.round(bx + (slot - wb) / 2), foot + 3, wb, 2.5); }
+  const l1 = y + (wide ? 72 : 64), l2 = y + (wide ? 89 : 80), room = lw - 20;
   if (!X.cnt[i][top]) { if (s === 1 && t > .7) label(L("no_packets", {cls: cname()}), sx + sw / 2, sy + sh / 2 + 4, {a: "center", s: 13, w: bw}); }
   else if (s === 1 && t > .9 || s === 2) label(nf(taken < 1 ? X.cnt[i][top] : X.noisy[i][top]), bx + (top + .5) * slot, base - high(top) - 5, {a: "center", s: 12, c: C.ink});
-  if (s === 2 && t > .7) { const v = X.noise[i], lo = Math.min(...v), hi = Math.max(...v); if (hi > lo) label(`${signed(lo)} … ${signed(hi)}`, x + 16, y + 65, {s: 12, c: C.noise}); }
-  if (s === 3 || s === 4) label(nf(X.masked[i][0]), x + 16, y + 65, {s: 12, c: C.mask});
+  if (s === 2 && t > .7) { const v = X.noise[i], lo = Math.min(...v), hi = Math.max(...v); if (hi > lo) { label(L("nz_lab"), x + 16, l1, {s: 12, w: room}); label(L("nz_rng", {a: signed(lo), b: signed(hi)}), x + 16, l2, {s: 12, c: C.noise, w: room}); } }
+  if (s === 3 || s === 4) { label(L("sent", {cell: names[0]}), x + 16, l1, {s: 12, w: room}); label(nf(X.masked[i][0]), x + 16, l2, {s: 12, c: i === X.fol ? C.ink : C.mask, w: room}); }
   cx.globalAlpha = 1;
 }
 
@@ -741,11 +786,22 @@ function tree([x, y, w, h], X, t) {                          // the released tre
   }
 }
 
+const term = (v, name, c, op = "") => `<span>${op ? `<i>${op}</i>` : ""}<b style="color:var(--${c})">${nf(v)}</b><small>${esc(name)}</small></span>`;
+function follow(s) {                                       // one cell on its way: counted, noise added, mask added, then all five gateways together
+  if (s < 2 || s > 4 || (s === 2 && ek() === "none")) return "";
+  const X = tables(), i = X.fol, cell = flowNames()[0], free = ek() === "none", d = X.total[0] - X.truth[0], plus = v => v < 0 ? "−" : "+";
+  const row = s === 2 ? [term(X.cnt[i][0], L("t_cnt"), "mg"), term(Math.abs(X.noise[i][0]), L("t_noise"), "noise", plus(X.noise[i][0])), term(X.noisy[i][0], L("t_noisy"), "ink", "=")]
+    : s === 3 ? [term(X.noisy[i][0], free ? L("t_cnt") : L("t_noisy"), free ? "mg" : "ink"), term(X.masked[i][0] - X.noisy[i][0], L("t_mask"), "mask", "+"), term(X.masked[i][0], L("t_sent"), "ink", "=")]
+    : [term(X.truth[0], L("t_all"), "mg"), ...(free ? [] : [term(Math.abs(d), L("t_noise"), "noise", plus(d))]), term(0, L("t_masks"), "mask", "+"), term(X.total[0], L("t_total"), "ink", "=")];
+  return `<p>${esc(s < 4 ? L("eq_one", {cell, n: i + 1}) : L("eq_all", {cell}))}</p><div>${row.join("")}</div>`;
+}
 function caption() {
   const s = S.step, f = D.flow.eps[ek()], v = {cls: cname(), attrs: D.flow.attrs.length, sd: nf(f.sd, f.sd < 10 ? 1 : 0), edges: f.tree.length, n: nf(D.n_test)};
   $("cap_h").textContent = L(`s${s}_h`); $("cap_p").textContent = s === 2 && ek() === "none" ? L("s2_none") : L(`s${s}_p`, v);
   $("cap_s").innerHTML = `${esc(L("sees"))} <b>${esc(L(s < 4 ? "sees0" : s === 4 ? "sees4" : "sees5"))}</b>`;
   legend("cap_l", s === 0 ? [["mg", cname()], ["real", L("others")]] : s === 1 ? [["mg", L("counted")]] : s === 2 ? [["mg", L("counted")], ...(ek() === "none" ? [] : [["noise", L("noise"), "noise"]])] : s === 3 ? [["mask", L("masked"), "hatch"]] : s === 4 ? [["mask", L("masked"), "hatch"], ["mg", L("sees4")], ["ink", L("true_total"), "tick"], ...(ek() === "none" ? [] : [["noise", L("noise_gap")]])] : s === 5 ? [["mg", L("attribute")]] : s === 6 ? [["real", L("realp")], ["mg", L("synp")]] : [["mg", L("recognised")], ["ink", L("tile_real"), "tick"]]);
+  $("cap_e").innerHTML = follow(s);
+  $("cap_n").textContent = s === 0 ? `${cname()}: ${TX[S.lang].cdesc[cname()] || ""}.` : s < 4 ? L("note_bars", {list: flowNames().join(", ")}) : s === 4 ? L("note_mod") : s === 6 ? L("note_share") : s === 7 ? L("note_f1") : "";
   cv.setAttribute("aria-label", `${L(`s${s}_h`)}. ${$("cap_p").textContent}`);
   $("toggle").textContent = L(S.playing ? "pause" : s === STEPS - 1 && S.t >= 1 ? "replay" : "play"); $("back").disabled = s === 0; $("next").disabled = s === STEPS - 1;
   $("dots").innerHTML = Array.from({length: STEPS}, (_, i) => `<button data-step="${i}" title="${esc(L(`s${i}_h`))}" aria-label="${i + 1}. ${esc(L(`s${i}_h`))}" ${i === s ? 'aria-current="step"' : i < s ? 'class="done"' : ""}><span>${esc(L(`s${i}_n`))}</span></button>`).join("");
@@ -754,7 +810,7 @@ let last = 0, held = 0, running = false;
 function tick(now) {
   const dt = Math.min(60, now - last); last = now;
   if (S.t < 1) { S.t = Math.min(1, S.t + dt / MOVE); held = 0; stage(); if (S.t >= 1) caption(); }
-  else if (S.playing) { held += dt; if (held > HOLD) { if (S.step < STEPS - 1) go(S.step + 1); else { S.playing = false; caption(); } } }
+  else if (S.playing) { held += dt; if (held > HOLD(S.step)) { if (S.step < STEPS - 1) go(S.step + 1); else { S.playing = false; caption(); } } }
   if (S.t < 1 || S.playing) requestAnimationFrame(tick); else running = false;
 }
 function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
@@ -894,7 +950,7 @@ function controls() {
   $("epsnow").textContent = ek() === "none" ? "ε: " + L("none") : "ε = " + en(ek());
   $("eps").value = S.eps; $("eps").setAttribute("aria-label", L("eps_label")); $("eps").setAttribute("aria-valuetext", en(ek()));
   $("stops").innerHTML = D.eps.map((k, i) => `<button data-i="${i}" tabindex="-1" aria-pressed="${i === S.eps}"><span>${esc(en(k))}</span></button>`).join("");
-  $("cls").setAttribute("aria-label", L("cls")); $("cls").innerHTML = D.classes.map((c, i) => `<button data-c="${i}" aria-pressed="${i === S.cls}">${esc(c)}</button>`).join("");
+  $("cls").setAttribute("aria-label", L("cls")); $("cls").innerHTML = D.classes.map((c, i) => `<button data-c="${i}" title="${esc(TX[S.lang].cdesc[c] || "")}" aria-pressed="${i === S.cls}">${esc(c)}</button>`).join("");
   $("care_l").innerHTML = TX[S.lang].care.map(s => `<li>${esc(fill(s, {cw: nf(D.pooled.B1a, 3), smote: nf(D.pooled.B1b, 3), b0: nf(D.b0, 3), c2st: nf(D.scores.mg[ek()].c2st, 4)}))}</li>`).join("");
   $("foot1").textContent = L("foot1", {seeds: D.seeds.join(", "), seed: D.seeds[0], train: nf(D.n_train), test: nf(D.n_test)});
 }

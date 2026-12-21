@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 from ppfeddata import explorer as ex
 
@@ -246,3 +247,12 @@ def test_aggregate_updates_the_page_of_the_real_results_only(monkeypatch, extra,
 def test_the_look_is_flat(word):
     """Asked by the user: square corners, no shadow, no gradient (SPEC_DEVIATIONS C.19)."""
     assert word not in (Path(ex.__file__).parent / "explorer_page.html").read_text(encoding="utf-8")
+
+
+def test_the_classes_carry_their_full_names():
+    """The page explains each class with the name the dataset gives it."""
+    names = yaml.safe_load((ex.ROOT / "configs/label_map.yaml").read_text(encoding="utf-8"))["scenarios"]
+    for lang in ("en", "vi"):
+        said = dict(TEXT[lang]["cdesc"])
+        assert said.pop("NORMAL") and said == {code: name for name, code in names.items()}
+        assert set(TEXT[lang]["cdesc"]) == set(D["classes"])
