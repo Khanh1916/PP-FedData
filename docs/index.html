@@ -35,7 +35,7 @@ h3{font-size:1.06rem;line-height:1.3;font-weight:650}
 p{margin:0}
 a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 canvas,svg{display:block;width:100%}
 code{font-size:.9em}
 
@@ -47,27 +47,27 @@ code{font-size:.9em}
 .hero p{color:var(--ink2);font-size:1.08rem}
 
 /* groups of buttons */
-.seg{display:inline-flex;background:var(--track);border-radius:99px;padding:3px;gap:2px}
-.seg button{border-radius:99px;padding:6px 13px;font-size:.92rem;color:var(--ink2);white-space:nowrap;line-height:1.35;transition:background .2s,color .2s}
+.seg{display:inline-flex;background:var(--track);padding:3px;gap:2px}
+.seg button{;padding:6px 13px;font-size:.92rem;color:var(--ink2);white-space:nowrap;line-height:1.35;transition:background .2s,color .2s}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--page);font-weight:600}
 
 /* the controls that every figure follows */
-.bar{position:sticky;top:0;z-index:5;background:var(--tint);box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(0,0,0,.6)}
+.bar{position:sticky;top:0;z-index:5;background:var(--tint);border-bottom:1px solid var(--line)}
 .bar .in{display:grid;grid-template-columns:auto minmax(260px,1fr) auto;gap:6px 26px;align-items:center;padding-block:10px 9px}
 #epsnow{font-size:1.45rem;font-weight:700;letter-spacing:-.02em;min-width:5.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dial{position:relative;padding-top:2px}
-.dial svg{height:22px;border-radius:11px;background:var(--screen)}
-.dial input{position:absolute;inset:0 0 auto 0;top:2px;width:100%;height:22px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
-.dial input::-webkit-slider-runnable-track{height:22px;background:none}
-.dial input::-moz-range-track{height:22px;background:none}
-.dial input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-4px;border-radius:50%;background:var(--ink);border:7px solid var(--mg);box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.dial input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:7px solid var(--mg);box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.stops{display:flex;justify-content:space-between;padding-inline:15px;margin-top:5px;font-size:.84rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dial svg{height:33px}
+.dial input{position:absolute;left:0;top:2px;width:100%;height:33px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.dial input::-webkit-slider-runnable-track{height:33px;background:none}
+.dial input::-moz-range-track{height:33px;background:none}
+.dial input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:33px;background:var(--ink);border:solid var(--tint);border-width:0 3px}
+.dial input::-moz-range-thumb{box-sizing:border-box;width:12px;height:33px;background:var(--ink);border:solid var(--tint);border-width:0 3px}
+.stops{display:flex;justify-content:space-between;padding-inline:6px;margin-top:4px;font-size:.84rem;color:var(--ink2);font-variant-numeric:tabular-nums}
 .stops button{width:0;display:flex;justify-content:center;white-space:nowrap;line-height:1.2}
 .stops button span{flex:none;padding:0 4px}
 .stops button[aria-pressed=true]{color:var(--ink);font-weight:700}
-.stops button:last-child{justify-content:flex-end}.stops button:last-child span{margin-right:-15px}
+.stops button:last-child{justify-content:flex-end}.stops button:last-child span{margin-right:-6px}
 
 /* the animation */
 #flow{padding-block:clamp(26px,3.4vw,44px) clamp(34px,5vw,64px)}
@@ -80,7 +80,7 @@ code{font-size:.9em}
 .caption h3{font-size:clamp(1.3rem,2.2vw,1.75rem);line-height:1.15;letter-spacing:-.015em;margin-bottom:8px}
 .caption p{color:var(--ink2);max-width:62ch}
 .play{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.play button{border:1.5px solid var(--line);border-radius:99px;padding:9px 20px;font-weight:600;font-size:.98rem;line-height:1.3;transition:border-color .2s}
+.play button{border:1.5px solid var(--line);padding:9px 20px;font-weight:600;font-size:.98rem;line-height:1.3;transition:border-color .2s}
 .play button:hover{border-color:var(--ink)}
 .play #toggle{background:var(--mg);border-color:var(--mg);color:#052026;min-width:7.4em}
 .play button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
@@ -93,10 +93,7 @@ code{font-size:.9em}
 .say p,.note{color:var(--ink2)}
 .note{font-size:.95rem;margin:2px 0 12px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.93rem;color:var(--ink2);margin:0 0 12px;padding:0;list-style:none}
-.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1.5px;background:var(--k)}
-.legend .hatch i{border-radius:3px;background:repeating-linear-gradient(135deg,var(--mask) 0 2px,transparent 2px 4.5px)}
-.legend .grain i{border-radius:3px;background:radial-gradient(circle,var(--noise) 1.1px,transparent 1.4px) 0 0/4.4px 4.4px}
-.legend .tick i{width:3px;height:15px;border-radius:0}
+.legend svg{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;fill:currentColor}
 .wide{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:32px 56px;align-items:stretch}
 .fig{display:flex;flex-direction:column;justify-content:space-between;margin:0}
 .fig div{border-top:2px solid var(--ink);padding:10px 0 18px}
@@ -110,7 +107,7 @@ code{font-size:.9em}
 .gen{margin-top:16px}
 .empty{color:var(--ink2);border-left:4px solid var(--line);padding:10px 16px;font-size:.98rem;margin:8px 0}
 .gwbox{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px 56px;align-items:center}
-.gwbox .seg{margin-top:8px;flex-wrap:wrap;border-radius:20px}
+.gwbox .seg{margin-top:8px;flex-wrap:wrap}
 details{margin-top:20px;font-size:.95rem}
 summary{cursor:pointer;color:var(--ink2);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;list-style-position:outside;width:max-content}
 .scroll{overflow-x:auto}
@@ -121,7 +118,7 @@ th{color:var(--ink2)}th:first-child,td:first-child{text-align:left}
 .care li{border-top:2px solid var(--ink);padding-top:12px}
 footer{font-size:.93rem;color:var(--ink2)!important;padding-block:30px 48px}
 footer p{max-width:100ch;margin-bottom:6px}
-#tip{position:fixed;z-index:20;pointer-events:none;background:#041317;color:#f1f8f7;font-size:.9rem;line-height:1.45;padding:8px 12px;border-radius:9px;max-width:280px;opacity:0;white-space:pre-line;box-shadow:0 6px 22px rgba(0,0,0,.35);transition:opacity .12s}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#041317;color:#f1f8f7;font-size:.9rem;line-height:1.45;padding:8px 12px;max-width:280px;opacity:0;white-space:pre-line;border:1px solid #2b5a64;transition:opacity .12s}
 text{fill:var(--ink2);font-size:13px;font-family:inherit}
 text.v{fill:var(--ink)}
 .hot{cursor:pointer}
@@ -160,7 +157,7 @@ text.v{fill:var(--ink)}
 
 <div class="bar deep"><div class="in">
   <b id="epsnow"></b>
-  <div class="dial"><svg id="grain" aria-hidden="true"></svg><input type="range" id="eps" min="0" max="6" step="1"><div class="stops" id="stops"></div></div>
+  <div class="dial"><svg id="noise" aria-hidden="true"></svg><input type="range" id="eps" min="0" max="6" step="1"><div class="stops" id="stops"></div></div>
   <div class="cls"><span class="seg" id="cls" role="group"></span></div>
 </div></div>
 
@@ -239,7 +236,7 @@ text.v{fill:var(--ink)}
 "real":"Real data",
 "realp":"Real packets",
 "synp":"Synthetic packets",
-"noise":"Noise (hollow: taken away)",
+"noise":"Noise: above the line added, below taken away",
 "others":"other classes",
 "counted":"Packets counted",
 "masked":"Masked table",
@@ -357,7 +354,7 @@ text.v{fill:var(--ink)}
 "real":"Dữ liệu thật",
 "realp":"Gói thật",
 "synp":"Gói sinh",
-"noise":"Nhiễu (rỗng: trừ đi)",
+"noise":"Nhiễu: trên vạch là cộng, dưới vạch là trừ",
 "others":"các lớp khác",
 "counted":"Số gói đếm được",
 "masked":"Bảng đã che",
@@ -513,7 +510,7 @@ document.addEventListener("scroll", hideTip, {passive: true});
 const at = o => Object.entries(o).map(([k, v]) => v === undefined ? "" : ` ${k}="${esc(v)}"`).join("");
 const el = (n, o, c = "") => `<${n}${at(o)}>${c}</${n}>`;
 const tx = (x, y, s, o = {}) => el("text", {x, y, ...o}, esc(s));
-const hbar = (x, y, w, h, f, o = {}) => { const r = Math.min(4, w, h / 2); return w <= 0 ? "" : el("path", {d: `M${x} ${y}h${w - r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${r - w}z`, fill: f, ...o}); };
+const hbar = (x, y, w, h, f, o = {}) => w <= 0 ? "" : el("path", {d: `M${x} ${y}h${w}v${h}h${-w}z`, fill: f, ...o});
 function draw(svg, h, f) {                                // redraw, then let every mark with a key glide from where it was
   const w = Math.max(270, svg.clientWidth || svg.parentNode.clientWidth), was = new Map();
   if (!still && svg.dataset.w === String(w)) svg.querySelectorAll("[data-k]").forEach(e => was.set(e.dataset.k, e.getBBox()));
@@ -526,7 +523,10 @@ function draw(svg, h, f) {                                // redraw, then let ev
     e.animate([{transform: bar ? `scaleX(${a.width / b.width})` : `translate(${dx}px,${dy}px)`}, {transform: "none"}], {duration: 520, easing: "cubic-bezier(.3,.7,.2,1)"});
   });
 }
-const legend = (id, items) => $(id).innerHTML = items.map(([c, t, k]) => `<li class="${k || ""}"><i style="--k:var(--${c})"></i>${esc(t)}</li>`).join("");
+const ICONS = {square: '<rect x="1" y="1" width="12" height="12"/>', dot: '<circle cx="7" cy="7" r="6"/>', tick: '<rect x="6" width="3" height="14"/>',
+  hatch: '<path d="M-2 5L5 -2M-2 10L10 -2M-2 15L15 -2M3 15L15 3M8 15L15 8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  noise: '<path d="M0 7h14v1H0zM1 1h3v6H1zM6 8h3v5H6zM11 4h3v3h-3z"/>'};
+const legend = (id, items) => $(id).innerHTML = items.map(([c, t, k]) => `<li><svg viewBox="0 0 14 14" style="color:var(--${c})" aria-hidden="true">${ICONS[k || "square"]}</svg>${esc(t)}</li>`).join("");
 const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const hex = s => { s = s.length === 4 ? "#" + [...s.slice(1)].map(c => c + c).join("") : s; return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); };
 const lum = c => c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
@@ -543,7 +543,7 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, part
 const NV = D.flow.values.length;
 const flowNames = () => D.flow.values.map(v => v === "NONE" ? L("no_msg") : v === "OTHER" ? L("other") : MSG[v] || v);
 const DOTS = D.flow.true.map((t, g) => { const r = rnd(900 + g); return Array.from({length: 48}, (_, j) => [(j % 12 + .2 + .6 * r() / M32) / 12, (Math.floor(j / 12) + .2 + .6 * r() / M32) / 4, r() / M32]).sort((a, b) => a[2] - b[2]); });
-const GRAIN = (() => { const r = rnd(5); return Array.from({length: 260}, () => [r() / M32, r() / M32]); })();
+const NOISIEST = Math.max(...D.eps.flatMap(k => D.flow.eps[k].noise.flat(2)).map(Math.abs));
 let hits = [], hatch = null;
 
 function tables() {                                      // counts, noise, masked values and totals of the selected class
@@ -560,29 +560,17 @@ function colours() {
   q.strokeStyle = C.mask; q.lineWidth = 2.6; q.beginPath(); for (const o of [-10, 0, 10]) { q.moveTo(o - 2, 12); q.lineTo(o + 12, -2); } q.stroke();
   hatch = cx.createPattern(p, "repeat"); hatch.setTransform(new DOMMatrix().scale(.5));
 }
-const rr = (x, y, w, h, r) => { cx.beginPath(); cx.roundRect(x, y, w, h, r); };
+const rr = (x, y, w, h) => { cx.beginPath(); cx.rect(x, y, w, h); };
 const FONT = "'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Roboto,sans-serif";
 const label = (s, x, y, o = {}) => { cx.font = (o.b ? "600 " : "") + (o.s || 13) + "px " + FONT; cx.fillStyle = o.c || C.ink2; cx.textAlign = o.a || "left"; cx.textBaseline = "alphabetic"; cx.fillText(s, x, y, o.w); };
-function box(x, y, w, h, r) {                            // a housing: a flat shadow, a lit face, a light upper edge
-  cx.fillStyle = "rgba(0,0,0,.28)"; rr(x, y + 4, w, h, r); cx.fill();
-  const g = cx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, C.case); g.addColorStop(1, C.case2); cx.fillStyle = g; rr(x, y, w, h, r); cx.fill();
-  cx.strokeStyle = "rgba(255,255,255,.16)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x + r, y + .5); cx.lineTo(x + w - r, y + .5); cx.stroke();
-}
-function screen(x, y, w, h, r = 7) { cx.fillStyle = C.screen; rr(x, y, w, h, r); cx.fill(); }
-function grains(x, y, w, h, minus) {                     // noise is drawn as grains; noise that takes away leaves a hollow
-  if (h < .6 || w <= 0) return;
-  cx.save(); rr(x, y, w, h, 2); cx.clip(); const a = cx.globalAlpha;
-  if (minus) { cx.fillStyle = C.screen; cx.fillRect(x, y, w, h); cx.globalAlpha = a * .8; cx.strokeStyle = C.noise; cx.lineWidth = 2; cx.setLineDash([3, 2]); rr(x, y, w, h, 2); cx.stroke(); }
-  else {
-    cx.globalAlpha = a * .38; cx.fillStyle = C.noise; cx.fillRect(x, y, w, h); cx.globalAlpha = a;
-    const n = Math.min(GRAIN.length, Math.ceil(w * h / 9)); cx.fillStyle = C.noise;
-    for (let i = 0; i < n; i++) { cx.beginPath(); cx.arc(x + GRAIN[i][0] * w, y + GRAIN[i][1] * h, 1.15, 0, 7); cx.fill(); }
-  }
-  cx.restore();
-}
+function box(x, y, w, h) { cx.fillStyle = C.case; cx.fillRect(x, y, w, h); }
+function screen(x, y, w, h) { cx.fillStyle = C.screen; cx.fillRect(x, y, w, h); }
+// Noise is drawn the same way in the gateways and on the slider: a bar up from a zero line if it adds, down if it takes away. One scale for every epsilon (square root, so that small noise shows).
+const reach = (v, cap) => cap * Math.sqrt(Math.abs(v) / NOISIEST);
+function noiseBar(x, zero, w, cap, v) { const h = reach(v, cap); cx.fillStyle = C.noise; if (v) cx.fillRect(x, v > 0 ? zero - h : zero + 1, w, h); }
 
 function layout(w) {
-  const wide = w >= 700, gh = wide ? 90 : 78, gap = wide ? 13 : 9, gw = wide ? Math.min(430, w * .4) : w, col = gh * K + gap * (K - 1), px = wide ? gw + w * .11 : 0, py = wide ? 0 : col + 34, ph = wide ? col : 396, pw = w - px;
+  const wide = w >= 700, gh = wide ? 108 : 90, gap = wide ? 13 : 9, gw = wide ? Math.min(430, w * .4) : w, col = gh * K + gap * (K - 1), px = wide ? gw + w * .11 : 0, py = wide ? 0 : col + 34, ph = wide ? col : 396, pw = w - px;
   const port = i => wide ? [px, py + ph / 2 + (i - 2) * 30] : [w / 2 + (i - 2) * 22, py];
   return {wide, w, h: py + ph + 6, g: i => [0, i * (gh + gap), gw, gh], p: [px, py, pw, ph], s: [px + 14, py + 42, pw - 28, ph - 56], port,
     wire: (i, q) => {                                    // a point of the cable from gateway i to its port
@@ -600,7 +588,7 @@ function stage() {
   const X = tables(), s = S.step, t = S.t;
   if (G.wide) for (let i = 0; i < K; i++) {               // the cables
     const live = s === 4 ? 1 - part(t, .5, .8) : s === 5 ? 1 - part(t, .55, .8) : 0;
-    for (const [c, l, a] of [[C.wire, 5, 1], [C.mask, 2, live]]) if (a) { cx.globalAlpha = a; cx.strokeStyle = c; cx.lineWidth = l; cx.lineCap = "round"; cx.beginPath(); cx.moveTo(...G.wire(i, 0)); for (let q = .05; q < 1.001; q += .05) cx.lineTo(...G.wire(i, q)); cx.stroke(); }
+    for (const [c, l, a] of [[C.wire, 5, 1], [C.mask, 2, live]]) if (a) { cx.globalAlpha = a; cx.strokeStyle = c; cx.lineWidth = l; cx.beginPath(); cx.moveTo(...G.wire(i, 0)); for (let q = .05; q < 1.001; q += .05) cx.lineTo(...G.wire(i, q)); cx.stroke(); }
   }
   cx.globalAlpha = 1;
   for (let i = 0; i < K; i++) gateway(i, G.g(i), X, s, t, G.wide);
@@ -612,48 +600,49 @@ function stage() {
 const rest = (s, t) => s >= 5 ? 1 - .66 * (s === 5 ? part(t, 0, .25) : 1) : 1;
 function gateway(i, [x, y, w, h], X, s, t, wide) {
   const counts = D.gateways[D.alpha][i], n = counts.reduce((a, b) => a + b, 0), lw = wide ? 130 : 112, dim = rest(s, t);
-  box(x, y, w, h, 12);
-  if (wide) { cx.fillStyle = C.wire; rr(x + w - 3, y + h / 2 - 9, 8, 18, 3); cx.fill(); }
+  box(x, y, w, h);
+  if (wide) { cx.fillStyle = C.wire; rr(x + w - 3, y + h / 2 - 9, 8, 18); cx.fill(); }
   label(L("gateway", {n: i + 1}), x + 16, y + 28, {b: 1, c: C.ink, s: 15});
   label(L("packets", {n: nf(n)}), x + 16, y + 47, {s: 13});
   const sx = x + lw, sy = y + 8, sw = w - lw - 14, sh = h - 16; screen(sx, sy, sw, sh);
-  const bx = sx + 9, bw = sw - 18, base = sy + sh - 8, bh = sh - 28, grow = s === 0 ? 0 : s === 1 ? part(t, .15, .9) : 1;
-  if (wide) for (let j = 0; j < 3; j++) { cx.fillStyle = j === (s < 1 ? 0 : s < 3 ? 1 : 2) && s < 6 ? C.mg : C.wire; cx.globalAlpha = 1; cx.beginPath(); cx.arc(x + 20 + j * 11, y + h - 14, 3, 0, 7); cx.fill(); }
+  const bx = sx + 9, bw = sw - 18, foot = y + h - 16, deep = wide ? 17 : 14, grow = s === 0 ? 0 : s === 1 ? part(t, .15, .9) : 1;
   cx.globalAlpha = dim;
   if (s === 0 || (s === 1 && t < .6)) {                    // the packets themselves: small frames with a header
     const mine = Math.max(counts[S.cls] ? 1 : 0, Math.round(DOTS[i].length * counts[S.cls] / n)), fall = s === 1 ? part(t, 0, .6) : 0;
     DOTS[i].forEach(([a, b, c], j) => {
-      const q = s === 0 ? part(t, c * .55, c * .55 + .45) : 1, px = bx + a * (bw - 10) - (1 - q) * 40, py = sy + 7 + b * (sh - 22), yy = py + fall * (base - 8 - py);
+      const q = s === 0 ? part(t, c * .55, c * .55 + .45) : 1, px = bx + a * (bw - 10) - (1 - q) * 40, py = sy + 7 + b * (sh - 22), yy = py + fall * (foot - 8 - py);
       cx.globalAlpha = q * (1 - fall); cx.fillStyle = j < mine ? C.mg : C.real; if (j >= mine) cx.globalAlpha *= .62;
-      rr(px, yy, 11, 8, 2); cx.fill(); cx.fillStyle = C.screen; cx.fillRect(px + 2, yy + 2.4, 4, 1.3);
+      cx.fillRect(px, yy, 11, 8); cx.fillStyle = C.screen; cx.fillRect(px + 2, yy + 2, 4, 1.5);
     });
     cx.globalAlpha = 1; if (s === 0) return;
   }
-  const slot = bw / NV, wb = Math.min(20, slot - 4), peak = Math.max(50, ...X.cnt[i], ...X.noisy[i].map(Math.abs)), hide = s === 3 ? part(t, .1, .75) : s > 3 ? 1 : 0;
-  const settle = s === 2 ? part(t, .1, .85) : s > 2 ? 1 : 0, shake = s === 2 && t < 1 ? 1 - settle : 0, names = flowNames(), u = bh / peak;
-  cx.strokeStyle = C.line; cx.globalAlpha = dim; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(bx, base + .5); cx.lineTo(bx + bw, base + .5); cx.stroke();
+  // step 3 opens a lane for the noise under the counts: it rolls through draws of this epsilon, stops at the recorded one, then the bars take it over
+  const lane = s === 2 ? part(t, 0, .2) : s > 2 ? 1 : 0, zero = foot - deep + 2, base = foot - lane * (2 * deep + 5), bh = base - sy - 20, taken = s === 2 ? part(t, .72, .95) : s > 2 ? 1 : 0;
+  const slot = bw / NV, wb = Math.min(20, slot - 4), hide = s === 3 ? part(t, .1, .75) : s > 3 ? 1 : 0, names = flowNames();
+  const u = bh / Math.max(50, ...X.cnt[i], ...X.noisy[i]), roll = X.f.noise.flat(2), high = j => Math.max(0, X.cnt[i][j] + X.noise[i][j] * taken) * grow * u;
+  if (hide < 1) {
+    cx.fillStyle = C.line; cx.globalAlpha = dim * (1 - hide); cx.fillRect(bx, base, bw, 1);
+    cx.globalAlpha *= lane; cx.fillRect(bx, zero, bw, 1);
+  }
   let top = 0;
   for (let j = 0; j < NV; j++) {
-    const xb = bx + j * slot + (slot - wb) / 2, c = X.cnt[i][j], d = X.noise[i][j] * settle + shake * settle * peak * .16 * Math.sin(t * 60 + j * 5 + i);
+    const xb = Math.round(bx + j * slot + (slot - wb) / 2);
     if (hide < 1) {
-      cx.globalAlpha = dim * (1 - hide);
-      const hc = c * grow * u, hd = d * u;
-      if (hc > .4) { cx.fillStyle = C.mg; rr(xb, base - hc, wb, hc, [3, 3, 0, 0]); cx.fill(); }
-      if (hd > .3) grains(xb, base - hc - hd, wb, hd, false);
-      else if (hd < -.3) grains(xb, base - hc, wb, Math.min(-hd, hc + 5), true);
+      cx.globalAlpha = dim * (1 - hide); cx.fillStyle = C.mg; cx.fillRect(xb, base - high(j), wb, high(j));
+      if (lane) { cx.globalAlpha *= lane; noiseBar(xb, zero, wb, deep, s === 2 && t < .7 ? roll[(Math.floor(t * 30) * 17 + j * 13 + i * 31) % roll.length] : X.noise[i][j]); }
     }
     if (hide > 0) {
       cx.globalAlpha = dim * hide;
       const v = X.masked[i][j] / M32, wob = s === 3 && t < 1 ? .5 + .5 * Math.sin(t * 40 + j * 2.1 + i) : v, z = s === 3 ? v * ease(t) + wob * (1 - ease(t)) : v, hh = 5 + z * (sh - 22);
-      cx.fillStyle = hatch; rr(xb, base - hh, wb, hh, [3, 3, 0, 0]); cx.fill(); cx.strokeStyle = C.mask; cx.lineWidth = 1; cx.stroke();
+      cx.fillStyle = hatch; rr(xb, foot - hh, wb, hh); cx.fill(); cx.strokeStyle = C.mask; cx.lineWidth = 1; cx.stroke();
     }
-    if (c > X.cnt[i][top]) top = j;
-    if (s > 0 && s < 5) hits.push([bx + j * slot, sy, slot, sh, s < 3 ? L(s < 2 ? "only_count_tip" : "count_tip", {name: names[j], a: nf(c), b: signed(X.noise[i][j]), c: nf(X.noisy[i][j])}) : `${names[j]}\n${nf(X.masked[i][j])}`]);
+    if (X.cnt[i][j] > X.cnt[i][top]) top = j;
+    if (s > 0 && s < 5) hits.push([bx + j * slot, sy, slot, sh, s < 3 ? L(s < 2 ? "only_count_tip" : "count_tip", {name: names[j], a: nf(X.cnt[i][j]), b: signed(X.noise[i][j]), c: nf(X.noisy[i][j])}) : `${names[j]}\n${nf(X.masked[i][j])}`]);
   }
   cx.globalAlpha = dim;
   if (!X.cnt[i][top]) { if (s === 1 && t > .7) label(L("no_packets", {cls: cname()}), sx + sw / 2, sy + sh / 2 + 4, {a: "center", s: 13, w: bw}); }
-  else if (s === 1 && t > .9 || s === 2 && t > .85) label(nf(X.cnt[i][top]), bx + (top + .5) * slot, base - (X.cnt[i][top] + (s === 2 ? Math.max(0, X.noise[i][top]) : 0)) * u - 5, {a: "center", s: 12, c: C.ink});
-  if (s === 2 && t > .5) { const v = X.noise[i], lo = Math.min(...v), hi = Math.max(...v); if (hi > lo) label(`${signed(lo)} … ${signed(hi)}`, x + 16, y + 65, {s: 12, c: C.noise}); }
+  else if (s === 1 && t > .9 || s === 2) label(nf(taken < 1 ? X.cnt[i][top] : X.noisy[i][top]), bx + (top + .5) * slot, base - high(top) - 5, {a: "center", s: 12, c: C.ink});
+  if (s === 2 && t > .7) { const v = X.noise[i], lo = Math.min(...v), hi = Math.max(...v); if (hi > lo) label(`${signed(lo)} … ${signed(hi)}`, x + 16, y + 65, {s: 12, c: C.noise}); }
   if (s === 3 || s === 4) label(nf(X.masked[i][0]), x + 16, y + 65, {s: 12, c: C.mask});
   cx.globalAlpha = 1;
 }
@@ -661,17 +650,16 @@ function gateway(i, [x, y, w, h], X, s, t, wide) {
 function parcel(G, i, X, q, scale = 1) {                     // a masked table on its way to the server
   if (q <= 0 || q >= 1) return;
   const wd = 74 * scale, hd = 40 * scale, [mx, my] = G.wire(i, q), xx = mx - wd / 2, yy = my - hd / 2;
-  cx.fillStyle = "rgba(0,0,0,.3)"; rr(xx, yy + 4, wd, hd, 7); cx.fill();
-  cx.fillStyle = C.screen; cx.strokeStyle = C.mask; cx.lineWidth = 1.5; rr(xx, yy, wd, hd, 7); cx.fill(); cx.stroke();
+  cx.fillStyle = C.screen; cx.strokeStyle = C.mask; cx.lineWidth = 1.5; rr(xx, yy, wd, hd); cx.fill(); cx.stroke();
   cx.fillStyle = hatch;
   for (let j = 0; j < NV; j++) { const v = 3 + X.masked[i][j] / M32 * (hd - 14); cx.fillRect(xx + 6 + j * (wd - 12) / NV, yy + hd - 5 - v, (wd - 12) / NV - 1.2, v); }
 }
 
 function rack(G, X, s, t) {                                  // the server: a housing with five ports and one screen
-  const [x, y, w, h] = G.p; box(x, y, w, h, 16);
-  for (let i = 0; i < K; i++) { const [px, py] = G.port(i), on = s === 4 && t > .32 + i * .05 || s > 4; cx.fillStyle = on ? C.mg : C.wire; if (G.wide) rr(px - 5, py - 9, 9, 18, 3); else rr(px - 7, py - 4, 14, 8, 3); cx.fill(); }
+  const [x, y, w, h] = G.p; box(x, y, w, h);
+  for (let i = 0; i < K; i++) { const [px, py] = G.port(i), on = s === 4 && t > .32 + i * .05 || s > 4; cx.fillStyle = on ? C.mg : C.wire; if (G.wide) rr(px - 5, py - 9, 9, 18); else rr(px - 7, py - 4, 14, 8); cx.fill(); }
   label(s < 6 ? L("server") : s === 6 ? L("synp") + ", " + cname() : L("s7_h"), x + 18, y + 27, {b: 1, c: C.ink, s: 15});
-  screen(...G.s, 10); panel(G.s, [x + w - 18, y + 27, w - 130], X, s, t);
+  screen(...G.s); panel(G.s, [x + w - 18, y + 27, w - 130], X, s, t);
 }
 function rows([x, y, w, h], names, lw, f, room = 64) {         // horizontal rows of the server's screen
   const step = (h - 16) / names.length;
@@ -687,8 +675,8 @@ function panel(P, [ax, ay, aw], X, s, t) {
     if (mix >= 1) { const tw = Math.min(cx.measureText(L("true_total")).width, aw); cx.fillStyle = C.ink; cx.fillRect(ax - tw - 11, ay - 11, 2.5, 14); }
     rows(P, names, lw, (j, bx, by, bw, st) => {
       const bh = Math.min(20, st - 9), yy = by + (st - bh) / 2, v = Math.max(0, X.total[j]) / peak * bw, z = (.5 + .5 * Math.sin(t * 50 + j * 1.7)) * bw * .9;
-      cx.globalAlpha = part(t, .3, .45) * (1 - mix); cx.fillStyle = hatch; rr(bx, yy, z, bh, [0, 4, 4, 0]); cx.fill();
-      cx.globalAlpha = mix; cx.fillStyle = C.mg; if (v > .5) { rr(bx, yy, v * mix, bh, [0, 4, 4, 0]); cx.fill(); }
+      cx.globalAlpha = part(t, .3, .45) * (1 - mix); cx.fillStyle = hatch; rr(bx, yy, z, bh); cx.fill();
+      cx.globalAlpha = mix; cx.fillStyle = C.mg; if (v > .5) { rr(bx, yy, v * mix, bh); cx.fill(); }
       cx.fillStyle = C.ink; cx.fillRect(bx + X.truth[j] / peak * bw - 1.25, yy - 3, 2.5, bh + 6);
       label(nf(X.total[j]), bx + Math.max(v, X.truth[j] / peak * bw) + 9, yy + bh / 2 + 4.5, {c: C.ink, s: 13});
       cx.globalAlpha = 1; hits.push([x, by, w, st, L("total_tip", {name: names[j], a: nf(X.total[j]), b: nf(X.truth[j])})]);
@@ -698,9 +686,9 @@ function panel(P, [ax, ay, aw], X, s, t) {
     const syn = D.dist.mg[ek()][D.flow.attr][S.cls], real = D.dist.real[D.flow.attr][S.cls], nm = binNames(D.flow.attr), peak = Math.max(...syn, ...real);
     rows(P, nm, lw, (j, bx, by, bw, st) => {
       const g = part(t, j * .03, .6 + j * .03), bh = Math.min(10, (st - 9) / 2), y0 = by + st / 2 - bh - 1;
-      cx.fillStyle = C.real; if (real[j]) { rr(bx, y0, Math.max(1, real[j] / peak * bw), bh, [0, 3, 3, 0]); cx.fill(); }
-      cx.fillStyle = C.mg; if (syn[j]) { rr(bx, y0 + bh + 2, Math.max(1, syn[j] / peak * bw * g), bh, [0, 3, 3, 0]); cx.fill(); }
-      if (t < 1) for (let k = 0; k < 4; k++) { const q = (t * 1.4 - k * .16 - j * .02); if (q > 0 && q < 1 && syn[j]) { cx.globalAlpha = 1 - q; rr(bx + q * syn[j] / peak * bw - 5, y0 + bh * 1.5 - 2, 11, 8, 2); cx.fill(); cx.globalAlpha = 1; } }
+      cx.fillStyle = C.real; if (real[j]) { rr(bx, y0, Math.max(1, real[j] / peak * bw), bh); cx.fill(); }
+      cx.fillStyle = C.mg; if (syn[j]) { rr(bx, y0 + bh + 2, Math.max(1, syn[j] / peak * bw * g), bh); cx.fill(); }
+      if (t < 1) for (let k = 0; k < 4; k++) { const q = (t * 1.4 - k * .16 - j * .02); if (q > 0 && q < 1 && syn[j]) { cx.globalAlpha = 1 - q; rr(bx + q * syn[j] / peak * bw - 5, y0 + bh * 1.5 - 2, 11, 8); cx.fill(); cx.globalAlpha = 1; } }
       label(share(syn[j] / 1e4), bx + Math.max(real[j], syn[j]) / peak * bw + 9, by + st / 2 + 4.5, {c: C.ink, s: 13});
       hits.push([x, by, w, st, L("bin_tip", {name: nm[j], a: share(real[j] / 1e4), b: share(syn[j] / 1e4)})]);
     });
@@ -710,8 +698,8 @@ function panel(P, [ax, ay, aw], X, s, t) {
     label("macro-F1", x + 26 + tw, y + 30, {s: 13, c: C.ink}); label(L("f1_line", {b: nf(D.b0, 3)}), x + 26 + tw, y + 48, {s: 13, w: w - tw - 38});
     rows([x, y + hh - 20, w, h - hh + 20], D.classes, Math.min(92, lw), (j, bx, by, bw, st) => {
       const v = recall(m, j), ref = recall(D.conf.real, j), bh = Math.min(20, st - 12), yy = by + (st - bh) / 2;
-      cx.fillStyle = C.case2; rr(bx, yy, bw, bh, [0, 4, 4, 0]); cx.fill();
-      cx.fillStyle = C.mg; rr(bx, yy, Math.max(1, bw * v * part(t, j * .05, .65 + j * .05)), bh, [0, 4, 4, 0]); cx.fill();
+      cx.fillStyle = C.case2; rr(bx, yy, bw, bh); cx.fill();
+      cx.fillStyle = C.mg; rr(bx, yy, Math.max(1, bw * v * part(t, j * .05, .65 + j * .05)), bh); cx.fill();
       cx.fillStyle = C.ink; cx.fillRect(bx + bw * ref - 1.25, yy - 3, 2.5, bh + 6);
       label(pct(v), bx + bw + 9, yy + bh / 2 + 4.5, {c: C.ink, s: 13.5});
       hits.push([x, by, w, st, `${D.classes[j]}\n${L("mg")}: ${pct(v)}\n${L("tile_real")}: ${pct(ref)}`]);
@@ -742,7 +730,7 @@ function tree([x, y, w, h], X, t) {                          // the released tre
     const [a, b] = xy(i); cx.font = "600 13px " + FONT; const s = nice(i), tw = cx.measureText(s).width, lx = Math.max(x + 8, Math.min(x + w - 8 - tw, a - tw / 2));
     const covers = v => [...pos.keys()].filter(j => { const [p, q] = xy(j); return j !== i && p > lx - 9 && p < lx + tw + 9 && q > v - 17 && q < v + 9; }).length, up = b - rad(i) - 7, low = b + rad(i) + 18, ly = covers(low) < covers(up) && low < y + h - 6 ? low : up;
     if (ly < y + 14 || boxes.some(q => Math.abs(q[1] - ly) < 21 && lx < q[2] + 8 && lx + tw > q[0] - 8)) continue;
-    boxes.push([lx, ly, lx + tw]); cx.globalAlpha = .84; cx.fillStyle = C.screen; rr(lx - 5, ly - 13, tw + 10, 18, 5); cx.fill(); cx.globalAlpha = 1; label(s, lx, ly, {b: 1, c: C.ink, s: 13});
+    boxes.push([lx, ly, lx + tw]); cx.globalAlpha = .84; cx.fillStyle = C.screen; rr(lx - 5, ly - 13, tw + 10, 18); cx.fill(); cx.globalAlpha = 1; label(s, lx, ly, {b: 1, c: C.ink, s: 13});
   }
 }
 
@@ -750,7 +738,7 @@ function caption() {
   const s = S.step, f = D.flow.eps[ek()], v = {cls: cname(), attrs: D.flow.attrs.length, sd: nf(f.sd, f.sd < 10 ? 1 : 0), edges: f.tree.length, n: nf(D.n_test)};
   $("cap_h").textContent = L(`s${s}_h`); $("cap_p").textContent = s === 2 && ek() === "none" ? L("s2_none") : L(`s${s}_p`, v);
   $("cap_s").innerHTML = `${esc(L("sees"))} <b>${esc(L(s < 4 ? "sees0" : s === 4 ? "sees4" : "sees5"))}</b>`;
-  legend("cap_l", s === 0 ? [["mg", cname()], ["real", L("others")]] : s === 1 ? [["mg", L("counted")]] : s === 2 ? [["mg", L("counted")], ["noise", L("noise"), "grain"]] : s === 3 ? [["mask", L("masked"), "hatch"]] : s === 4 ? [["mask", L("masked"), "hatch"], ["mg", L("sees4")]] : s === 5 ? [["mg", L("attribute")]] : s === 6 ? [["real", L("realp")], ["mg", L("synp")]] : [["mg", L("recognised")], ["ink", L("tile_real"), "tick"]]);
+  legend("cap_l", s === 0 ? [["mg", cname()], ["real", L("others")]] : s === 1 ? [["mg", L("counted")]] : s === 2 ? [["mg", L("counted")], ...(ek() === "none" ? [] : [["noise", L("noise"), "noise"]])] : s === 3 ? [["mask", L("masked"), "hatch"]] : s === 4 ? [["mask", L("masked"), "hatch"], ["mg", L("sees4")]] : s === 5 ? [["mg", L("attribute")]] : s === 6 ? [["real", L("realp")], ["mg", L("synp")]] : [["mg", L("recognised")], ["ink", L("tile_real"), "tick"]]);
   cv.setAttribute("aria-label", `${L(`s${s}_h`)}. ${$("cap_p").textContent}`);
   $("toggle").textContent = L(S.playing ? "pause" : s === STEPS - 1 && S.t >= 1 ? "replay" : "play"); $("back").disabled = s === 0; $("next").disabled = s === STEPS - 1;
   $("dots").innerHTML = Array.from({length: STEPS}, (_, i) => `<button data-step="${i}" title="${esc(L(`s${i}_h`))}" aria-label="${i + 1}. ${esc(L(`s${i}_h`))}" ${i === s ? 'aria-current="step"' : i < s ? 'class="done"' : ""}><span>${esc(L(`s${i}_n`))}</span></button>`).join("");
@@ -780,7 +768,7 @@ function score() {
     const slim = w < 520, l = 38, rgt = 8, top = 14, bot = 330, n = D.eps.length, sx = i => l + 26 + i * (w - l - rgt - 56) / (n - 1), y = v => bot - v / .5 * (bot - top);
     let o = "";
     for (let v = 0; v <= 5; v++) o += el("line", {x1: l, x2: w - rgt, y1: y(v / 10), y2: y(v / 10), stroke: "var(--line)"}) + tx(l - 10, y(v / 10) + 4.5, nf(v / 10, 1), {"text-anchor": "end"});
-    o += el("rect", {"data-k": "now", x: sx(S.eps) - 22, y: top, width: 44, height: bot - top, rx: 8, fill: "var(--track)"});
+    o += el("rect", {"data-k": "now", x: sx(S.eps) - 22, y: top, width: 44, height: bot - top, fill: "var(--track)"});
     o += el("line", {x1: l, x2: w - rgt, y1: y(D.b0), y2: y(D.b0), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "2 5", "stroke-linecap": "round"}) + tx(l + 4, y(D.b0) - 9, L("ref", {v: nf(D.b0, 3)}), {class: "v"});
     D.eps.forEach((q, i) => (slim ? en(q).split(" ") : [en(q)]).forEach((s, j) => o += tx(sx(i), bot + 23 + 15 * j, s, {"text-anchor": "middle", class: i === S.eps ? "v" : undefined, "font-weight": i === S.eps ? 700 : undefined})));
     o += tx((l + w - rgt) / 2, bot + 54, L("axis_eps"), {"text-anchor": "middle"});
@@ -812,7 +800,7 @@ function dist() {
     ov.forEach(([q, m, v], i) => {
       const y = 34 + i * 24, on = q === a, nm = TX[S.lang].attr[q];
       o += el("g", {class: "hot row", "data-attr": q, tabindex: 0, role: "button", "aria-pressed": on, "aria-label": nm, "data-tip": `${nm}\n${L("mg")}: ${ov1(m)}` + (v === null ? "" : `\n${L("cvae")}: ${ov1(v)}`)},
-        el("rect", {x: 0, y: y - 12, width: w, height: 24, rx: 7, fill: on ? "var(--line)" : "transparent"}) + tx(8, y + 4.5, nm, {class: on ? "v" : undefined, "font-weight": on ? 700 : undefined})
+        el("rect", {x: 0, y: y - 12, width: w, height: 24, fill: on ? "var(--line)" : "transparent"}) + tx(8, y + 4.5, nm, {class: on ? "v" : undefined, "font-weight": on ? 700 : undefined})
         + (v === null ? "" : el("line", {x1: sx(m), x2: sx(v), y1: y, y2: y, stroke: "var(--real)", "stroke-width": 2, opacity: .55}) + el("circle", {"data-k": "v" + q, cx: sx(v), cy: y, r: 6, fill: "var(--cvae)"}))
         + el("circle", {"data-k": "m" + q, cx: sx(m), cy: y, r: 6, fill: "var(--mg)"}));
     });
@@ -840,13 +828,13 @@ $("pick_c").addEventListener("click", pickAttr); $("pick_c").addEventListener("k
 const recall = (m, i) => m[i][i] / m[i].reduce((a, b) => a + b, 0);
 function catches() {
   const k = ek(), M = {real: D.conf.real, mg: D.conf.mg[k], cvae: D.conf.cvae[k]}, G = ["real", ...GEN].filter(g => M[g]);
-  legend("rec_l", [["real", L("tile_real")], ...GEN.filter(g => M[g]).map(g => [g, L(g)])]);
+  legend("rec_l", [["real", L("tile_real"), "dot"], ...GEN.filter(g => M[g]).map(g => [g, L(g), "dot"])]);
   draw($("rec_c"), K_CLS * 46 + 30, w => {
     const l = 98, sx = v => l + v * (w - l - 24); let o = "";
     for (let v = 0; v <= 4; v++) o += el("line", {x1: sx(v / 4), x2: sx(v / 4), y1: 20, y2: K_CLS * 46 + 26, stroke: "var(--line)"}) + tx(sx(v / 4), 13, pct(v / 4), {"text-anchor": "middle"});
     D.classes.forEach((c, i) => {
       const y = 48 + i * 46, vs = G.map(g => recall(M[g], i));
-      o += el("rect", {x: 0, y: y - 21, width: w, height: 42, rx: 10, fill: i === S.cls ? "var(--track)" : "transparent"}) + tx(10, y + 5, c, {class: "v", "font-weight": i === S.cls ? 700 : 500, style: "font-size:14px"})
+      o += el("rect", {x: 0, y: y - 21, width: w, height: 42, fill: i === S.cls ? "var(--track)" : "transparent"}) + tx(10, y + 5, c, {class: "v", "font-weight": i === S.cls ? 700 : 500, style: "font-size:14px"})
         + el("line", {x1: sx(Math.min(...vs)), x2: sx(Math.max(...vs)), y1: y, y2: y, stroke: "var(--line)", "stroke-width": 6, "stroke-linecap": "round"});
       G.forEach((g, j) => o += el("circle", {"data-k": g + i, cx: sx(vs[j]), cy: y, r: 10, fill: `var(--${g})`, stroke: "var(--page)", "stroke-width": 2.5, "data-tip": L("rec_tip", {c, g: g === "real" ? L("tile_real") : L(g), v: pct(vs[j])})}));
     });
@@ -858,7 +846,7 @@ function catches() {
       const l = 82, s = (w - l) / K_CLS, H = heat($("m_" + g), g); let o = "";
       D.classes.forEach((c, i) => { o += tx(l + i * s + s / 2, 14, c, {"text-anchor": "middle", style: s < 62 ? "font-size:10px" : undefined}) + tx(l - 10, 26 + i * 46 + 27, c, {"text-anchor": "end", class: i === S.cls ? "v" : undefined, "font-weight": i === S.cls ? 700 : undefined});
         const n = M[g][i].reduce((a, b) => a + b, 0);
-        M[g][i].forEach((v, j) => { const q = v / n, [bg, ink] = H(q); o += el("rect", {x: l + j * s + 1, y: 26 + i * 46, width: s - 2, height: 44, rx: 5, fill: bg, "data-tip": L("conf_tip", {a: c, b: D.classes[j], v: share(q)})})
+        M[g][i].forEach((v, j) => { const q = v / n, [bg, ink] = H(q); o += el("rect", {x: l + j * s + 1, y: 26 + i * 46, width: s - 2, height: 44, fill: bg, "data-tip": L("conf_tip", {a: c, b: D.classes[j], v: share(q)})})
           + (q >= .01 ? el("text", {x: l + j * s + s / 2, y: 26 + i * 46 + 27, "text-anchor": "middle", "pointer-events": "none", "font-weight": i === j ? 700 : undefined, style: `fill:${ink}`}, esc(pct(q))) : ""); }); });
       return o;
     });
@@ -873,7 +861,7 @@ function gws() {
   draw($("gw_c"), K * 58 + 26, w => { const l = w < 520 ? 80 : 104, s = (w - l) / K_CLS, H = heat($("gw_c"), "mg"); let o = "";
     D.classes.forEach((c, j) => o += tx(l + j * s + s / 2, 14, c, {"text-anchor": "middle", class: j === S.cls ? "v" : undefined, "font-weight": j === S.cls ? 700 : undefined, style: s < 62 ? "font-size:10px" : undefined}));
     T.forEach((g, i) => { o += tx(0, 26 + i * 58 + 33, L("gateway", {n: i + 1}), {class: "v"});
-      g.forEach((v, j) => { const q = v / tot[j], [bg, ink] = H(q); o += el("rect", {x: l + j * s + 1.5, y: 26 + i * 58, width: s - 3, height: 55, rx: 7, fill: bg, "data-tip": L("gw_tip", {n: i + 1, c: D.classes[j], v: nf(v), s: share(q)})})
+      g.forEach((v, j) => { const q = v / tot[j], [bg, ink] = H(q); o += el("rect", {x: l + j * s + 1.5, y: 26 + i * 58, width: s - 3, height: 55, fill: bg, "data-tip": L("gw_tip", {n: i + 1, c: D.classes[j], v: nf(v), s: share(q)})})
         + el("text", {x: l + j * s + s / 2, y: 26 + i * 58 + 33, "text-anchor": "middle", "pointer-events": "none", "font-weight": 600, style: `fill:${ink};font-size:${s < 62 ? 12 : 15}px`}, esc(nf(v))); }); });
     return o; });
 }
@@ -886,7 +874,7 @@ function cost() {                                          // one square is one 
       const r = D.scores[g][k], y = i ? y1 : 0; let o = tx(0, y + 30, r ? nf(r[f], f === "mb" ? 1 : 0) : L("not_run"), {style: `font-size:${r ? 32 : 19}px;font-weight:700;letter-spacing:-.03em;fill:var(--${r ? g : "ink2"})`});
       o += tx(r ? 12 + 17.5 * nf(r[f], f === "mb" ? 1 : 0).length : 0, r ? y + 30 : y + 52, L(g), {class: "v", style: "font-size:15px"});
       if (r) for (let j = 0; j < r[f]; j++) { const x = j % per * size, yy = y + 44 + Math.floor(j / per) * size, z = Math.min(1, r[f] - j);
-        o += f === "mb" ? (z < 1 ? el("rect", {x: x + .75, y: yy + .75, width: size - 4.5, height: size - 4.5, rx: 2, fill: "none", stroke: `var(--${g})`, "stroke-width": 1.5, opacity: .6}) : "") + el("rect", {x, y: yy, width: (size - 3) * z, height: size - 3, rx: 2, fill: `var(--${g})`}) : el("circle", {cx: x + size / 2 - 1.5, cy: yy + size / 2 - 1.5, r: size / 2 - 1.5, fill: `var(--${g})`}); }
+        o += f === "mb" ? (z < 1 ? el("rect", {x: x + .75, y: yy + .75, width: size - 4.5, height: size - 4.5, fill: "none", stroke: `var(--${g})`, "stroke-width": 1.5, opacity: .6}) : "") + el("rect", {x, y: yy, width: (size - 3) * z, height: size - 3, fill: `var(--${g})`}) : el("circle", {cx: x + size / 2 - 1.5, cy: yy + size / 2 - 1.5, r: size / 2 - 1.5, fill: `var(--${g})`}); }
       return o; }).join(""));
   }
 }
@@ -903,13 +891,16 @@ function controls() {
   $("care_l").innerHTML = TX[S.lang].care.map(s => `<li>${esc(fill(s, {cw: nf(D.pooled.B1a, 3), smote: nf(D.pooled.B1b, 3), b0: nf(D.b0, 3), c2st: nf(D.scores.mg[ek()].c2st, 4)}))}</li>`).join("");
   $("foot1").textContent = L("foot1", {seeds: D.seeds.join(", "), seed: D.seeds[0], train: nf(D.n_train), test: nf(D.n_test)});
 }
-function grain() {                                         // the slider's track: the grains thin out with the noise that each epsilon adds
-  const svg = $("grain"), w = svg.clientWidth; if (svg.dataset.w === String(w)) return; svg.dataset.w = w;
-  const r = rnd(11), sd = D.eps.map(k => D.flow.eps[k].sd), big = Math.max(...sd); let o = "";
-  for (let i = 0; i < w * 1.5; i++) { const x = r() / M32, u = x * (sd.length - 1), a = Math.floor(u), v = sd[a] + ((sd[a + 1] ?? sd[a]) - sd[a]) * (u - a); if (r() / M32 < Math.pow(v / big, .45)) o += `<circle cx="${(x * w).toFixed(1)}" cy="${(r() / M32 * 22).toFixed(1)}" r="1.2"/>`; }
-  svg.setAttribute("viewBox", `0 0 ${w} 22`); svg.style.fill = "var(--noise)"; svg.innerHTML = o;
+function dial() {                                          // the slider's track: around every epsilon, noise that the gateways drew at it in the recorded run
+  const svg = $("noise"), w = svg.clientWidth, zero = 16, last = D.eps.length - 1, paths = D.eps.map(() => "");
+  for (let c = 0; c * 5 + 3 <= w; c++) {
+    const k = Math.max(0, Math.min(last, Math.round((c * 5 - 4) / (w - 12) * last))), all = D.flow.eps[D.eps[k]].noise.flat(2), v = all[c * 37 % all.length], h = reach(v, zero);
+    if (v) paths[k] += `M${c * 5} ${v > 0 ? zero - h : zero + 1}h3v${h}h-3z`;
+  }
+  svg.setAttribute("viewBox", `0 0 ${w} ${2 * zero + 1}`);
+  svg.innerHTML = el("rect", {x: 0, y: zero, width: w, height: 1, fill: "var(--mask)"}) + paths.map((d, i) => el("path", {d, fill: "var(--noise)", opacity: i === S.eps ? 1 : .5})).join("");
 }
-function all() { colours(); controls(); grain(); caption(); stage(); score(); dist(); catches(); gws(); cost(); }
+function all() { colours(); controls(); dial(); caption(); stage(); score(); dist(); catches(); gws(); cost(); }
 function set(o) { Object.assign(S, o); all(); }
 $("eps").oninput = e => set({eps: +e.target.value});
 $("stops").onclick = e => { const s = e.target.closest("[data-i]"); if (s) set({eps: +s.dataset.i}); };
