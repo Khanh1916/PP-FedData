@@ -160,7 +160,7 @@ flowchart LR
   triển khai (có tin máy chủ không, số client trung thực, ngân sách ε, băng thông, đơn vị bảo vệ, ưu tiên) rồi chọn trên mặt đó. Các kịch
   bản IoT mẫu nằm trong `results/reports/recommend.md`.
 - **Trang tương tác:** `explorer.py` đọc các lần chạy đã ghi, giữ số đếm, tỷ lệ và điểm số trong `results/explorer.json`, rồi đưa chúng vào
-  mẫu `explorer_page.html`; kết quả là `docs/index.html`, một file không cần máy chủ, không cần mạng.
+  mẫu `explorer_page.html`; kết quả là `docs/index.html`, một file không cần server, không cần mạng.
   `aggregate` kết thúc bằng bước này: nếu mã băm của các file chạy và điểm số đứng sau trang đã đổi, trang được dựng lại.
 - **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`); `package.py` ghi
   `results/repro/` (pip freeze, cấu hình, môi trường, SHA-256 của kết quả).

@@ -54,7 +54,7 @@ Không cần cài gì. Mở trên GitHub:
 | `results/reports/final_report.md` | mọi thứ: 9.0 trả lời ngắn, 9.9b vì sao FedDP-Marginal, 9.10b cấu hình nào cho yêu cầu nào, 10 hạn chế |
 | `results/reports/recommend.md` | cấu hình được khuyến nghị cho 11 triển khai IoT mẫu (lab, cloud-aggregator, consortium, ...) |
 | `results/reports/recommend.html` | cùng luật đó với bộ lọc do bạn đặt; tải file về và mở bằng trình duyệt (GitHub chỉ hiện mã nguồn) |
-| `docs/index.html` | FedDP-Marginal hoạt động thế nào, chuyển động theo một lần chạy đã ghi, và các biểu đồ theo ε và lớp do bạn chọn; tải file về và mở bằng trình duyệt. Sau các lần chạy mới, `aggregate` cập nhật trang; tải lại trang để thấy. `python -m ppfeddata.cli explorer --render-only` dựng lại trang từ `results/explorer.json` |
+| `docs/index.html` | FedDP-Marginal hoạt động thế nào, chuyển động theo một lần chạy đã ghi, và các biểu đồ theo ε và class do bạn chọn; tải file về và mở bằng trình duyệt. Sau các lần chạy mới, `aggregate` cập nhật trang; tải lại trang để thấy. `python -m ppfeddata.cli explorer --render-only` dựng lại trang từ `results/explorer.json` |
 | `results/reports/scorecard.md` | mọi cấu hình trên mọi trục: tiện ích, ε, SecAgg, tấn công suy luận thành viên, chi phí |
 | `results/figures/` | các hình của báo cáo |
 | `results/reports/data_provenance.md` | dữ liệu thô đến từ đâu và đã được kiểm tra thế nào |
