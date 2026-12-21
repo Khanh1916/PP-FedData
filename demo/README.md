@@ -8,7 +8,8 @@ python -m ppfeddata.cli demo
 the CVAE routes of the spec are shown as the baseline (SPEC_DEVIATIONS R.15). It only **reads**
 what the experiments wrote in `results/` and `artifacts/`; the one computation it does is sampling new rows from a trained generator
 through the same code path as the evaluation. Its logic lives in `src/ppfeddata/demo_lib.py` and `src/ppfeddata/limitations.py`, where it
-is tested (`tests/test_demo.py`); `app.py` only lays it out.
+is tested (`tests/test_demo.py`); `app.py` only lays it out. It looks like the interactive page `docs/index.html`: the theme is in `.streamlit/config.toml`, the
+rest in `style.css` (SPEC_DEVIATIONS C.20). Pictures: [.streamlit/README.md](../.streamlit/README.md).
 
 | Page | Shows | Reads |
 |---|---|---|

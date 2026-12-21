@@ -1,3 +1,79 @@
 # Used when `streamlit run demo/app.py` starts from the repository root.
 [browser]
 gatherUsageStats = false          # the project is about privacy: no telemetry from the demo
+
+# The look of the interactive page (docs/index.html; SPEC_DEVIATIONS C.20): its colours, square corners, system fonts (nothing is
+# loaded from the network). Light and dark follow the reader's system, as on the page. A test keeps the colours equal to those of
+# src/ppfeddata/explorer_page.html. What Streamlit has no option for is in demo/style.css.
+[theme]
+font = "Segoe UI Variable Text, Segoe UI, system-ui, -apple-system, Roboto, Helvetica Neue, sans-serif"
+headingFont = "Segoe UI Variable Display, Segoe UI, system-ui, -apple-system, Roboto, sans-serif"
+headingFontSizes = ["3.3rem", "2.1rem", "1.45rem", "1.2rem", "1.05rem", "1rem"]
+headingFontWeights = [700, 700, 650, 650, 650, 650]
+metricValueFontSize = "1.7rem"
+metricValueFontWeight = 700
+baseRadius = "none"
+buttonRadius = "none"
+linkUnderline = true
+showWidgetBorder = true
+showSidebarBorder = false
+
+[theme.light]
+primaryColor = "#cf4a1f"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f7eff5"
+textColor = "#2a1330"
+linkColor = "#2a1330"
+borderColor = "#e2d2e1"
+codeTextColor = "#2a1330"
+codeBackgroundColor = "#f7eff5"
+dataframeBorderColor = "#e2d2e1"
+dataframeHeaderBackgroundColor = "#f7eff5"
+dataframeHeaderTextColor = "#66506b"
+chartCategoricalColors = ["#cf4a1f", "#3f6fd1", "#a99cad"]      # FedDP-Marginal, CVAE, real data
+greenBackgroundColor = "#fbeae3"                                # st.success: what the framework recommends
+greenTextColor = "#2a1330"
+blueBackgroundColor = "#f7eff5"                                 # st.info
+blueTextColor = "#2a1330"
+yellowBackgroundColor = "#fff3d1"                               # st.warning
+yellowTextColor = "#4d3800"
+
+[theme.light.sidebar]
+primaryColor = "#ee7146"
+backgroundColor = "#2b1432"
+secondaryBackgroundColor = "#381d41"
+textColor = "#fdf6fb"
+linkColor = "#fdf6fb"
+borderColor = "#5f3a69"
+codeTextColor = "#fdf6fb"
+codeBackgroundColor = "#381d41"
+
+[theme.dark]
+primaryColor = "#ee7146"
+backgroundColor = "#170d1b"
+secondaryBackgroundColor = "#201427"
+textColor = "#f7eef8"
+linkColor = "#f7eef8"
+borderColor = "#3d2946"
+codeTextColor = "#f7eef8"
+codeBackgroundColor = "#2b1b32"
+dataframeBorderColor = "#3d2946"
+dataframeHeaderBackgroundColor = "#201427"
+dataframeHeaderTextColor = "#c3aec7"
+chartCategoricalColors = ["#ee7146", "#5f8df0", "#8a7a8f"]
+greenBackgroundColor = "#43241c"
+greenTextColor = "#f7eef8"
+blueBackgroundColor = "#2b1b32"
+blueTextColor = "#f7eef8"
+yellowBackgroundColor = "#3a2f12"
+yellowTextColor = "#ffe19a"
+
+[theme.dark.sidebar]
+primaryColor = "#ee7146"
+backgroundColor = "#210f28"
+secondaryBackgroundColor = "#2b1634"
+textColor = "#fdf6fb"
+linkColor = "#fdf6fb"
+borderColor = "#4a2c54"
+codeTextColor = "#fdf6fb"
+codeBackgroundColor = "#2b1634"

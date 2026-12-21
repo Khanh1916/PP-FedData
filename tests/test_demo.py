@@ -658,6 +658,39 @@ def test_demo_command_turns_off_usage_statistics(monkeypatch):
     assert "gatherUsageStats = false" in (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
 
 
+def _colours(css, block):
+    """The custom properties of one block of the style sheet of the interactive page."""
+    body = re.search(re.escape(block) + r"\{(.*?)\}", css, re.S).group(1)
+    return dict(re.findall(r"--([\w]+):(#[0-9a-f]{3,6})\b", body))
+
+
+def test_the_demo_has_the_colours_of_the_interactive_page():
+    """SPEC_DEVIATIONS C.20: a colour changed on the page has to be changed in the theme of the demo too."""
+    tomllib = pytest.importorskip("tomllib")
+    theme = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))["theme"]
+    css = (ROOT / "src" / "ppfeddata" / "explorer_page.html").read_text(encoding="utf-8")
+    light, dark = css.split("@media (prefers-color-scheme:dark){", 1)
+    page = {"light": _colours(light, ":root"), "dark": _colours(dark, ":root")}
+    deep = {"light": _colours(light, ".deep")}
+    deep["dark"] = {**deep["light"], **_colours(dark, ".deep")}
+    long = lambda c: "#" + "".join(2 * x for x in c[1:]) if len(c) == 4 else c      # noqa: E731
+    for mode in ("light", "dark"):
+        for part, want in ((theme[mode], page[mode]), (theme[mode]["sidebar"], deep[mode])):
+            got = [part[k] for k in ("primaryColor", "backgroundColor", "secondaryBackgroundColor", "textColor", "borderColor")]
+            assert got == [long(want[k]) for k in ("mg", "page", "tint", "ink", "line")], mode
+        assert theme[mode]["chartCategoricalColors"] == [page[mode][k] for k in ("mg", "cvae", "real")]
+    style = (ROOT / "demo" / "style.css").read_text(encoding="utf-8")
+    assert f"--deep:light-dark({deep['light']['page']},{deep['dark']['page']})" in style and page["light"]["real"] in (ROOT / "demo" / "app.py").read_text(encoding="utf-8")
+
+
+def test_the_demo_is_flat_and_loads_nothing_from_the_network():
+    theme = (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    style = (ROOT / "demo" / "style.css").read_text(encoding="utf-8")
+    assert 'baseRadius = "none"' in theme and 'buttonRadius = "none"' in theme
+    assert not re.search(r"border-radius|gradient\(|drop-shadow|box-shadow:(?!none)", style)
+    assert not re.search(r"https?://|url\(|@import", theme + style)
+
+
 def test_cli_knows_the_new_commands():
     p = build_parser()
     assert p.parse_args(["demo", "--port", "8700", "--headless"]).port == 8700

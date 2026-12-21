@@ -1,0 +1,39 @@
+/* What the theme in .streamlit/config.toml has no option for, so that the demo looks like docs/index.html: the plum band at the top, the page list as
+   flat rows, figures under a rule. Flat, as on the page: no rounded corner, no shadow, no gradient. If a later Streamlit renames a test id, the rule
+   stops working and the demo shows Streamlit's own form of that part. */
+.stApp{--deep:light-dark(#2b1432,#210f28);--deep-ink:#fdf6fb;--deep-ink2:#d0b6d2}
+
+/* the band: from edge to edge, behind Streamlit's own toolbar too */
+[data-testid="stMainBlockContainer"]{--side:clamp(1rem,5vw,5rem);padding:0 var(--side) 6rem}
+[data-testid="stHeader"]{background:var(--deep)}
+[data-testid="stMain"]{scrollbar-color:#a487a8 var(--deep)}
+[data-testid="stHeader"] :is(button,span,svg,div){color:var(--deep-ink)}
+.st-key-hero{background:var(--deep);width:calc(100% + 2*var(--side));max-width:none;margin-inline:calc(-1*var(--side));padding:5rem var(--side) 2rem;margin-bottom:1rem}
+.st-key-hero h1{color:var(--deep-ink);line-height:1.04;padding:0}
+.st-key-hero :is(p,code){color:var(--deep-ink2);font-size:1rem}
+.st-key-hero code{background:none;padding:0}
+:is(h1,h2){letter-spacing:-.022em}
+
+/* dark mode: white on the lighter orange would be hard to read */
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primary"] p{color:light-dark(#fff,#170d1b)}
+
+/* the small toolbar over a table: a line in place of its shadow */
+[data-testid="stElementToolbarButtonContainer"]{box-shadow:none;border:1px solid light-dark(#e2d2e1,#3d2946)}
+
+/* on a phone a wide table scrolls inside its own box, not the whole page */
+[data-testid="stMarkdownContainer"]:has(>table){overflow-x:auto}
+
+/* the list of pages: rows like the class buttons of the page, the open one light on dark */
+[data-testid="stSidebar"] :is([data-testid="stElementContainer"]:has([data-testid="stRadio"]),[data-testid="stRadio"],[data-testid="stRadioGroup"],[data-testid="stRadioGroup"]>div){width:100%}
+[data-testid="stSidebar"] [data-testid="stRadioGroup"]{gap:2px}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]{width:100%;margin:0;padding:.55rem .75rem;background:rgb(253 246 251/.09)}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]>div>div:first-child{display:none}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover{outline:1px solid var(--deep-ink2)}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"]{background:var(--deep-ink)}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p{color:var(--deep);font-weight:600}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:focus-visible){outline:3px solid #ffd15c;outline-offset:2px}
+
+/* a figure stands under a rule and is never cut off; notes in the second ink of the page */
+[data-testid="stMetric"]{border-top:2px solid currentColor;padding-top:.6rem}
+.stApp [data-testid="stMetricValue"] *{white-space:normal;overflow:visible}
+[data-testid="stCaptionContainer"]{opacity:1;color:light-dark(#66506b,#c3aec7)}

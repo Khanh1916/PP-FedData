@@ -5,6 +5,7 @@ Run from the repository root:   python -m ppfeddata.cli demo        (or: streaml
 Everything shown is read from `results/` and `artifacts/`, which the experiments wrote; the only computation here is sampling from the trained generators,
 FedDP-Marginal (the framework's generator) or a CVAE (the spec's baseline), through `ppfeddata.demo_lib.sample`, the code path of the evaluation.
 The logic lives in `src/ppfeddata/demo_lib.py` and `limitations.py`, where it is tested. The interface is in English, like the report it quotes (SPEC_DEVIATIONS R.16).
+The look is that of the interactive page (SPEC_DEVIATIONS C.20): theme in `.streamlit/config.toml`, the rest in `style.css`.
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ from ppfeddata import demo_lib as dl                            # noqa: E402
 from ppfeddata import limitations                               # noqa: E402
 from ppfeddata.utils import load_config                         # noqa: E402
 
+REAL = "#a99cad"                                                # the colour of real data on the interactive page
 PAGES = ["1. Data", "2. Results", "3. Trade-offs and recommendation", "4. Generate samples", "5. Threat model and limitations"]
 VARIANT_LABELS = {"residual": "Decoder + per-class residual noise (the variant of B2, B3, M2 in the report)", "plain": "Plain decoder"}
 FIG_TABS = [("Macro-F1 by configuration", "f1_by_config.png", "Macro-F1 on the real test set (error bars = standard deviation across seeds)."),
@@ -130,7 +132,7 @@ def page_data(cfg: dict) -> None:
     cls = ov["classes"]
     st.subheader("Class distribution")
     st.dataframe(cls, width="stretch")
-    st.bar_chart(cls["train"], y_label="train rows", x_label="class", sort=False)
+    st.bar_chart(cls["train"], y_label="train rows", x_label="class", sort=False, color=REAL)
     ratio = dl.imbalance_ratio(cls)
     notes = []
     if ratio:
@@ -167,7 +169,7 @@ def page_results(cfg: dict, path: str | None) -> None:
         return
     seeds = sorted({s for v in summ["seeds"].astype(str) for s in v.split(",")})
     st.caption(f"{len(summ)} configurations in the run ledger, seeds {', '.join(seeds)}. Macro-F1 is measured on the **real test set**: mean ± standard deviation across seeds (`results/summary.csv`).")
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns([4, 2.6, 3.4])
     only = c1.toggle("Only the configurations of the spec matrix", value=True)
     clf = c2.radio("Classifier", ["All", "rf", "mlp"], horizontal=True)
     proto = c3.radio("Evaluation protocol", ["All", "TRTR", "TSTR", "TAug"], horizontal=True,
@@ -447,8 +449,11 @@ def main() -> None:
     st.set_page_config(page_title="PP-FedData demo", page_icon=":material/shield:", layout="wide")
     path = _args().config
     cfg = get_cfg(path)
-    st.title("PP-FedData")
-    st.caption("Privacy-preserving federated data generation to support the detection of MQTT DoS/DDoS attacks on IoT. The demo runs locally; numbers are read from `results/` and `artifacts/`.")
+    st.html(Path(__file__).with_name("style.css"))
+    with st.container(key="hero"):
+        left, right = st.columns([7, 5], gap="large", vertical_alignment="bottom")
+    left.title("PP-FedData")
+    right.caption("Privacy-preserving federated data generation to support the detection of MQTT DoS/DDoS attacks on IoT. The demo runs locally; numbers are read from `results/` and `artifacts/`.")
     page = st.sidebar.radio("Page", PAGES, key="page")
     R = get_interpretation(path, _stamp(dl.results_dir(cfg) / "interpretation.json"))
     pm = dl.premise(R)
