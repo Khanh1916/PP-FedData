@@ -44,9 +44,9 @@ def test_a_closing_tag_in_the_data_cannot_end_the_script_block():
 
 def test_the_page_loads_nothing_from_the_network():
     body = PAGE.split('id="data">')[0] + PAGE.split("</script>", 1)[1]
-    assert not re.search(r"<(script|img|iframe|link|source|video)\b[^>]*\b(src|href)=", body)
+    assert not re.search(r"<(script|img|iframe|link|source|video)\b[^>]*\b(src|href)=(?!\"data:)", body)
     assert not re.search(r"\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b|@import|url\(", body)
-    assert set(re.findall(r"https?://[^\s\"'<)]+", body)) == {"https://github.com/Khanh1916/PP-FedData"}
+    assert set(re.findall(r"https?://[^\s\"'<)]+", body)) == {"https://github.com/Khanh1916/PP-FedData", "http://www.w3.org/2000/svg"}      # the second is the name of the SVG format in the icon of the tab, not a request
 
 
 # --- the texts
