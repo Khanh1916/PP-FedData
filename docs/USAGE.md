@@ -54,6 +54,7 @@ Nothing to install. Open on GitHub:
 | `results/reports/final_report.md` | everything: 9.0 short answers, 9.9b why FedDP-Marginal, 9.10b which configuration for which requirement, 10 limitations |
 | `results/reports/recommend.md` | the recommended configuration for 11 example IoT deployments (lab, cloud-aggregator, consortium, ...) |
 | `results/reports/recommend.html` | the same rules with filters you set; download the file and open it in a browser (GitHub shows its source) |
+| `docs/index.html` | how FedDP-Marginal works, animated with a recorded run, and charts that follow the ε and the class you choose; download the file and open it in a browser. `python -m ppfeddata.cli explorer --render-only` rebuilds it from `results/explorer.json` |
 | `results/reports/scorecard.md` | every configuration on every axis: utility, ε, SecAgg, membership attack, cost |
 | `results/figures/` | the figures of the report |
 | `results/reports/data_provenance.md` | where the raw data come from and how that was checked |
@@ -171,7 +172,7 @@ The order and the gates are those of the spec; the README table "Running each ph
 4. The CVAE matrix (Phases 7-11). The committed `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` let you skip `tune`, `tune-dp` and `verify-dp`. `run --stage trial --dry-run` prints the plan; `run --stage trial` runs the whole matrix for one seed in its own workspace (`artifacts/_trial`, 28.0 min on the study's machine); read `results/reports/g4_trial.md` (Gate G4), and only then `run --stage full --approve-g4` (three seeds).
 5. `aggregate` (about 75 s): summary, figures, report, `results/interpretation.json`, the generated blocks of the READMEs.
 6. The later rounds (optimisation O0-O4, follow-up P1-P2, Q1, R): the commands of the README table, in its order. Most write a report of their own; those whose `--help` says so need `aggregate` and `scorecard` after them. The committed `best_*.yaml` files let you skip the searches and run only the `--final` stages.
-7. `scorecard`, `recommend` and `aggregate` again, then `accept` (the Definition of Done, D1-D10) and `package --no-update-lock` (the reproducibility bundle `results/repro/`).
+7. `scorecard`, `recommend` and `aggregate` again, `explorer` (the interactive page), then `accept` (the Definition of Done, D1-D10) and `package --no-update-lock` (the reproducibility bundle `results/repro/`).
 
 Runs are keyed by their name and seed: a finished run is skipped when a command is repeated, and `--no-resume` forces it again where the command has that option.
 

@@ -110,6 +110,7 @@ together: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). The modules are li
 | `cli.py` | the single entry point; one sub-command per stage |
 | `utils.py` | config loading, seeding, hashing, logging |
 | `demo_lib.py` | the logic of the Streamlit demo (`demo/app.py`), testable without Streamlit |
+| `explorer.py`, `explorer_page.html` | the interactive page `docs/index.html`: aggregates of the recorded runs (`results/explorer.json`) and the template with the animation, the charts and the texts in both languages (`explorer`) |
 | `acceptance.py` | Definition of Done checked against the files (`accept`) |
 | `package.py` | reproducibility bundle `results/repro/` (`package`) |
 | `__init__.py`, `__main__.py` | package marker; `python -m ppfeddata` |

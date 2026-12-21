@@ -177,6 +177,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_rc.add_argument("--min-rare-recall", type=float, default=None)
     p_rc.add_argument("--honest-clients", type=int, default=None, help="distributed DP must hold with only this many honest clients (measured curve)")
     p_rc.add_argument("--max-mia", type=float, default=None, help="calibrated model-access MIA AUC must stay below this (not attacked = excluded)")
+    p_ex = sub.add_parser("explorer", help="SPEC_DEVIATIONS C.19: interactive page of the study in one HTML file (English / Vietnamese, no server): FedDP-Marginal animated step by step with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; trains nothing -> results/explorer.json, docs/index.html")
+    p_ex.add_argument("--render-only", action="store_true", help="only rebuild docs/index.html from results/explorer.json (needs no run artifacts)")
     p_mm = sub.add_parser("mia-marginal", help="Optimisation O3(a): membership inference with access to the released FedDP-Marginal tables (log-likelihood, calibrated by a reference model), positive controls without noise -> results/mia_marginal.json")
     p_mm.add_argument("--seeds", nargs="+", type=int, default=None)
     p_mm.add_argument("--eps", nargs="+", type=float, default=None, help="epsilons of the released configurations, default dp.epsilons (round R adds 0.5, 2, 20)")
@@ -559,6 +561,10 @@ def main(argv: list[str] | None = None) -> None:
             logger.info("%s: %s", r["requirement"]["name"], f"{b['label']} ({r['priority_metric']} {b.get(r['priority_metric']):.3f}, epsilon {b['eps_eff']:.3g}); "
                         f"front {[x['label'] for x in r['front']]}; command: {r['command']}" if b else "no valid configuration meets it")
 
+    def cmd_explorer(a):
+        from ppfeddata.explorer import run
+        logger.info("explorer: %s", run(load_config(a.config), render_only=a.render_only))
+
     def cmd_mia_marginal(a):
         from ppfeddata.mia_marginal import run_all
         r = run_all(load_config(a.config), seeds=a.seeds, eps_list=a.eps)
@@ -767,6 +773,7 @@ def main(argv: list[str] | None = None) -> None:
         "secagg-bits": cmd_secagg_bits,
         "tune-marginal": cmd_tune_marginal,
         "recommend": cmd_recommend,
+        "explorer": cmd_explorer,
         "ids-followup": cmd_ids_followup,
         "privacy-units": cmd_privacy_units,
         "mg-nodp": cmd_mg_nodp,

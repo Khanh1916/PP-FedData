@@ -89,6 +89,7 @@ The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagram
 | understand the design and the code | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), then the README of each folder ([src/ppfeddata](src/ppfeddata/README.md), [configs](configs/README.md), [results](results/README.md), [tests](tests/README.md), [tools](tools/README.md), [demo](demo/README.md)) |
 | see every result and its interpretation | [results/reports/final_report.md](results/reports/final_report.md): 9.0 summary, 9.9b why FedDP-Marginal, 9.10b per requirement, 9.11 follow-up round, 9.12 FedDP-Marginal without DP |
 | choose a configuration for a deployment | [results/reports/recommend.md](results/reports/recommend.md), the interactive page `results/reports/recommend.html` (download and open it), demo page 3 |
+| see the framework at work and the results as charts | the interactive page `docs/index.html` (one file; download it and open it in a browser, since GitHub shows its source): FedDP-Marginal step by step with the numbers of a recorded run, then the scores, the distributions and the errors of the detector for the epsilon and the class you choose; English and Vietnamese |
 | know the rules the work follows | [docs/PP-FedData_Implementation_Spec.md](docs/PP-FedData_Implementation_Spec.md) |
 | know why something differs from the spec, with the evidence | [docs/SPEC_DEVIATIONS.md](docs/SPEC_DEVIATIONS.md) |
 | see how the statements about prior work were searched: protocol, records, screening, counts per stage | [literature_search/README.md](literature_search/README.md) |
@@ -347,6 +348,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | R | noise against signal of the two generator routes (SPEC_DEVIATIONS C.15): the DP-SGD steps of the CVAE routes from their run specifications and partitions, the noise multiplier M1 would need with fewer rounds, and the cells of the FedDP-Marginal releases against the true counts of the pooled training split; trains nothing (no ledger row) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
 | R | why the one-client gate of B3 fails (SPEC_DEVIATIONS C.17): FedAvg with one client (fresh Adam per round), the same with one Adam, and B2 without early stopping, retrained without Flower on seeds 0-2 with the validation loss after every epoch; the recorded runs reproduced; resumable, about 11 minutes, no ledger row | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
 | O4 | optimisation round: which configuration for which deployment requirement (server / clients trusted, epsilon budget, MB per round, MB in total, rounds, priority macro / binary / rare, minimum rare recall); without options the example IoT scenarios; a static page with the same filters | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
+| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, about 1 minute; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
 
 `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` are committed: you can skip `tune`, `tune-dp` and `verify-dp` and use the selected hyper-parameters directly. The configurations of the matrix are in
 `configs/exp/*.yaml` (`python -m ppfeddata.cli run --stage trial --dry-run` prints the plan without running anything).
@@ -379,6 +381,7 @@ PP-FedData/
 ├── docs/
 │   ├── ARCHITECTURE.md, ARCHITECTURE.vi.md   components, data flow, privacy mechanics, code map
 │   ├── USAGE.md, USAGE.vi.md                 step-by-step use by goal, settings, own data, troubleshooting
+│   ├── index.html                            the interactive page of the study (open it in a browser)
 │   ├── PP-FedData_Implementation_Spec.md     the rules (spec v1.5); .vi.md: Vietnamese
 │   └── SPEC_DEVIATIONS.md                    every deviation from the spec, with evidence; .vi.md: Vietnamese
 ├── tests/                pytest for every stage

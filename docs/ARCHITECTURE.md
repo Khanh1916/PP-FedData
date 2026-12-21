@@ -101,7 +101,7 @@ flowchart TB
 | Evaluation | Phase 6 onward | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | synthetic data, real val / test | `results/runs.csv`, `artifacts/<run_id>/preds/` |
 | Experiment control | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | runs, `configs/best_*.yaml` |
 | Analysis | Phases 11-12, O0, O4, R | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py`, `compare_published.py` | ledger, predictions, JSON results, the published results of the studies found by search C (`configs/published_results.yaml`) | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
-| Delivery | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `package.py` | everything in `results/` | README blocks, demo, `dod_checklist.md`, `results/repro/` |
+| Delivery | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `explorer.py`, `acceptance.py`, `package.py` | everything in `results/` | README blocks, demo, `docs/index.html`, `dod_checklist.md`, `results/repro/` |
 
 ## 4. Data
 
@@ -159,6 +159,8 @@ flowchart LR
 - **Scorecard and recommendation:** `scorecard.py` puts every configuration on the same metrics and finds the Pareto front;
   `recommend.py` filters it by a deployment requirement (server trusted or not, honest clients, ε budget, bandwidth, privacy unit,
   priority) and picks from the front. The example IoT scenarios are listed in `results/reports/recommend.md`.
+- **Interactive page:** `explorer.py` reads the recorded runs, keeps counts, shares and scores in `results/explorer.json`, and puts them into the
+  template `explorer_page.html`; the result, `docs/index.html`, is one file that needs no server and no network.
 - **Acceptance and reproducibility:** `acceptance.py` checks the spec's Definition of Done against the files (`dod_checklist.md`);
   `package.py` writes `results/repro/` (pip freeze, configs, environment, SHA-256 of the results).
 
@@ -201,6 +203,7 @@ src/ppfeddata/
   aggregate.py, interpret.py, interpret_report.py, limitations.py   results -> report
   scorecard.py, recommend.py            scorecard and per-requirement guide
   readme_gen.py, demo_lib.py, acceptance.py, package.py             delivery
+  explorer.py, explorer_page.html       interactive page docs/index.html, built from recorded runs (C.19)
 ```
 
 Outside the package, `tools/extract_normal_pcap.py` is the script that made the Normal CSV from the PCAP, kept as it was run, and

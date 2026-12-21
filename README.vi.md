@@ -89,6 +89,7 @@ Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ
 | hiểu thiết kế và mã | [docs/ARCHITECTURE.vi.md](docs/ARCHITECTURE.vi.md), rồi README của từng thư mục ([src/ppfeddata](src/ppfeddata/README.md), [configs](configs/README.md), [results](results/README.md), [tests](tests/README.md), [tools](tools/README.md), [demo](demo/README.md); tiếng Anh) |
 | xem mọi kết quả và cách diễn giải | [results/reports/final_report.md](results/reports/final_report.md): 9.0 tóm tắt, 9.9b vì sao chọn FedDP-Marginal, 9.10b theo yêu cầu, 9.11 vòng tiếp theo, 9.12 FedDP-Marginal không DP |
 | chọn cấu hình cho một triển khai | [results/reports/recommend.md](results/reports/recommend.md), trang tương tác `results/reports/recommend.html` (tải về rồi mở), trang 3 của demo |
+| xem khung hoạt động và xem kết quả bằng biểu đồ | trang tương tác `docs/index.html` (một file; tải về rồi mở bằng trình duyệt, vì GitHub chỉ hiện mã nguồn): FedDP-Marginal từng bước với số của một lần chạy đã ghi, rồi điểm số, phân phối và lỗi của bộ phát hiện theo epsilon và lớp do bạn chọn; tiếng Anh và tiếng Việt |
 | biết các luật công việc tuân theo | [docs/PP-FedData_Implementation_Spec.vi.md](docs/PP-FedData_Implementation_Spec.vi.md) |
 | biết vì sao có chỗ khác spec, kèm bằng chứng | [docs/SPEC_DEVIATIONS.vi.md](docs/SPEC_DEVIATIONS.vi.md) |
 | xem các nhận định về công trình trước được tìm kiếm thế nào: protocol, bản ghi, sàng lọc, số đếm ở từng bước | [literature_search/README.md](literature_search/README.md) |
@@ -345,6 +346,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | R | nhiễu so với tín hiệu của hai hướng sinh dữ liệu (SPEC_DEVIATIONS C.15): các bước DP-SGD của các hướng CVAE theo đặc tả lần chạy và cách chia, hệ số nhiễu mà M1 cần nếu chạy ít vòng hơn, và các ô của các lần công bố FedDP-Marginal so với số đếm thật của tập train gộp; không huấn luyện gì (không ghi vào sổ) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
 | R | vì sao kiểm tra một client của B3 không đạt (SPEC_DEVIATIONS C.17): FedAvg với một client (Adam mới mỗi vòng), cùng cách đó nhưng một Adam, và B2 không dừng sớm, huấn luyện lại không qua Flower trên seed 0-2, ghi val loss sau mỗi epoch; tái lập các lần chạy đã ghi; chạy tiếp được, khoảng 11 phút, không ghi vào sổ | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
 | O4 | vòng tối ưu: cấu hình nào cho yêu cầu triển khai nào (có tin server / client không, ngân sách epsilon, MB mỗi vòng, MB tổng, số vòng, ưu tiên macro / nhị phân / lớp hiếm, recall lớp hiếm tối thiểu); không có tuỳ chọn thì chạy các kịch bản IoT mẫu; kèm trang tĩnh có cùng bộ lọc | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
+| 13 | trang tương tác của nghiên cứu trong một file HTML (SPEC_DEVIATIONS C.19): FedDP-Marginal chuyển động với số đếm, nhiễu và cây của các lần chạy đã ghi, và các biểu đồ theo epsilon và lớp; chỉ có số tổng hợp, không huấn luyện gì, khoảng 1 phút; `--render-only` dựng lại trang từ JSON, không cần artifact của lần chạy (không ghi vào sổ) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
 
 `configs/best_cvae.yaml` và `configs/best_cvae_dp.yaml` được commit: có thể bỏ qua `tune`, `tune-dp`, `verify-dp` và dùng thẳng siêu tham số đã chọn. Các cấu hình của ma trận nằm ở `configs/exp/*.yaml`
 (`python -m ppfeddata.cli run --stage trial --dry-run` in kế hoạch mà không chạy gì).
@@ -377,6 +379,7 @@ PP-FedData/
 ├── docs/
 │   ├── ARCHITECTURE.md, ARCHITECTURE.vi.md   thành phần, luồng dữ liệu, cơ chế bảo vệ, bản đồ mã
 │   ├── USAGE.md, USAGE.vi.md                 dùng từng bước theo mục đích, thiết lập, dữ liệu riêng, xử lý sự cố
+│   ├── index.html                            trang tương tác của nghiên cứu (mở bằng trình duyệt)
 │   ├── PP-FedData_Implementation_Spec.md     các luật (spec v1.5); .vi.md: tiếng Việt
 │   └── SPEC_DEVIATIONS.md                    mọi chỗ lệch spec, kèm bằng chứng; .vi.md: tiếng Việt
 ├── tests/                pytest cho mọi bước

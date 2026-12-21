@@ -101,7 +101,7 @@ flowchart TB
 | Đánh giá | từ Phase 6 | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | dữ liệu sinh, val / test thật | `results/runs.csv`, `artifacts/<run_id>/preds/` |
 | Điều phối thí nghiệm | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | các lần chạy, `configs/best_*.yaml` |
 | Phân tích | Phase 11-12, O0, O4, R | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py`, `compare_published.py` | sổ chạy, dự đoán, kết quả JSON, kết quả đã công bố của các nghiên cứu tìm được qua lượt tìm C (`configs/published_results.yaml`) | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
-| Bàn giao | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `package.py` | mọi thứ trong `results/` | khối README, demo, `dod_checklist.md`, `results/repro/` |
+| Bàn giao | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `explorer.py`, `acceptance.py`, `package.py` | mọi thứ trong `results/` | khối README, demo, `docs/index.html`, `dod_checklist.md`, `results/repro/` |
 
 ## 4. Dữ liệu
 
@@ -159,6 +159,8 @@ flowchart LR
 - **Bảng điểm và khuyến nghị:** `scorecard.py` đặt mọi cấu hình lên cùng các chỉ số và tìm mặt Pareto; `recommend.py` lọc theo yêu cầu
   triển khai (có tin máy chủ không, số client trung thực, ngân sách ε, băng thông, đơn vị bảo vệ, ưu tiên) rồi chọn trên mặt đó. Các kịch
   bản IoT mẫu nằm trong `results/reports/recommend.md`.
+- **Trang tương tác:** `explorer.py` đọc các lần chạy đã ghi, giữ số đếm, tỷ lệ và điểm số trong `results/explorer.json`, rồi đưa chúng vào
+  mẫu `explorer_page.html`; kết quả là `docs/index.html`, một file không cần máy chủ, không cần mạng.
 - **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`); `package.py` ghi
   `results/repro/` (pip freeze, cấu hình, môi trường, SHA-256 của kết quả).
 
@@ -201,6 +203,7 @@ src/ppfeddata/
   aggregate.py, interpret.py, interpret_report.py, limitations.py   kết quả -> báo cáo
   scorecard.py, recommend.py            bảng điểm và hướng dẫn theo yêu cầu
   readme_gen.py, demo_lib.py, acceptance.py, package.py             bàn giao
+  explorer.py, explorer_page.html       trang tương tác docs/index.html, dựng từ các lần chạy đã ghi (C.19)
 ```
 
 Ngoài package, `tools/extract_normal_pcap.py` là script đã tạo CSV Normal từ PCAP, giữ nguyên như lúc chạy, và

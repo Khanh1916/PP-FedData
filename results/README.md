@@ -44,6 +44,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `interpretation.json` | `aggregate` | every number of section 9 of the report (rules, intervals, red flags) |
 | `scorecard.json`, `scorecard_baseline.json` | `scorecard`, `scorecard --freeze-baseline` | scorecard rows and the frozen reference of the optimisation round |
 | `recommend.json` | `recommend` | requirement, front and pick of every example scenario |
+| `explorer.json` | `explorer` | what the interactive page `docs/index.html` shows: scores, confusion matrices, histograms of the attributes per class, packets per gateway, and for seed 0 the counts and noise of one attribute and the tree at each epsilon; aggregates only, no data row (SPEC_DEVIATIONS C.19) |
 | `privacy_units.json` | `privacy-units` | rows of the P1 tables |
 | `mg_select.json` | `mg-select --stage report` | every number of `reports/mg_select.md`, the path of every search (each configuration scored) and the rule each seed computed from its Release 1 |
 | `mg_nodp.json` | `mg-nodp` | rows and paired comparisons of round Q1 (section 9.12 of the report) |
