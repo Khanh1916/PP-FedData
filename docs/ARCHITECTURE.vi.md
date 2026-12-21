@@ -14,6 +14,7 @@ gói tin thô. PP-FedData cho phép chúng **cùng tạo một tập dữ liệu
 công cụ biến nghiên cứu thành báo cáo, hướng dẫn chọn cấu hình và demo.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 flowchart LR
   subgraph gw["Gateway = client FL (giữ lưu lượng thô của mình)"]
     g1["gateway 1"]
@@ -52,19 +53,22 @@ hướng dùng chung phần chuẩn bị dữ liệu, phân hoạch client, đá
 ### Một lần chạy FedDP-Marginal
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#50295c", "actorBorder": "#50295c", "actorTextColor": "#fdf6fb", "actorLineColor": "#a076ab", "signalColor": "#ee7146", "signalTextColor": "#fdf6fb", "noteBkgColor": "#50295c", "noteBorderColor": "#50295c", "noteTextColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 sequenceDiagram
   participant C as mỗi client (5)
   participant S as máy chủ (SecAgg+)
-  Note over C: đếm theo lớp trên dữ liệu của mình
-  C->>S: công bố 1: bảng 1 chiều mịn + phần nhiễu (đã che)
-  S->>S: tổng bảo mật, bin thô từ các biên đã cộng nhiễu
-  S->>C: bảng ánh xạ bin thô
-  C->>S: công bố 2: mọi cặp thuộc tính trên bin thô + phần nhiễu
-  S->>S: thông tin tương hỗ có nhiễu, cây Chow-Liu
-  S->>C: cây
-  C->>S: công bố 3: bảng (gốc, lớp) và (cha, con, lớp) + phần nhiễu
-  S->>S: ghép mô hình (hậu xử lý tuỳ chọn: hợp nhất, IPF)
-  Note over S: lấy mẫu từng lớp theo cây
+  rect rgb(43, 20, 50)
+    Note over C: đếm theo lớp trên dữ liệu của mình
+    C->>S: công bố 1: bảng 1 chiều mịn + phần nhiễu (đã che)
+    S->>S: tổng bảo mật,<br/>bin thô từ các biên đã cộng nhiễu
+    S->>C: bảng ánh xạ bin thô
+    C->>S: công bố 2: mọi cặp thuộc tính trên bin thô + phần nhiễu
+    S->>S: thông tin tương hỗ có nhiễu,<br/>cây Chow-Liu
+    S->>C: cây
+    C->>S: công bố 3: bảng (gốc, lớp) và (cha, con, lớp) + phần nhiễu
+    S->>S: ghép mô hình<br/>(hậu xử lý tuỳ chọn: hợp nhất, IPF)
+    Note over S: lấy mẫu từng lớp theo cây
+  end
 ```
 
 Ngân sách quyền riêng tư được chia cho ba lần công bố (`split` trong `configs/best_marginal.yaml`). Kế toán: zCDP cho nhiễu Gaussian, Rényi
@@ -77,6 +81,7 @@ ngưỡng: mỗi client thêm 1/t phương sai, nên ε đúng khi có bất k�
 Mỗi bước là một lệnh CLI (`python -m ppfeddata.cli <lệnh>`, danh sách trong README). Các bước dài đều lưu checkpoint và chạy tiếp được.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 flowchart TB
   A["1-2 inventory, harmonize<br/>data/inventory/, configs/feature_decisions.yaml"] --> B["3 sample: chia theo nhóm + lấy mẫu streaming<br/>data/interim/6class/"]
   B --> C["4 preprocess<br/>data/processed/6class/ train/val/test.npz, feature_schema.json"]
@@ -141,6 +146,7 @@ Mỗi lần chạy ghi một dòng cho mỗi (cấu hình, giao thức, bộ ph�
 ## 6. Từ lần chạy đến kết luận
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 flowchart LR
   R[("runs.csv + dự đoán")] --> AG["aggregate.py<br/>summary.csv, 6 hình"]
   AG --> IN["interpret.py<br/>luật R1-R6, cờ đỏ"]
@@ -162,7 +168,7 @@ flowchart LR
 - **Trang tương tác:** `explorer.py` đọc các lần chạy đã ghi, giữ số đếm, tỷ lệ và điểm số trong `results/explorer.json`, rồi đưa chúng vào
   mẫu `explorer_page.html`; kết quả là `docs/index.html`, một file không cần server, không cần mạng.
   `aggregate` kết thúc bằng bước này: nếu mã băm của các file chạy và điểm số đứng sau trang đã đổi, trang được dựng lại.
-  `explorer_svg.py` vẽ hình động của hai README (`docs/how_it_works.svg`, `.vi.svg`) từ cùng JSON, cùng lúc đó.
+  `explorer_svg.py` vẽ hai hình của README (`docs/how_it_works.svg`, `docs/pipeline.svg`, và `.vi.svg`) từ cùng JSON, cùng lúc đó.
 - **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`); `package.py` ghi
   `results/repro/` (pip freeze, cấu hình, môi trường, SHA-256 của kết quả).
 
@@ -206,7 +212,7 @@ src/ppfeddata/
   scorecard.py, recommend.py            bảng điểm và hướng dẫn theo yêu cầu
   readme_gen.py, demo_lib.py, acceptance.py, package.py             bàn giao
   explorer.py, explorer_page.html       trang tương tác docs/index.html, dựng từ các lần chạy đã ghi (C.19)
-  explorer_svg.py                       hình động của hai README, từ cùng dữ liệu (C.19)
+  explorer_svg.py                       hai hình của README, từ cùng dữ liệu (C.19)
 ```
 
 Ngoài package, `tools/extract_normal_pcap.py` là script đã tạo CSV Normal từ PCAP, giữ nguyên như lúc chạy, và

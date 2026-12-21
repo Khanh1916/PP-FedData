@@ -43,24 +43,7 @@ Mọi kết quả đều đọc được mà không cần dữ liệu thô: [bá
 
 ## Cách hoạt động
 
-```mermaid
-flowchart TB
-  subgraph S1["1. Chuẩn bị dữ liệu (Phase 1-5)"]
-    direction LR
-    raw["Capture MQTT thô<br/>39,0 triệu gói tin, không có trong repo"] --> prep["kiểm kê, hài hoà, chia theo nhóm,<br/>lấy mẫu, mã hoá"]
-  end
-  subgraph S2["2-3. Liên kết và sinh dữ liệu"]
-    direction LR
-    gw["5 gateway (non-IID)<br/>bảng đếm + phần nhiễu"] -->|"vector đã che"| sa["Máy chủ SecAgg+<br/>chỉ thấy tổng có nhiễu"] --> gen["FedDP-Marginal<br/>biên + cây Chow-Liu"] --> syn["tập dữ liệu sinh"]
-  end
-  subgraph S3["4-5. Sử dụng và đánh giá"]
-    direction LR
-    ids["IDS<br/>RF / MLP"] --> ev["đánh giá trên tập test thật<br/>utility, độ trung thực, tấn công, chi phí"] --> out["báo cáo, bảng điểm,<br/>recommend, demo"]
-  end
-  S1 -->|"tập train, chia cho các gateway"| S2
-  S2 -->|"dữ liệu sinh"| S3
-  S1 -.->|"tập test thật"| S3
-```
+![Năm bước: chuẩn bị và chia capture; năm gateway chỉ gửi đi bảng đếm đã thêm noise và mask; server cộng lại rồi sinh synthetic dataset; detector học từ đó được test trên packet thật; các lần chạy tạo ra báo cáo](docs/pipeline.vi.svg)
 
 1. **Chuẩn bị dữ liệu (Phase 1-5).** Các tệp gói tin thô được kiểm kê, hài hoà schema, chia train / val / test theo nhóm capture (nhóm của test không bao giờ xuất hiện khi huấn luyện), lấy mẫu theo hạn mức lớp và mã hoá. Sáu lớp: NORMAL, BCF, DELAYED, SYN, INVALID, WILL; mỗi dòng là một gói tin.
 2. **Liên kết.** Tập train được chia cho 5 client theo Dirichlet từng lớp (α = 0,5), nên phần lớn client thiếu một số lớp tấn công.
@@ -389,6 +372,7 @@ PP-FedData/
 │   ├── USAGE.md, USAGE.vi.md                 dùng từng bước theo mục đích, thiết lập, dữ liệu riêng, xử lý sự cố
 │   ├── index.html                            trang tương tác của nghiên cứu (mở bằng trình duyệt)
 │   ├── how_it_works.svg, how_it_works.vi.svg  hình động ở đầu README này
+│   ├── pipeline.svg, pipeline.vi.svg          năm bước ở mục "Cách hoạt động"
 │   ├── PP-FedData_Implementation_Spec.md     các luật (spec v1.5); .vi.md: tiếng Việt
 │   └── SPEC_DEVIATIONS.md                    mọi chỗ lệch spec, kèm bằng chứng; .vi.md: tiếng Việt
 ├── tests/                pytest cho mọi bước

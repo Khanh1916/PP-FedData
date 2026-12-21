@@ -284,6 +284,7 @@ def run(cfg: dict[str, Any], render_only: bool = False, page: str | Path | None 
     data = json.loads(js.read_text(encoding="utf-8")) if render_only else build(cfg)
     html = render(data)                                # before anything is written, so a failure keeps the old JSON, page and pictures
     pictures = {name: explorer_svg.render(data, lang) for lang, name in explorer_svg.NAME.items()}
+    pictures |= {name: explorer_svg.pipeline(data, lang) for lang, name in explorer_svg.PIPELINE.items()}
     if not render_only:
         js.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     out = Path(page) if page else PAGE

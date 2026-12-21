@@ -14,6 +14,7 @@ statistics, and the IDS is trained on data sampled from those statistics. The re
 study that evaluates it, and the tools that turn the study into a report, a configuration guide and a demo.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 flowchart LR
   subgraph gw["Gateways = FL clients (own raw traffic, trusted with their own data)"]
     g1["gateway 1"]
@@ -52,19 +53,22 @@ The CVAE route was the premise of the spec; under DP it stayed far from its non-
 ### One FedDP-Marginal run
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#50295c", "actorBorder": "#50295c", "actorTextColor": "#fdf6fb", "actorLineColor": "#a076ab", "signalColor": "#ee7146", "signalTextColor": "#fdf6fb", "noteBkgColor": "#50295c", "noteBorderColor": "#50295c", "noteTextColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 sequenceDiagram
   participant C as each client (5)
   participant S as server (SecAgg+)
-  Note over C: per-class counts of its own rows
-  C->>S: release 1: fine 1-way tables + noise share (masked)
-  S->>S: secure sum, coarse bins from the noisy marginals
-  S->>C: coarse bin maps
-  C->>S: release 2: all attribute pairs on coarse bins + noise share
-  S->>S: noisy mutual information, Chow-Liu tree
-  S->>C: the tree
-  C->>S: release 3: (root, class) and (parent, child, class) tables + noise share
-  S->>S: assemble the model (optional post-processing: fusion, IPF)
-  Note over S: sample synthetic rows class by class along the tree
+  rect rgb(43, 20, 50)
+    Note over C: per-class counts of its own rows
+    C->>S: release 1: fine 1-way tables + noise share (masked)
+    S->>S: secure sum, coarse bins<br/>from the noisy marginals
+    S->>C: coarse bin maps
+    C->>S: release 2: all attribute pairs on coarse bins + noise share
+    S->>S: noisy mutual information,<br/>Chow-Liu tree
+    S->>C: the tree
+    C->>S: release 3: (root, class) and (parent, child, class) tables + noise share
+    S->>S: assemble the model<br/>(optional post-processing:<br/>fusion, IPF)
+    Note over S: sample synthetic rows<br/>class by class along the tree
+  end
 ```
 
 The privacy budget is split over the three releases (`split` in `configs/best_marginal.yaml`). Accounting: zCDP for Gaussian noise,
@@ -77,6 +81,7 @@ sensitivity grows by m. Threshold option: each client adds 1/t of the variance, 
 Every stage is one CLI command (`python -m ppfeddata.cli <command>`, list in the README). Long stages checkpoint and resume.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 flowchart TB
   A["1-2 inventory, harmonize<br/>data/inventory/, configs/feature_decisions.yaml"] --> B["3 sample: group split + streaming sampling<br/>data/interim/6class/"]
   B --> C["4 preprocess<br/>data/processed/6class/ train/val/test.npz, feature_schema.json"]
@@ -141,6 +146,7 @@ Each run writes one row per (configuration, protocol, classifier, seed) to `resu
 ## 6. From runs to conclusions
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
 flowchart LR
   R[("runs.csv + predictions")] --> AG["aggregate.py<br/>summary.csv, 6 figures"]
   AG --> IN["interpret.py<br/>rules R1-R6, red flags"]
@@ -162,7 +168,7 @@ flowchart LR
 - **Interactive page:** `explorer.py` reads the recorded runs, keeps counts, shares and scores in `results/explorer.json`, and puts them into the
   template `explorer_page.html`; the result, `docs/index.html`, is one file that needs no server and no network.
   `aggregate` ends with this step: if a hash of the run files and scores behind the page changed, the page is built again.
-  `explorer_svg.py` draws the animated picture of the READMEs (`docs/how_it_works.svg`, `.vi.svg`) from the same JSON at the same time.
+  `explorer_svg.py` draws the two pictures of the READMEs (`docs/how_it_works.svg`, `docs/pipeline.svg`, and `.vi.svg`) from the same JSON at the same time.
 - **Acceptance and reproducibility:** `acceptance.py` checks the spec's Definition of Done against the files (`dod_checklist.md`);
   `package.py` writes `results/repro/` (pip freeze, configs, environment, SHA-256 of the results).
 
@@ -206,7 +212,7 @@ src/ppfeddata/
   scorecard.py, recommend.py            scorecard and per-requirement guide
   readme_gen.py, demo_lib.py, acceptance.py, package.py             delivery
   explorer.py, explorer_page.html       interactive page docs/index.html, built from recorded runs (C.19)
-  explorer_svg.py                       animated picture of the READMEs, from the same data (C.19)
+  explorer_svg.py                       the two pictures of the READMEs, from the same data (C.19)
 ```
 
 Outside the package, `tools/extract_normal_pcap.py` is the script that made the Normal CSV from the PCAP, kept as it was run, and

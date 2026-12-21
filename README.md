@@ -43,24 +43,7 @@ Every result can be read without the raw data: the [final report](results/report
 
 ## How it works
 
-```mermaid
-flowchart TB
-  subgraph S1["1. Data preparation (Phases 1-5)"]
-    direction LR
-    raw["Raw MQTT captures<br/>39.0 M packets, not in the repo"] --> prep["inventory, harmonise, group split,<br/>sampling, encoding"]
-  end
-  subgraph S2["2-3. Federation and generation"]
-    direction LR
-    gw["5 gateways (non-IID)<br/>count tables + noise share"] -->|"masked vectors"| sa["SecAgg+ server<br/>sees only the noisy sum"] --> gen["FedDP-Marginal<br/>marginals + Chow-Liu tree"] --> syn["synthetic dataset"]
-  end
-  subgraph S3["4-5. Use and evaluation"]
-    direction LR
-    ids["IDS<br/>RF / MLP"] --> ev["evaluation on the real test split<br/>utility, fidelity, attacks, cost"] --> out["report, scorecard,<br/>recommend, demo"]
-  end
-  S1 -->|"train split, divided over the gateways"| S2
-  S2 -->|"synthetic data"| S3
-  S1 -.->|"real test split"| S3
-```
+![Five steps: the captures are prepared and split; five gateways send only noisy, masked count tables; the server adds them up and draws a synthetic dataset; a detector trained on it is tested on real packets; the runs feed the report](docs/pipeline.svg)
 
 1. **Data preparation (Phases 1-5).** The raw packet exports are inventoried, harmonised, split into train / validation / test by capture group (test groups are never seen in training), sampled to class quotas and encoded. Six classes: NORMAL, BCF, DELAYED, SYN, INVALID, WILL; one row is one packet.
 2. **Federation.** The train split is divided over 5 clients with a per-class Dirichlet (α = 0.5), so most clients miss some attack classes.
@@ -391,6 +374,7 @@ PP-FedData/
 │   ├── USAGE.md, USAGE.vi.md                 step-by-step use by goal, settings, own data, troubleshooting
 │   ├── index.html                            the interactive page of the study (open it in a browser)
 │   ├── how_it_works.svg, how_it_works.vi.svg  the animated picture at the top of this README
+│   ├── pipeline.svg, pipeline.vi.svg          the five steps under "How it works"
 │   ├── PP-FedData_Implementation_Spec.md     the rules (spec v1.5); .vi.md: Vietnamese
 │   └── SPEC_DEVIATIONS.md                    every deviation from the spec, with evidence; .vi.md: Vietnamese
 ├── tests/                pytest for every stage

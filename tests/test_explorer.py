@@ -277,7 +277,7 @@ def test_the_committed_picture_is_drawn_from_the_committed_json(lang):
 
 def test_the_page_and_the_pictures_are_written_together(tmp_path):
     ex.run({"compute": {"runs_csv": str(RES / "runs.csv")}}, render_only=True, page=tmp_path / "p.html")
-    assert {f.name for f in tmp_path.iterdir()} == {"p.html", *svg.NAME.values()}
+    assert {f.name for f in tmp_path.iterdir()} == {"p.html", *svg.NAME.values(), *svg.PIPELINE.values()}
 
 
 def test_the_masks_of_the_picture_cancel_and_the_noisy_total_is_left():
@@ -308,3 +308,18 @@ def test_the_picture_needs_no_script_and_no_network_and_is_flat(lang):
     assert not re.search(r"\brx=|Gradient|<filter|shadow", s)
     assert "prefers-reduced-motion:reduce" in s and root.find("{http://www.w3.org/2000/svg}title") is not None
     assert set(svg.TEXT[lang]) == set(svg.TEXT["en"]) and len(svg.TEXT[lang]["steps"]) == 4
+
+
+@pytest.mark.parametrize("lang", ["en", "vi"])
+def test_the_five_steps_picture(lang):
+    """Up to date, shown under "How it works" with as many steps as the text there, flat, and its columns follow the packets each gateway holds."""
+    s, md = svg.pipeline(D, lang), (ROOT / ("README.md" if lang == "en" else "README.vi.md")).read_text(encoding="utf-8")
+    assert (ROOT / "docs" / svg.PIPELINE[lang]).read_text(encoding="utf-8") == s, "run `python -m ppfeddata.cli explorer --render-only`"
+    part = md.split(f"(docs/{svg.PIPELINE[lang]})")[1].split("\n## ")[0]
+    assert len(re.findall(r"^\d\. \*\*", part, re.M)) == len(svg.STEPS[lang]["steps"]) == 5 and set(svg.STEPS[lang]) == set(svg.STEPS["en"])
+    ElementTree.fromstring(s)
+    assert not re.search(r"<(script|image|use|foreignObject|a)\b|href=|@import|url\(|\brx=|Gradient|<filter|shadow", s)
+    held = [[sum(c) for c in g] for g in D["flow"]["true"]]
+    bars = [float(h) for h in re.findall(rf'width="22" height="([\d.]+)" fill="{svg.MG}"', s)]
+    share = [n / sum(g[j] for g in held) for g in held for j, n in enumerate(g) if n]
+    assert len(bars) == len(share) and all(abs(b - max(1.5, 32 * v / max(share))) < .01 for b, v in zip(bars, share))
