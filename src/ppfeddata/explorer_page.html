@@ -108,7 +108,9 @@ code{font-size:.9em}
 .gen{margin-top:16px}
 .empty{color:var(--ink2);border-left:4px solid var(--line);padding:10px 16px;font-size:.98rem;margin:8px 0}
 .gwbox{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px 56px;align-items:center}
-.gwbox .seg{margin-top:8px;flex-wrap:wrap}
+.gwbox .seg{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:440px}
+.gwbox .seg button{padding:8px 6px 9px;text-align:center;font-weight:400}
+.gwbox .seg b{display:block;font-size:1.2rem;line-height:1.3}.gwbox .seg small{font-size:.84rem}
 details{margin-top:20px;font-size:.95rem}
 summary{cursor:pointer;color:var(--ink2);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;list-style-position:outside;width:max-content}
 .scroll{overflow-x:auto}
@@ -305,11 +307,11 @@ text.v{fill:var(--ink)}
 "truth":"real class",
 "rec_tip":"{c}\n{g}: {v} recognised",
 "gw_h":"Why the gateways need each other",
-"gw_p":"Packets each gateway holds in the simulation. A detector trained at one gateway would hardly see some of the attacks.",
+"gw_p":"Packets each gateway holds in the simulation. With the split of the study (0.5), a detector trained at one gateway would hardly see some of the attacks.",
 "alpha":"How unequal the split is (Dirichlet α):",
-"al0":"{a}, very unequal",
-"al1":"{a}, used in the study",
-"al2":"{a}, nearly equal",
+"al0":"very unequal",
+"al1":"in the study",
+"al2":"nearly equal",
 "gw_n":"Colour: share of the class that this gateway holds. The figure is the number of packets.",
 "gw_tip":"Gateway {n}, {c}\n{v} packets, {s} of the class",
 "cost_h":"What it costs to send",
@@ -424,11 +426,11 @@ text.v{fill:var(--ink)}
 "truth":"class thật",
 "rec_tip":"{c}\n{g}: nhận ra {v}",
 "gw_h":"Vì sao các gateway cần nhau",
-"gw_p":"Số packet mỗi gateway giữ trong mô phỏng. Nếu chỉ học ở một gateway, detector gần như không thấy một số loại tấn công.",
+"gw_p":"Số packet mỗi gateway giữ trong mô phỏng. Với mức 0,5 đã dùng, nếu chỉ học ở một gateway thì detector gần như không thấy một số loại tấn công.",
 "alpha":"Mức chia lệch (Dirichlet α):",
-"al0":"{a}, rất lệch",
-"al1":"{a}, dùng trong nghiên cứu",
-"al2":"{a}, gần đều",
+"al0":"rất lệch",
+"al1":"đã dùng",
+"al2":"gần đều",
 "gw_n":"Màu: gateway này giữ bao nhiêu phần của class. Con số là số packet.",
 "gw_tip":"Gateway {n}, {c}\n{v} packet, {s} của class",
 "cost_h":"Tốn bao nhiêu để gửi",
@@ -861,7 +863,7 @@ function catches() {
 
 /* ---------- gateways and cost ---------- */
 function gws() {
-  $("alphas").innerHTML = Object.keys(D.gateways).sort((a, b) => a - b).map((a, i) => `<button data-a="${a}" aria-pressed="${a === S.alpha}">${esc(L("al" + i, {a: nf(+a, +a % 1 ? 1 : 0)}))}</button>`).join("");
+  $("alphas").innerHTML = Object.keys(D.gateways).sort((a, b) => a - b).map((a, i) => `<button data-a="${a}" aria-pressed="${a === S.alpha}"><b>${nf(+a, +a % 1 ? 1 : 0)}</b> <small>${esc(L("al" + i))}</small></button>`).join("");
   const T = D.gateways[S.alpha], tot = D.classes.map((_, j) => T.reduce((s, g) => s + g[j], 0));
   draw($("gw_c"), K * 58 + 26, w => { const l = w < 520 ? 80 : 104, s = (w - l) / K_CLS, H = heat($("gw_c"), "mg"); let o = "";
     D.classes.forEach((c, j) => o += tx(l + j * s + s / 2, 14, c, {"text-anchor": "middle", class: j === S.cls ? "v" : undefined, "font-weight": j === S.cls ? 700 : undefined, style: s < 62 ? "font-size:10px" : undefined}));
@@ -870,7 +872,7 @@ function gws() {
         + el("text", {x: l + j * s + s / 2, y: 26 + i * 58 + 33, "text-anchor": "middle", "pointer-events": "none", "font-weight": 600, style: `fill:${ink};font-size:${s < 62 ? 12 : 15}px`}, esc(nf(v))); }); });
     return o; });
 }
-$("alphas").onclick = e => { const b = e.target.closest("button"); if (b) { S.alpha = b.dataset.a; gws(); } };
+$("alphas").onclick = e => { const b = e.target.closest("button"); if (b) { S.alpha = b.dataset.a; gws(); $("alphas").querySelector("[aria-pressed=true]").focus(); } };
 function cost() {                                          // one square is one megabyte, one dot is one round
   const k = ek(), most = f => Math.max(...GEN.flatMap(g => Object.values(D.scores[g]).map(r => r[f])));
   for (const [f, size] of [["mb", 17], ["rounds", 17]]) {
