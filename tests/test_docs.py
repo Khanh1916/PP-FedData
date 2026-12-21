@@ -131,3 +131,15 @@ def test_tests_readme_lists_every_test_file():
     text = (ROOT / "tests" / "README.md").read_text(encoding="utf-8")
     for p in sorted((ROOT / "tests").glob("test_*.py")):
         assert f"`{p.name}`" in text, f"tests/README.md does not list {p.name}"
+
+
+@pytest.mark.parametrize("name", ["README.md", "README.vi.md"])
+def test_the_long_sections_of_the_main_readmes_fold(name):
+    """The look-up sections open by a click on their heading, the important ones are never folded (C.21). Without the blank lines GitHub shows the Markdown inside as plain text."""
+    text = (ROOT / name).read_text(encoding="utf-8")
+    heads = re.findall(r"^## .+$", text, re.M)
+    folds = re.findall(r"^<details>\n<summary>\n\n(## .+)\n\n</summary>\n\n", text, re.M)
+    assert [heads.index(h) for h in folds] == [3, 4, 6, 7, 8, 9, 10, 11, 12] and text.count("<summary>\n\n## ") == len(folds)
+    for h in folds:
+        part = text.split(f"\n\n{h}\n\n</summary>\n\n")[1].split("\n## ")[0].removesuffix("\n<details>\n<summary>\n")
+        assert part.rstrip().endswith("\n\n</details>") and part.count("</details>") == part.count("<details>") + 1, h

@@ -14,6 +14,8 @@ The method of the framework, **FedDP-Marginal**, rests on counting. Each gateway
 
 Every cell of every table is added up like this. The server then samples a synthetic dataset from the noisy tables, and the IDS is trained on it. The next section says how well that works, [How it works](#how-it-works) shows the whole path from raw packets to report, and the [interactive page](https://khanh1916.github.io/PP-FedData/) plays all eight steps of the method and shows the results for the ε you choose.
 
+*Headings with a triangle open and close: select one to read its section.*
+
 ## At a glance
 
 | | |
@@ -53,7 +55,12 @@ Every result can be read without the raw data: the [final report](results/report
 
 The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagrams of one run, the data flow and the code map: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+<details>
+<summary>
+
 ## Glossary
+
+</summary>
 
 | Name | Meaning |
 |---|---|
@@ -72,7 +79,14 @@ The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagram
 | **K, α, h, t** | number of clients (5); Dirichlet non-IID parameter (0.5); number of honest clients; number of honest clients the noise is calibrated for |
 | **Phases 0-13, O0-O5, P1-P2, Q1, R, G1-G4** | stages of the spec, the optimisation round, the follow-up round, FedDP-Marginal without DP (Q1), the re-extraction of the Normal traffic and full re-run (R), the user's approval gates |
 
+</details>
+
+<details>
+<summary>
+
 ## Where to read what
+
+</summary>
 
 | To... | Read |
 |---|---|
@@ -86,6 +100,8 @@ The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagram
 | see how the statements about prior work were searched: protocol, records, screening, counts per stage | [literature_search/README.md](literature_search/README.md) |
 | check where the raw data come from | [results/reports/data_provenance.md](results/reports/data_provenance.md), section "Where the data come from" below |
 | re-run everything | Installation, Data, Running each phase, Reproducing the results (below) |
+
+</details>
 
 ## Results and how to read them
 
@@ -174,7 +190,12 @@ For reference (trained and tested on real data): B0 real data only: RF 0.448, ML
 
 *Test macro-F1 of every configuration, mean ± std over three seeds (drawn by `aggregate`; bottom row: synthetic data only). The colour is the protection, not the generator: grey real data, blue a generator without protection (B2, B3), orange DP only (M1, MGl), green SecAgg only (M2), purple DP and SecAgg (M3, MG). The table above uses, for each configuration, the classifier chosen on validation, so its numbers can differ from a single panel.*
 
+<details>
+<summary>
+
 ## Demo
+
+</summary>
 
 ```bash
 python -m ppfeddata.cli demo
@@ -186,7 +207,14 @@ CSV), (5) threat model of both generators and limitations. The demo only reads t
 that the experiments produced, and samples from the trained generators (FedDP-Marginal or a CVAE) through the same code path as the evaluation. DP configurations of the CVAE are sampled with the plain decoder only (the
 per-class residual noise is estimated on the whole train split, so it lies outside epsilon). No telemetry is sent (`.streamlit/config.toml`). Pages and their inputs: [demo/README.md](demo/README.md).
 
+</details>
+
+<details>
+<summary>
+
 ## Installation
+
+</summary>
 
 Python ≥ 3.10 is required (the experiments ran on Python 3.13, Windows 11, CPU).
 
@@ -232,7 +260,14 @@ Python 3.13.5 on Windows 11. Versions installed when `ppfeddata aggregate` last 
 | psutil | 7.2.2 |
 <!-- END GENERATED: libraries -->
 
+</details>
+
+<details>
+<summary>
+
 ## Data
+
+</summary>
 
 The raw data (the DoS-DDoS-MQTT-IoT dataset: 39.0 million packet rows in use, about 12 GB of CSV) are **not in the repository**; the repository contains no data row at all (the processed data included). Put the path on your machine in `configs/local.yaml`
 (not committed) or in the environment variable `PPFEDDATA_RAW_ROOT`:
@@ -284,7 +319,14 @@ The data are not redistributed here. If you use them, cite the dataset paper:
 Committed: `results/manifests/split_manifest_<mode>.json` (group ids, counts, hashes, library versions; no data row) and `results/manifests/feature_schema_<mode>.json` (encoding parameters, counts).
 Not committed: `data/`, `artifacts/`, `results/*.csv`, `configs/local.yaml`.
 
+</details>
+
+<details>
+<summary>
+
 ## Running each phase
+
+</summary>
 
 Every command runs from the root of the repository. Every long process writes checkpoints and can be resumed (a finished run is skipped); `--no-resume` forces a re-run. There are two label modes: `6class`
 (the default, used by every experiment) and `11class` (`--label-mode 11class`: data preparation only, no run of the matrix uses it).
@@ -344,7 +386,14 @@ Every command runs from the root of the repository. Every long process writes ch
 `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` are committed: you can skip `tune`, `tune-dp` and `verify-dp` and use the selected hyper-parameters directly. The configurations of the matrix are in
 `configs/exp/*.yaml` (`python -m ppfeddata.cli run --stage trial --dry-run` prints the plan without running anything).
 
+</details>
+
+<details>
+<summary>
+
 ## Reproducing the results
+
+</summary>
 
 1. Install the exact versions: `python -m pip install -r requirements-lock.txt`, then `python -m pip install -e .`.
 2. Prepare the data (Phases 1-5). The seed of the group split and of the sampling is `split.split_seed` (default 0); compare `results/manifests/split_manifest_<mode>.json` (parquet hashes) with yours.
@@ -354,7 +403,14 @@ Every command runs from the root of the repository. Every long process writes ch
 5. `python -m ppfeddata.cli package` writes `results/repro/`: `pip_freeze.txt`, a copy of `configs/`, `environment.json` (Python, platform, library versions, git commit, whether the tree was clean) and `MANIFEST.json`
    (SHA-256 of the run ledger, the summary, the report, the manifests, the schema, the configs). The seeds of every run are `{0, 1, 2}`; each row of `results/runs.csv` records the seed, the `config_hash` and the `git_commit`.
 
+</details>
+
+<details>
+<summary>
+
 ## Repository layout
+
+</summary>
 
 ```
 PP-FedData/
@@ -397,7 +453,14 @@ The README of each folder lists its files and how they are produced: [src/ppfedd
 [literature_search](literature_search/README.md), [.streamlit](.streamlit/README.md), [.githooks](.githooks/README.md), [.claude](.claude/README.md), [notebooks](notebooks/README.md), [artifacts](artifacts/README.md) (what the runs leave on disk), [data](data/README.md) (the working data: inventory, sampled rows,
 encoded features, client partitions). How the pieces work together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+</details>
+
+<details>
+<summary>
+
 ## Reference run times
+
+</summary>
 
 <!-- BEGIN GENERATED: times -->
 Wall time of the whole matrix for **one seed**, run from scratch with one command (`python -m ppfeddata.cli run --stage trial`, seed [0]), on Python 3.13.5, torch 2.14.1+cpu, Opacus 1.6.0, CUDA available: False (all timings are CPU, 10 threads), Intel64 Family 6 Model 186 Stepping 2, GenuineIntel: **28.0 min**. The evaluation of every generator (fidelity, privacy, TSTR and TAug with RF and MLP) is included. Source: `results/reports/g4_trial.md`; a Colab CPU session will differ.
@@ -417,6 +480,8 @@ Wall time of the whole matrix for **one seed**, run from scratch with one comman
 <!-- END GENERATED: times -->
 
 The cost of one epoch (plain and DP-SGD) and the extrapolation: `results/reports/compute_budget.md`.
+
+</details>
 
 ## Limitations
 

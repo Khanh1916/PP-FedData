@@ -14,6 +14,8 @@ Phương pháp của framework, **FedDP-Marginal**, dựa trên việc đếm. M
 
 Mọi ô của mọi bảng đều được cộng như vậy. Sau đó server lấy mẫu một tập dữ liệu sinh từ các bảng đã có noise, và IDS được huấn luyện trên tập đó. Mục ngay dưới cho biết cách này đạt kết quả ra sao, [Cách hoạt động](#cách-hoạt-động) cho thấy cả đường đi từ packet thô tới báo cáo, còn [trang tương tác](https://khanh1916.github.io/PP-FedData/) chạy đủ tám bước của phương pháp và cho xem kết quả theo ε bạn chọn.
 
+*Tiêu đề có hình tam giác là mục đóng mở được: nhấn vào để đọc.*
+
 ## Tóm tắt
 
 | | |
@@ -53,7 +55,12 @@ Mọi kết quả đều đọc được mà không cần dữ liệu thô: [bá
 
 Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ đồ một lần chạy, luồng dữ liệu và bản đồ mã: [docs/ARCHITECTURE.vi.md](docs/ARCHITECTURE.vi.md).
 
+<details>
+<summary>
+
 ## Thuật ngữ
+
+</summary>
 
 | Tên | Nghĩa |
 |---|---|
@@ -72,7 +79,14 @@ Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ
 | **K, α, h, t** | số client (5); tham số non-IID Dirichlet (0,5); số client trung thực; số client trung thực mà nhiễu được hiệu chỉnh cho |
 | **Phase 0-13, O0-O5, P1-P2, Q1, R, G1-G4** | các bước của spec, vòng tối ưu, vòng tiếp theo, FedDP-Marginal không DP (Q1), trích lại lưu lượng Normal và chạy lại toàn bộ (R), các cổng duyệt của người dùng |
 
+</details>
+
+<details>
+<summary>
+
 ## Đọc gì để biết gì
+
+</summary>
 
 | Muốn... | Đọc |
 |---|---|
@@ -86,6 +100,8 @@ Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ
 | xem các nhận định về công trình trước được tìm kiếm thế nào: protocol, bản ghi, sàng lọc, số đếm ở từng bước | [literature_search/README.md](literature_search/README.md) |
 | kiểm tra nguồn gốc dữ liệu thô | [results/reports/data_provenance.md](results/reports/data_provenance.md), mục "Nguồn gốc dữ liệu" bên dưới |
 | chạy lại toàn bộ | Cài đặt, Dữ liệu, Chạy từng Phase, Tái lập (bên dưới) |
+
+</details>
 
 ## Kết quả và cách đọc
 
@@ -174,7 +190,12 @@ Macro-F1 của bộ phân loại RF, trung bình các seed:
 
 *Macro-F1 trên test của mọi cấu hình, trung bình ± độ lệch chuẩn qua ba seed (do `aggregate` vẽ; hàng dưới: chỉ dữ liệu sinh). Màu thể hiện cách bảo vệ, không phải bộ sinh: xám là dữ liệu thật, xanh dương là bộ sinh không bảo vệ (B2, B3), cam là chỉ DP (M1, MGl), xanh lá là chỉ SecAgg (M2), tím là DP và SecAgg (M3, MG). Bảng ở trên dùng, với mỗi cấu hình, classifier được chọn trên val, nên con số có thể khác với từng ô của hình.*
 
+<details>
+<summary>
+
 ## Demo
+
+</summary>
 
 ```bash
 python -m ppfeddata.cli demo
@@ -185,7 +206,14 @@ nằm trong các mục thu gọn, (4) tạo mẫu (chọn cấu hình, FedDP-Mar
 (5) mô hình đe dọa của cả hai bộ sinh và hạn chế. Demo chỉ đọc `results/` và `artifacts/` do các thí nghiệm tạo ra, và lấy mẫu từ các bộ sinh đã huấn luyện (FedDP-Marginal hoặc CVAE) bằng đúng đường mã của phần đánh giá. Cấu hình
 CVAE có DP chỉ sinh bằng bộ giải mã thuần (nhiễu dư theo lớp được ước lượng từ toàn bộ train nên nằm ngoài ε). Không gửi telemetry (`.streamlit/config.toml`). Các trang và dữ liệu đầu vào: [demo/README.md](demo/README.md).
 
+</details>
+
+<details>
+<summary>
+
 ## Cài đặt
+
+</summary>
 
 Cần Python ≥ 3.10 (đã chạy trên Python 3.13, Windows 11, CPU).
 
@@ -230,7 +258,14 @@ Python 3.13.5 on Windows 11. Versions installed when `ppfeddata aggregate` last 
 | psutil | 7.2.2 |
 <!-- END GENERATED: libraries -->
 
+</details>
+
+<details>
+<summary>
+
 ## Dữ liệu
+
+</summary>
 
 Dữ liệu thô (bộ DoS-DDoS-MQTT-IoT: 39,0 triệu dòng gói tin được dùng, khoảng 12 GB CSV) **không nằm trong repo**; repo không chứa dòng dữ liệu nào (kể cả bản đã xử lý). Đặt đường dẫn máy bạn trong `configs/local.yaml` (không commit)
 hoặc biến môi trường `PPFEDDATA_RAW_ROOT`:
@@ -282,7 +317,14 @@ Repo không phân phối lại dữ liệu. Nếu dùng dữ liệu này, hãy t
 Được commit: `results/manifests/split_manifest_<mode>.json` (mã nhóm, số lượng, hash, phiên bản thư viện; không có dòng dữ liệu) và `results/manifests/feature_schema_<mode>.json` (tham số mã hoá, đếm).
 Không commit: `data/`, `artifacts/`, `results/*.csv`, `configs/local.yaml`.
 
+</details>
+
+<details>
+<summary>
+
 ## Chạy từng Phase
+
+</summary>
 
 Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài ghi checkpoint và chạy tiếp được (một run đã xong thì bị bỏ qua); `--no-resume` buộc chạy lại. Hai chế độ nhãn: `6class` (mặc định, dùng cho mọi thí nghiệm) và `11class`
 (`--label-mode 11class`: chỉ chuẩn bị dữ liệu, không run nào của ma trận dùng chế độ này).
@@ -342,7 +384,14 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 `configs/best_cvae.yaml` và `configs/best_cvae_dp.yaml` được commit: có thể bỏ qua `tune`, `tune-dp`, `verify-dp` và dùng thẳng siêu tham số đã chọn. Các cấu hình của ma trận nằm ở `configs/exp/*.yaml`
 (`python -m ppfeddata.cli run --stage trial --dry-run` in kế hoạch mà không chạy gì).
 
+</details>
+
+<details>
+<summary>
+
 ## Tái lập
+
+</summary>
 
 1. Cài đúng phiên bản: `python -m pip install -r requirements-lock.txt` rồi `python -m pip install -e .`.
 2. Chuẩn bị dữ liệu (Phase 1-5). Seed chia nhóm và lấy mẫu là `split.split_seed` (mặc định 0); đối chiếu `results/manifests/split_manifest_<mode>.json` (hash parquet) với bản của bạn.
@@ -352,7 +401,14 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 5. `python -m ppfeddata.cli package` ghi `results/repro/`: `pip_freeze.txt`, bản sao `configs/`, `environment.json` (Python, nền tảng, phiên bản thư viện, git commit, cây có sạch không) và `MANIFEST.json`
    (SHA-256 của sổ chạy, bảng tổng hợp, báo cáo, manifest, schema, configs). Seed của mọi run là `{0, 1, 2}`; mỗi dòng của `results/runs.csv` ghi seed, `config_hash` và `git_commit`.
 
+</details>
+
+<details>
+<summary>
+
 ## Cấu trúc thư mục
+
+</summary>
 
 ```
 PP-FedData/
@@ -395,7 +451,14 @@ README (tiếng Anh) của từng thư mục liệt kê các tệp và cách ch�
 [literature_search](literature_search/README.md), [.streamlit](.streamlit/README.md), [.githooks](.githooks/README.md), [.claude](.claude/README.md), [notebooks](notebooks/README.md), [artifacts](artifacts/README.md) (những gì các lần chạy để lại trên đĩa), [data](data/README.md) (dữ liệu làm việc: kiểm kê,
 dòng đã lấy mẫu, đặc trưng đã mã hoá, phân hoạch client). Các phần phối hợp với nhau thế nào: [docs/ARCHITECTURE.vi.md](docs/ARCHITECTURE.vi.md).
 
+</details>
+
+<details>
+<summary>
+
 ## Thời gian chạy tham khảo
+
+</summary>
 
 <!-- BEGIN GENERATED: times -->
 Wall time of the whole matrix for **one seed**, run from scratch with one command (`python -m ppfeddata.cli run --stage trial`, seed [0]), on Python 3.13.5, torch 2.14.1+cpu, Opacus 1.6.0, CUDA available: False (all timings are CPU, 10 threads), Intel64 Family 6 Model 186 Stepping 2, GenuineIntel: **28.0 min**. The evaluation of every generator (fidelity, privacy, TSTR and TAug with RF and MLP) is included. Source: `results/reports/g4_trial.md`; a Colab CPU session will differ.
@@ -415,6 +478,8 @@ Wall time of the whole matrix for **one seed**, run from scratch with one comman
 <!-- END GENERATED: times -->
 
 Chi phí của một epoch (thường và DP-SGD) và phép ngoại suy: `results/reports/compute_budget.md`.
+
+</details>
 
 ## Hạn chế
 
