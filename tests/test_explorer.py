@@ -3,6 +3,7 @@ numbers are those of the committed results, and nothing but aggregates is publis
 import json
 import re
 from pathlib import Path
+from xml.etree import ElementTree
 
 import numpy as np
 import pandas as pd
@@ -10,6 +11,7 @@ import pytest
 import yaml
 
 from ppfeddata import explorer as ex
+from ppfeddata import explorer_svg as svg
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -256,3 +258,46 @@ def test_the_classes_carry_their_full_names():
         said = dict(TEXT[lang]["cdesc"])
         assert said.pop("NORMAL") and said == {code: name for name, code in names.items()}
         assert set(TEXT[lang]["cdesc"]) == set(D["classes"])
+
+
+# --- the animated picture of the READMEs
+@pytest.mark.parametrize("lang", ["en", "vi"])
+def test_the_committed_picture_is_drawn_from_the_committed_json(lang):
+    pic = (ROOT / "docs" / svg.NAME[lang]).read_text(encoding="utf-8")
+    assert pic == svg.render(D, lang), "run `python -m ppfeddata.cli explorer --render-only`"
+    assert f"(docs/{svg.NAME[lang]})" in (ROOT / ("README.md" if lang == "en" else "README.vi.md")).read_text(encoding="utf-8")
+
+
+def test_the_page_and_the_pictures_are_written_together(tmp_path):
+    ex.run({"compute": {"runs_csv": str(RES / "runs.csv")}}, render_only=True, page=tmp_path / "p.html")
+    assert {f.name for f in tmp_path.iterdir()} == {"p.html", *svg.NAME.values()}
+
+
+def test_the_masks_of_the_picture_cancel_and_the_noisy_total_is_left():
+    v, f, c = svg.cell(D), D["flow"], D["classes"].index(svg.CLASS)
+    assert f["values"][svg.CELL] == "3" and "PUBLISH" in svg.TEXT["en"]["title"]          # MQTT control packet type 3 = PUBLISH
+    assert v["count"] == [g[c][svg.CELL] for g in f["true"]] and len(v["sent"]) == len(D["gateways"]["0.5"])
+    assert v["total"] == sum(v["count"]) + sum(v["noise"])
+    assert all(0 <= s < svg.M32 and s != (a + b) % svg.M32 for s, a, b in zip(v["sent"], v["count"], v["noise"]))
+
+
+def test_a_negative_total_keeps_its_sign():
+    data = json.loads(json.dumps(D))
+    c = data["classes"].index(svg.CLASS)
+    for g in data["flow"]["true"]:
+        g[c][svg.CELL] = 0
+    for g in data["flow"]["eps"][svg.EPS]["noise"]:
+        g[c][svg.CELL] = -300
+    assert svg.cell(data)["total"] == -1500 and "−1,500" in svg.render(data, "en") and "−1.500" in svg.render(data, "vi")
+
+
+@pytest.mark.parametrize("lang", ["en", "vi"])
+def test_the_picture_needs_no_script_and_no_network_and_is_flat(lang):
+    """GitHub shows a picture of the repository as an image: no script, no file from elsewhere. The look is that of the page."""
+    s = svg.render(D, lang)
+    root = ElementTree.fromstring(s)
+    assert not re.search(r"<(script|image|use|foreignObject|a)\b|href=|@import|url\((?!#h\))", s)
+    assert set(re.findall(r"https?://[^\s\"'<)]+", s)) == {"http://www.w3.org/2000/svg"}
+    assert not re.search(r"\brx=|Gradient|<filter|shadow", s)
+    assert "prefers-reduced-motion:reduce" in s and root.find("{http://www.w3.org/2000/svg}title") is not None
+    assert set(svg.TEXT[lang]) == set(svg.TEXT["en"]) and len(svg.TEXT[lang]["steps"]) == 4

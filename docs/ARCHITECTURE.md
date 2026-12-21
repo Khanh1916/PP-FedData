@@ -162,6 +162,7 @@ flowchart LR
 - **Interactive page:** `explorer.py` reads the recorded runs, keeps counts, shares and scores in `results/explorer.json`, and puts them into the
   template `explorer_page.html`; the result, `docs/index.html`, is one file that needs no server and no network.
   `aggregate` ends with this step: if a hash of the run files and scores behind the page changed, the page is built again.
+  `explorer_svg.py` draws the animated picture of the READMEs (`docs/how_it_works.svg`, `.vi.svg`) from the same JSON at the same time.
 - **Acceptance and reproducibility:** `acceptance.py` checks the spec's Definition of Done against the files (`dod_checklist.md`);
   `package.py` writes `results/repro/` (pip freeze, configs, environment, SHA-256 of the results).
 
@@ -205,6 +206,7 @@ src/ppfeddata/
   scorecard.py, recommend.py            scorecard and per-requirement guide
   readme_gen.py, demo_lib.py, acceptance.py, package.py             delivery
   explorer.py, explorer_page.html       interactive page docs/index.html, built from recorded runs (C.19)
+  explorer_svg.py                       animated picture of the READMEs, from the same data (C.19)
 ```
 
 Outside the package, `tools/extract_normal_pcap.py` is the script that made the Normal CSV from the PCAP, kept as it was run, and

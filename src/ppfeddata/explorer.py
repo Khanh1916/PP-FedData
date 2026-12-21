@@ -12,7 +12,8 @@ server, a library or a network request (SPEC_DEVIATIONS C.19).
 
 The masks of secure aggregation are not recorded by a run (the server never sees them), so the page draws its own pairwise masks modulo 2^32 and says so.
 
-Output: `results/explorer.json` and `docs/index.html`. With `render_only` the page is rebuilt from the JSON, which needs no run artifacts.
+Output: `results/explorer.json`, `docs/index.html` and the animated picture of the READMEs (`explorer_svg`, one file per language, beside the page). With
+`render_only` the page and the pictures are rebuilt from the JSON, which needs no run artifacts.
 
 `aggregate` calls `refresh` when it is done, so the page follows the newest runs by itself: `inputs` in the JSON is a hash of every file the page is made
 from; if it is unchanged the data are kept (about 1 s), otherwise they are built again (about 20 s).
@@ -29,6 +30,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
+from ppfeddata import explorer_svg
 
 logger = logging.getLogger("ppfeddata.explorer")
 
@@ -279,11 +282,14 @@ def render(data: dict[str, Any]) -> str:
 def run(cfg: dict[str, Any], render_only: bool = False, page: str | Path | None = None) -> Path:
     js = Path(cfg["compute"]["runs_csv"]).parent / JSON_NAME
     data = json.loads(js.read_text(encoding="utf-8")) if render_only else build(cfg)
-    html = render(data)                                # before anything is written, so a failure keeps the old JSON and page
+    html = render(data)                                # before anything is written, so a failure keeps the old JSON, page and pictures
+    pictures = {name: explorer_svg.render(data, lang) for lang, name in explorer_svg.NAME.items()}
     if not render_only:
         js.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     out = Path(page) if page else PAGE
     out.write_text(html, encoding="utf-8", newline="\n")
+    for name, svg in pictures.items():
+        (out.parent / name).write_text(svg, encoding="utf-8", newline="\n")
     return out
 
 

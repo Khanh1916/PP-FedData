@@ -6,6 +6,10 @@
 
 Privacy-preserving synthetic data for federated learning (FL): IoT / MQTT gateways that cannot share their raw traffic build a synthetic dataset together, under differential privacy (DP) and secure aggregation, to train an intrusion-detection system (IDS) for MQTT DoS / DDoS attacks.
 
+[![Five gateways count their packets, add noise and a mask, and send the result; the masks cancel in the sum, so the server learns only the noisy total](docs/how_it_works.svg)](https://khanh1916.github.io/PP-FedData/)
+
+*One number of a recorded run on its way to the server; the masks are drawn for the picture, because a run does not record them. The [interactive page](https://khanh1916.github.io/PP-FedData/) shows all eight steps and the results for the ε you choose.*
+
 ## At a glance
 
 | | |
@@ -348,7 +352,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | R | noise against signal of the two generator routes (SPEC_DEVIATIONS C.15): the DP-SGD steps of the CVAE routes from their run specifications and partitions, the noise multiplier M1 would need with fewer rounds, and the cells of the FedDP-Marginal releases against the true counts of the pooled training split; trains nothing (no ledger row) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
 | R | why the one-client gate of B3 fails (SPEC_DEVIATIONS C.17): FedAvg with one client (fresh Adam per round), the same with one Adam, and B2 without early stopping, retrained without Flower on seeds 0-2 with the validation loss after every epoch; the recorded runs reproduced; resumable, about 11 minutes, no ledger row | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
 | O4 | optimisation round: which configuration for which deployment requirement (server / clients trusted, epsilon budget, MB per round, MB in total, rounds, priority macro / binary / rare, minimum rare recall); without options the example IoT scenarios; a static page with the same filters | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, under 1 minute; `aggregate` updates the page by itself after new runs; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
+| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, under 1 minute; `aggregate` updates the page by itself after new runs; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row); the animated picture at the top of this README is drawn with it | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html`, `docs/how_it_works.svg`, `docs/how_it_works.vi.svg` |
 
 `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` are committed: you can skip `tune`, `tune-dp` and `verify-dp` and use the selected hyper-parameters directly. The configurations of the matrix are in
 `configs/exp/*.yaml` (`python -m ppfeddata.cli run --stage trial --dry-run` prints the plan without running anything).
@@ -382,6 +386,7 @@ PP-FedData/
 │   ├── ARCHITECTURE.md, ARCHITECTURE.vi.md   components, data flow, privacy mechanics, code map
 │   ├── USAGE.md, USAGE.vi.md                 step-by-step use by goal, settings, own data, troubleshooting
 │   ├── index.html                            the interactive page of the study (open it in a browser)
+│   ├── how_it_works.svg, how_it_works.vi.svg  the animated picture at the top of this README
 │   ├── PP-FedData_Implementation_Spec.md     the rules (spec v1.5); .vi.md: Vietnamese
 │   └── SPEC_DEVIATIONS.md                    every deviation from the spec, with evidence; .vi.md: Vietnamese
 ├── tests/                pytest for every stage

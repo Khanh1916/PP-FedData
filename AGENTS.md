@@ -38,7 +38,8 @@ python -m pytest -q tests/test_marginal.py   # one file
 - `python -m ppfeddata.cli aggregate` takes about 75 s and is deterministic. It rewrites `results/summary.csv`, the figures,
   `results/reports/final_report.md`, `results/interpretation.json` and the generated blocks of both READMEs. If the data behind the
   interactive page changed, it also rebuilds `results/explorer.json` and `docs/index.html` (about 20 s more). Never edit `docs/index.html`:
-  its template is `src/ppfeddata/explorer_page.html`, and `explorer --render-only` puts the data into it.
+  its template is `src/ppfeddata/explorer_page.html`, and `explorer --render-only` puts the data into it. The same step draws the
+  picture of the READMEs, `docs/how_it_works.svg` and `.vi.svg` (code: `src/ppfeddata/explorer_svg.py`); do not edit these by hand either.
 - `python -m ppfeddata.cli accept` checks the Definition of Done against the files (exit 1 if a row fails).
 - Experiment runs, searches and the full test suite are long: start them in the background from the beginning, do not move a
   foreground job to the background (that killed the Ray workers once), and do not run other heavy work during timed runs.

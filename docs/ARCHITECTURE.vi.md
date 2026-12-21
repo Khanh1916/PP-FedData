@@ -162,6 +162,7 @@ flowchart LR
 - **Trang tương tác:** `explorer.py` đọc các lần chạy đã ghi, giữ số đếm, tỷ lệ và điểm số trong `results/explorer.json`, rồi đưa chúng vào
   mẫu `explorer_page.html`; kết quả là `docs/index.html`, một file không cần server, không cần mạng.
   `aggregate` kết thúc bằng bước này: nếu mã băm của các file chạy và điểm số đứng sau trang đã đổi, trang được dựng lại.
+  `explorer_svg.py` vẽ hình động của hai README (`docs/how_it_works.svg`, `.vi.svg`) từ cùng JSON, cùng lúc đó.
 - **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`); `package.py` ghi
   `results/repro/` (pip freeze, cấu hình, môi trường, SHA-256 của kết quả).
 
@@ -205,6 +206,7 @@ src/ppfeddata/
   scorecard.py, recommend.py            bảng điểm và hướng dẫn theo yêu cầu
   readme_gen.py, demo_lib.py, acceptance.py, package.py             bàn giao
   explorer.py, explorer_page.html       trang tương tác docs/index.html, dựng từ các lần chạy đã ghi (C.19)
+  explorer_svg.py                       hình động của hai README, từ cùng dữ liệu (C.19)
 ```
 
 Ngoài package, `tools/extract_normal_pcap.py` là script đã tạo CSV Normal từ PCAP, giữ nguyên như lúc chạy, và
