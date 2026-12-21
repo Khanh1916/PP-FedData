@@ -179,3 +179,64 @@ def test_shares_of_nothing_are_refused():
 def test_the_command_is_registered():
     from ppfeddata.cli import build_parser
     assert build_parser().parse_args(["explorer", "--render-only"]).render_only
+
+
+# --- the update after `aggregate`
+STUDY = {"label_mode": "6class", "compute": {"runs_csv": str(RES / "runs.csv")}}
+
+
+def _study_in(tmp_path, monkeypatch, inputs="old"):
+    """A copy of the study's result folder in which building the page is replaced by a counter."""
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / ex.JSON_NAME).write_text(json.dumps({**D, "inputs": inputs}), encoding="utf-8")
+    built = []
+    monkeypatch.setattr(ex, "ROOT", tmp_path)
+    monkeypatch.setattr(ex, "newest", lambda cfg: ({}, {}))
+    monkeypatch.setattr(ex, "fingerprint", lambda cfg, picked, facts: "new")
+    monkeypatch.setattr(ex, "build", lambda cfg: built.append(1) or {**D, "inputs": "new", "n_test": 7})
+    return {"label_mode": "6class", "compute": {"runs_csv": str(tmp_path / "results" / "runs.csv")}}, tmp_path / "p.html", built
+
+
+def test_new_runs_rebuild_the_page_once(tmp_path, monkeypatch):
+    cfg, page, built = _study_in(tmp_path, monkeypatch)
+    assert ex.refresh(cfg, page=page) == "built" and '"n_test":7' in page.read_text(encoding="utf-8")
+    assert ex.refresh(cfg, page=page) == "unchanged" and built == [1]
+
+
+def test_a_failed_update_keeps_the_old_page_and_does_not_stop_aggregate(tmp_path, monkeypatch):
+    cfg, page, _ = _study_in(tmp_path, monkeypatch)
+    page.write_text("old page", encoding="utf-8")
+    before = (tmp_path / "results" / ex.JSON_NAME).read_bytes()
+    monkeypatch.setattr(ex, "build", lambda cfg: (_ for _ in ()).throw(FileNotFoundError("no run folder")))
+    assert ex.refresh(cfg, page=page) == "failed"
+    assert page.read_text(encoding="utf-8") == "old page" and (tmp_path / "results" / ex.JSON_NAME).read_bytes() == before
+
+
+def test_only_the_recorded_study_updates_the_page(tmp_path):
+    assert ex.is_study(STUDY)
+    assert not ex.is_study({**STUDY, "label_mode": "11class"})
+    assert not ex.is_study({**STUDY, "compute": {"runs_csv": str(tmp_path / "runs.csv")}})
+    assert ex.refresh({**STUDY, "compute": {"runs_csv": str(tmp_path / "runs.csv")}}) == "skipped"
+
+
+def test_the_fingerprint_follows_the_scores_and_the_run_files(tmp_path, monkeypatch):
+    f = tmp_path / "synthetic.npz"
+    f.write_bytes(b"run 1")
+    monkeypatch.setattr(ex, "sources", lambda cfg, picked: [f])
+    cfg, facts = {"seeds": [0], "fl": {"dirichlet_alpha": 0.5}}, {"b0": 0.4, "pooled": {}}
+    a = ex.fingerprint(cfg, {"mg": {"5": {"tstr_f1": 0.4}}}, facts)
+    assert a == ex.fingerprint(cfg, {"mg": {"5": {"tstr_f1": 0.4}}}, facts) and len(D["inputs"]) == len(a) == 64
+    assert a != ex.fingerprint(cfg, {"mg": {"5": {"tstr_f1": 0.5}}}, facts)
+    f.write_bytes(b"run 2")
+    assert a != ex.fingerprint(cfg, {"mg": {"5": {"tstr_f1": 0.4}}}, facts)
+
+
+@pytest.mark.parametrize("extra, calls", [([], 1), (["--out-dir", "x"], 0), (["--no-interpret"], 0)])
+def test_aggregate_updates_the_page_of_the_real_results_only(monkeypatch, extra, calls):
+    from ppfeddata import aggregate, cli
+
+    seen = []
+    monkeypatch.setattr(aggregate, "aggregate", lambda c, out_dir=None, with_interpretation=True, n_boot=None: {"interpretation": "i.json" if with_interpretation else None})
+    monkeypatch.setattr(ex, "refresh", lambda c: seen.append(c) or "unchanged")
+    cli.main(["aggregate", *extra])
+    assert len(seen) == calls

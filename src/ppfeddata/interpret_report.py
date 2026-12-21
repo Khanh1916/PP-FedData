@@ -1057,8 +1057,8 @@ def _not_tested(R: dict[str, Any], cfg: dict[str, Any]) -> list[str]:
     return ["**Not tested here:** " + "; ".join(untested) + "." + (" **Run in a later round:** " + "; ".join(since) + "." if since else ""), ""]
 
 
-def _pivot_facts(cfg: dict[str, Any]) -> dict[str, Any] | None:
-    """Numbers behind 9.9b: the best valid CVAE route and FedDP-Marginal per epsilon, from results/scorecard.json (TSTR on the real test split,
+def _pivot_facts(cfg: dict[str, Any], card: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """Numbers behind 9.9b: the best valid CVAE route and FedDP-Marginal per epsilon, from results/scorecard.json or the given scorecard (TSTR on the real test split,
     classifier chosen on validation, mean over seeds). The CVAE route is chosen by the validation macro-F1 of its chosen classifier
     (results/summary.csv), never by the test score; the test score is only reported (review R01, SPEC_DEVIATIONS R.13)."""
     import json as _json
@@ -1069,11 +1069,11 @@ def _pivot_facts(cfg: dict[str, Any]) -> dict[str, Any] | None:
 
     p = _P(cfg["compute"]["runs_csv"]).parent / "scorecard.json"
     sp = _P(cfg["compute"]["runs_csv"]).parent / "summary.csv"
-    if not p.exists() or not sp.exists():
+    if not (card or p.exists()) or not sp.exists():
         return None
     summ = _pd.read_csv(sp)
     val = dict(zip(summ["config"], summ["val_macro_f1_mean"]))
-    rows = [r for r in _json.loads(p.read_text(encoding="utf-8"))["rows"] if r.get("valid") and not r.get("reference")]
+    rows = [dict(r) for r in (card or _json.loads(p.read_text(encoding="utf-8")))["rows"] if r.get("valid") and not r.get("reference")]
     for r in rows:
         v = val.get(r.get("tstr_config"))
         r["val_f1"] = float(v) if v is not None and v == v else -_math.inf

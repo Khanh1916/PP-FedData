@@ -6,16 +6,20 @@ server, a library or a network request (SPEC_DEVIATIONS C.19).
 - `flow`: seed 0, the first release (`fine`) of the framework's run at every epsilon, for one attribute (`FLOW_ATTR`): the true counts of every gateway
   (from the partition), the noise each gateway drew (its recorded vector minus its counts) and the tree the server built from the second release;
 - `dist`: per class and attribute, the share of real training packets and of synthetic packets (seeds pooled) in the same bins, in raw units;
-- `scores`, `conf`: the scorecard rows and the confusion matrices of the saved test predictions. `build` recomputes macro-F1 from the predictions and stops
-  if it differs from the scorecard, so the page cannot show another number than the report;
+- `scores`, `conf`: the scorecard rows, computed from `summary.csv` and the ledger as they are now, and the confusion matrices of the saved test
+  predictions. `build` recomputes macro-F1 from the predictions and stops if the two differ;
 - `gateways`: packets per gateway and class for every recorded non-IID level.
 
 The masks of secure aggregation are not recorded by a run (the server never sees them), so the page draws its own pairwise masks modulo 2^32 and says so.
 
 Output: `results/explorer.json` and `docs/index.html`. With `render_only` the page is rebuilt from the JSON, which needs no run artifacts.
+
+`aggregate` calls `refresh` when it is done, so the page follows the newest runs by itself: `inputs` in the JSON is a hash of every file the page is made
+from; if it is unchanged the data are kept (about 1 s), otherwise they are built again (about 20 s).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -105,7 +109,7 @@ def pick_configs(cfg: dict[str, Any], card: dict[str, Any]) -> dict[str, dict[st
     from ppfeddata.tune_marginal import framework_name
 
     rows = {r["label"]: r for r in card["rows"]}
-    pv = _pivot_facts(cfg)
+    pv = _pivot_facts(cfg, card)
     out: dict[str, dict[str, dict[str, Any]]] = {"mg": {}, "cvae": {}}
     for e in EPS:
         k = eps_key(e)
@@ -133,7 +137,7 @@ def confusion(cfg: dict[str, Any], config: str, y: np.ndarray, k: int, expect_f1
                      for s in cfg["seeds"]])
     f1 = float(MACRO_F1(conf).mean())
     if expect_f1 is not None and abs(f1 - expect_f1) > F1_TOL:
-        raise RuntimeError(f"{config}: macro-F1 {f1:.6f} from the saved predictions, {expect_f1:.6f} in the scorecard; run `scorecard` again")
+        raise RuntimeError(f"{config}: macro-F1 {f1:.6f} from the saved predictions, {expect_f1:.6f} in results/summary.csv; run `aggregate` again")
     return conf.sum(0).tolist()
 
 
@@ -190,22 +194,55 @@ def _synthetic_shares(files: list[Path], pre: Any, classes: list[str], bins: dic
     return _per_class(readable_table(np.concatenate([d["X"] for d in z]), np.concatenate([d["y"] for d in z]), pre, classes), bins, classes)
 
 
+def newest(cfg: dict[str, Any]) -> tuple[dict[str, dict[str, dict[str, Any]]], dict[str, Any]]:
+    """The scorecard rows to show and the reference scores, from the results as they are now. `results/scorecard.json` is not read: it changes only when
+    `scorecard` runs, so after new runs it can be older than the ledger."""
+    from ppfeddata import scorecard as sc
+    from ppfeddata.readme_gen import results_facts
+
+    card = sc._from_json(json.loads(json.dumps(sc._jsonable(sc.current(cfg)))))
+    interp = json.loads((Path(cfg["compute"]["runs_csv"]).parent / "interpretation.json").read_text(encoding="utf-8"))
+    return pick_configs(cfg, card), results_facts(interp, cfg)
+
+
+def sources(cfg: dict[str, Any], picked: dict[str, dict[str, dict[str, Any]]]) -> list[Path]:
+    """Every data, partition and run file `build` reads for these scorecard rows."""
+    from ppfeddata.data.preprocess import processed_dir
+    from ppfeddata.eval.runs import artifacts_dir, run_id
+    from ppfeddata.partition import partition_path
+
+    art, mode, seeds = artifacts_dir(cfg), cfg["label_mode"], [int(s) for s in cfg["seeds"]]
+    rows = [r for by in picked.values() for r in by.values()]
+    out = [processed_dir(cfg) / n for n in ("train.npz", "test.npz", "feature_schema.json", "preprocessor.joblib")]
+    out += [p for a in ALPHAS if (p := Path(partition_path(cfg, a, seeds[0]))).exists()]
+    out += [art / run_id(c, s, mode) / "preds" / "test.npz" for c in ["B0-rf", *(r["tstr_config"] for r in rows)] for s in seeds]
+    out += [art / run_id(run_name(r), s, mode) / "synthetic.npz" for r in rows for s in seeds]
+    for r in picked["mg"].values():
+        d = art / run_id(run_name(r), seeds[0], mode)
+        out += [*sorted(d.glob("client*_fine.npy")), d / "mg_model.pkl", d / "mg_rounds.jsonl"]
+    return out
+
+
+def fingerprint(cfg: dict[str, Any], picked: dict[str, dict[str, dict[str, Any]]], facts: dict[str, Any]) -> str:
+    """SHA-256 of what the page's data are made from: the scores, the run files and this module."""
+    h = hashlib.sha256(json.dumps([picked, facts["b0"], facts["pooled"], cfg["seeds"], cfg["fl"]["dirichlet_alpha"]], sort_keys=True, default=str).encode())
+    h.update(Path(__file__).read_text(encoding="utf-8").encode())
+    for p in sources(cfg, picked):
+        h.update(p.name.encode() + hashlib.sha256(p.read_bytes()).digest())
+    return h.hexdigest()
+
+
 def build(cfg: dict[str, Any]) -> dict[str, Any]:
     from joblib import Parallel, delayed
 
-    from ppfeddata import scorecard as sc
     from ppfeddata.demo_lib import load_assets, readable_table
     from ppfeddata.eval.runs import artifacts_dir, run_id
-    from ppfeddata.readme_gen import results_facts
 
-    res = Path(cfg["compute"]["runs_csv"]).parent
-    card = sc._from_json(json.loads((res / "scorecard.json").read_text(encoding="utf-8")))
-    facts = results_facts(json.loads((res / "interpretation.json").read_text(encoding="utf-8")), cfg)
+    picked, facts = newest(cfg)
     assets = load_assets(cfg)
     classes, seeds, seed = assets.classes, [int(s) for s in cfg["seeds"]], int(cfg["seeds"][0])
     tr, te, k = assets.data["train"], assets.data["test"], len(assets.classes)
     y, y_test = tr["y"].astype(np.int64), te["y"].astype(np.int64)
-    picked = pick_configs(cfg, card)
 
     scores, conf = {}, {"real": confusion(cfg, "B0-rf", y_test, k, facts["b0"])}
     for g, by in picked.items():
@@ -222,7 +259,7 @@ def build(cfg: dict[str, Any]) -> dict[str, Any]:
     for (g, e, _), d in zip(jobs, done):
         dist[g][e] = d
 
-    return {"classes": classes, "eps": [eps_key(e) for e in EPS], "seeds": seeds, "n_train": int(len(y)), "n_test": int(len(y_test)),
+    return {"inputs": fingerprint(cfg, picked, facts), "classes": classes, "eps": [eps_key(e) for e in EPS], "seeds": seeds, "n_train": int(len(y)), "n_test": int(len(y_test)),
             "alpha": f"{float(cfg['fl']['dirichlet_alpha']):g}", "b0": round(facts["b0"], 4),
             "pooled": {lab: round(v, 4) for lab, v in facts["pooled"].items()}, "scores": scores, "conf": conf, "bins": bins, "dist": dist,
             "gateways": gateways(cfg, y, k, seed), "flow": flow(cfg, {e: run_name(r) for e, r in picked["mg"].items()}, assets.schema, tr["X"], y, seed)}
@@ -241,11 +278,31 @@ def render(data: dict[str, Any]) -> str:
 
 def run(cfg: dict[str, Any], render_only: bool = False, page: str | Path | None = None) -> Path:
     js = Path(cfg["compute"]["runs_csv"]).parent / JSON_NAME
-    if render_only:
-        data = json.loads(js.read_text(encoding="utf-8"))
-    else:
-        data = build(cfg)
+    data = json.loads(js.read_text(encoding="utf-8")) if render_only else build(cfg)
+    html = render(data)                                # before anything is written, so a failure keeps the old JSON and page
+    if not render_only:
         js.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     out = Path(page) if page else PAGE
-    out.write_text(render(data), encoding="utf-8", newline="\n")
+    out.write_text(html, encoding="utf-8", newline="\n")
     return out
+
+
+def is_study(cfg: dict[str, Any]) -> bool:
+    """The recorded study (6 classes, `results/` of this repository). A trial ledger or a user's own data must not replace the published page."""
+    return cfg["label_mode"] == "6class" and Path(cfg["compute"]["runs_csv"]).resolve() == (ROOT / "results" / "runs.csv").resolve()
+
+
+def refresh(cfg: dict[str, Any], page: str | Path | None = None) -> str:
+    """Bring the page up to date after `aggregate`: `built` (new data), `unchanged`, `skipped` (not the study) or `failed`. The results are already
+    written when this runs, so a problem here (for example a run folder that is not on this machine) is a warning and the old page stays."""
+    if not is_study(cfg):
+        return "skipped"
+    js = Path(cfg["compute"]["runs_csv"]).parent / JSON_NAME
+    try:
+        old = json.loads(js.read_text(encoding="utf-8")).get("inputs") if js.exists() else None
+        same = old is not None and old == fingerprint(cfg, *newest(cfg))
+        run(cfg, render_only=same, page=page)
+    except Exception as e:                             # noqa: BLE001 (see the docstring)
+        logger.warning("interactive page not updated, the old one is kept (%s: %s); when this is solved run `python -m ppfeddata.cli explorer`", type(e).__name__, e)
+        return "failed"
+    return "unchanged" if same else "built"

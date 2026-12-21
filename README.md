@@ -323,7 +323,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | 10 | SecAgg report | `python -m ppfeddata.cli secagg-report` | `results/reports/m2_m3_secagg.md` |
 | 11 | one-seed trial of the whole matrix (Gate G4) | `python -m ppfeddata.cli run --stage trial` | `results/reports/g4_trial.md` |
 | 11 | the full three seeds, only after reading `g4_trial.md` | `python -m ppfeddata.cli run --stage full --approve-g4` | `results/runs.csv` |
-| 11-12 | aggregate and interpret | `python -m ppfeddata.cli aggregate` | `results/summary.csv`, `results/figures/*.png`, `results/reports/final_report.md`, `results/interpretation.json`, the generated blocks of the READMEs |
+| 11-12 | aggregate and interpret | `python -m ppfeddata.cli aggregate` | `results/summary.csv`, `results/figures/*.png`, `results/reports/final_report.md`, `results/interpretation.json`, the generated blocks of the READMEs, the interactive page if its data changed |
 | 13 | demo | `python -m ppfeddata.cli demo` |  |
 | 13 | reproducibility bundle | `python -m ppfeddata.cli package` | `results/repro/`, `results/manifests/feature_schema_<mode>.json`, `requirements-lock.txt` |
 | 13 | acceptance: check every item of the Definition of Done against the files | `python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
@@ -348,7 +348,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | R | noise against signal of the two generator routes (SPEC_DEVIATIONS C.15): the DP-SGD steps of the CVAE routes from their run specifications and partitions, the noise multiplier M1 would need with fewer rounds, and the cells of the FedDP-Marginal releases against the true counts of the pooled training split; trains nothing (no ledger row) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
 | R | why the one-client gate of B3 fails (SPEC_DEVIATIONS C.17): FedAvg with one client (fresh Adam per round), the same with one Adam, and B2 without early stopping, retrained without Flower on seeds 0-2 with the validation loss after every epoch; the recorded runs reproduced; resumable, about 11 minutes, no ledger row | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
 | O4 | optimisation round: which configuration for which deployment requirement (server / clients trusted, epsilon budget, MB per round, MB in total, rounds, priority macro / binary / rare, minimum rare recall); without options the example IoT scenarios; a static page with the same filters | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, about 1 minute; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
+| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, under 1 minute; `aggregate` updates the page by itself after new runs; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
 
 `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` are committed: you can skip `tune`, `tune-dp` and `verify-dp` and use the selected hyper-parameters directly. The configurations of the matrix are in
 `configs/exp/*.yaml` (`python -m ppfeddata.cli run --stage trial --dry-run` prints the plan without running anything).
@@ -359,7 +359,7 @@ Every command runs from the root of the repository. Every long process writes ch
 2. Prepare the data (Phases 1-5). The seed of the group split and of the sampling is `split.split_seed` (default 0); compare `results/manifests/split_manifest_<mode>.json` (parquet hashes) with yours.
 3. Run the matrix: `python -m ppfeddata.cli run --stage trial` re-runs **the whole matrix for one seed in a workspace of its own** (`artifacts/_trial`) and compares it with the results already there; the report is `results/reports/g4_trial.md`.
    After reading it, `run --stage full --approve-g4` runs all three seeds.
-4. `python -m ppfeddata.cli aggregate` regenerates the tables, the figures, the report and the generated blocks of the READMEs.
+4. `python -m ppfeddata.cli aggregate` regenerates the tables, the figures, the report, the generated blocks of the READMEs and the interactive page.
 5. `python -m ppfeddata.cli package` writes `results/repro/`: `pip_freeze.txt`, a copy of `configs/`, `environment.json` (Python, platform, library versions, git commit, whether the tree was clean) and `MANIFEST.json`
    (SHA-256 of the run ledger, the summary, the report, the manifests, the schema, the configs). The seeds of every run are `{0, 1, 2}`; each row of `results/runs.csv` records the seed, the `config_hash` and the `git_commit`.
 

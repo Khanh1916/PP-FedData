@@ -369,7 +369,8 @@ def render(sc: dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
-def run(cfg: dict[str, Any], freeze_baseline: bool = False, out_dir: str | Path | None = None) -> dict[str, Any]:
+def current(cfg: dict[str, Any], base: dict[str, Any] | None = None, out_dir: str | Path | None = None) -> dict[str, Any]:
+    """The scorecard of the results as they are now (summary.csv, the ledger, the attack reports); writes nothing."""
     res = Path(out_dir) if out_dir else Path(cfg["compute"]["runs_csv"]).parent
     summ = pd.read_csv(res / "summary.csv")
     try:
@@ -382,12 +383,18 @@ def run(cfg: dict[str, Any], freeze_baseline: bool = False, out_dir: str | Path 
     if mgm:
         mia = {**(mia or {}), "configs": {**((mia or {}).get("configs") or {}), **mgm.get("configs", {})}}
     rare = (mia or {}).get("rare") or ag.rare_classes(cfg, summ)
+    sc = build(summ, df, mia, fed, rare, base)
+    sc["rare_classes"] = list(rare)
+    return sc
+
+
+def run(cfg: dict[str, Any], freeze_baseline: bool = False, out_dir: str | Path | None = None) -> dict[str, Any]:
+    res = Path(out_dir) if out_dir else Path(cfg["compute"]["runs_csv"]).parent
     base_p = res / "scorecard_baseline.json"
     if freeze_baseline and base_p.exists():
         raise FileExistsError(f"{base_p} exists: the baseline is frozen once (delete it by hand to start the comparison again)")
     base = None if freeze_baseline or not base_p.exists() else _from_json(json.loads(base_p.read_text(encoding="utf-8")))
-    sc = build(summ, df, mia, fed, rare, base)
-    sc["rare_classes"] = list(rare)
+    sc = current(cfg, base, out_dir)
     text = json.dumps(_jsonable(sc), indent=1, ensure_ascii=False)
     (res / "scorecard.json").write_text(text, encoding="utf-8")
     if freeze_baseline:

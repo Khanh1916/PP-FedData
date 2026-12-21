@@ -321,7 +321,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | 10 | báo cáo SecAgg | `python -m ppfeddata.cli secagg-report` | `results/reports/m2_m3_secagg.md` |
 | 11 | chạy thử một seed cho cả ma trận (Gate G4) | `python -m ppfeddata.cli run --stage trial` | `results/reports/g4_trial.md` |
 | 11 | chạy đủ ba seed, chỉ sau khi đã đọc `g4_trial.md` | `python -m ppfeddata.cli run --stage full --approve-g4` | `results/runs.csv` |
-| 11-12 | tổng hợp và diễn giải | `python -m ppfeddata.cli aggregate` | `results/summary.csv`, `results/figures/*.png`, `results/reports/final_report.md`, `results/interpretation.json`, các khối sinh tự động của README |
+| 11-12 | tổng hợp và diễn giải | `python -m ppfeddata.cli aggregate` | `results/summary.csv`, `results/figures/*.png`, `results/reports/final_report.md`, `results/interpretation.json`, các khối sinh tự động của README, trang tương tác nếu dữ liệu của nó đã đổi |
 | 13 | demo | `python -m ppfeddata.cli demo` |  |
 | 13 | gói tái lập | `python -m ppfeddata.cli package` | `results/repro/`, `results/manifests/feature_schema_<mode>.json`, `requirements-lock.txt` |
 | 13 | nghiệm thu: đối chiếu từng mục của Definition of Done với các file | `python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
@@ -346,7 +346,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | R | nhiễu so với tín hiệu của hai hướng sinh dữ liệu (SPEC_DEVIATIONS C.15): các bước DP-SGD của các hướng CVAE theo đặc tả lần chạy và cách chia, hệ số nhiễu mà M1 cần nếu chạy ít vòng hơn, và các ô của các lần công bố FedDP-Marginal so với số đếm thật của tập train gộp; không huấn luyện gì (không ghi vào sổ) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
 | R | vì sao kiểm tra một client của B3 không đạt (SPEC_DEVIATIONS C.17): FedAvg với một client (Adam mới mỗi vòng), cùng cách đó nhưng một Adam, và B2 không dừng sớm, huấn luyện lại không qua Flower trên seed 0-2, ghi val loss sau mỗi epoch; tái lập các lần chạy đã ghi; chạy tiếp được, khoảng 11 phút, không ghi vào sổ | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
 | O4 | vòng tối ưu: cấu hình nào cho yêu cầu triển khai nào (có tin server / client không, ngân sách epsilon, MB mỗi vòng, MB tổng, số vòng, ưu tiên macro / nhị phân / lớp hiếm, recall lớp hiếm tối thiểu); không có tuỳ chọn thì chạy các kịch bản IoT mẫu; kèm trang tĩnh có cùng bộ lọc | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| 13 | trang tương tác của nghiên cứu trong một file HTML (SPEC_DEVIATIONS C.19): FedDP-Marginal chuyển động với số đếm, nhiễu và cây của các lần chạy đã ghi, và các biểu đồ theo epsilon và lớp; chỉ có số tổng hợp, không huấn luyện gì, khoảng 1 phút; `--render-only` dựng lại trang từ JSON, không cần artifact của lần chạy (không ghi vào sổ) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
+| 13 | trang tương tác của nghiên cứu trong một file HTML (SPEC_DEVIATIONS C.19): FedDP-Marginal chuyển động với số đếm, nhiễu và cây của các lần chạy đã ghi, và các biểu đồ theo epsilon và lớp; chỉ có số tổng hợp, không huấn luyện gì, chưa đến 1 phút; `aggregate` tự cập nhật trang sau các lần chạy mới; `--render-only` dựng lại trang từ JSON, không cần artifact của lần chạy (không ghi vào sổ) | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html` |
 
 `configs/best_cvae.yaml` và `configs/best_cvae_dp.yaml` được commit: có thể bỏ qua `tune`, `tune-dp`, `verify-dp` và dùng thẳng siêu tham số đã chọn. Các cấu hình của ma trận nằm ở `configs/exp/*.yaml`
 (`python -m ppfeddata.cli run --stage trial --dry-run` in kế hoạch mà không chạy gì).
@@ -357,7 +357,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 2. Chuẩn bị dữ liệu (Phase 1-5). Seed chia nhóm và lấy mẫu là `split.split_seed` (mặc định 0); đối chiếu `results/manifests/split_manifest_<mode>.json` (hash parquet) với bản của bạn.
 3. Chạy ma trận: `python -m ppfeddata.cli run --stage trial` chạy lại **toàn bộ ma trận cho một seed trong một không gian riêng** (`artifacts/_trial`) và so với kết quả đã có; báo cáo `results/reports/g4_trial.md`.
    Sau khi đọc báo cáo, `run --stage full --approve-g4` chạy đủ ba seed.
-4. `python -m ppfeddata.cli aggregate` sinh lại bảng, hình, báo cáo và các khối sinh tự động của README.
+4. `python -m ppfeddata.cli aggregate` sinh lại bảng, hình, báo cáo, các khối sinh tự động của README và trang tương tác.
 5. `python -m ppfeddata.cli package` ghi `results/repro/`: `pip_freeze.txt`, bản sao `configs/`, `environment.json` (Python, nền tảng, phiên bản thư viện, git commit, cây có sạch không) và `MANIFEST.json`
    (SHA-256 của sổ chạy, bảng tổng hợp, báo cáo, manifest, schema, configs). Seed của mọi run là `{0, 1, 2}`; mỗi dòng của `results/runs.csv` ghi seed, `config_hash` và `git_commit`.
 

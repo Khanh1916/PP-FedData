@@ -36,7 +36,9 @@ python -m pytest -q tests/test_marginal.py   # one file
   environment), do not run Python with `-I`: isolated mode hides them and `import numpy` fails.
 - Some tests start real Flower simulations with Ray. On Windows a Ray worker can hang (progress stops, CPU idle): stop and rerun.
 - `python -m ppfeddata.cli aggregate` takes about 75 s and is deterministic. It rewrites `results/summary.csv`, the figures,
-  `results/reports/final_report.md`, `results/interpretation.json` and the generated blocks of both READMEs.
+  `results/reports/final_report.md`, `results/interpretation.json` and the generated blocks of both READMEs. If the data behind the
+  interactive page changed, it also rebuilds `results/explorer.json` and `docs/index.html` (about 20 s more). Never edit `docs/index.html`:
+  its template is `src/ppfeddata/explorer_page.html`, and `explorer --render-only` puts the data into it.
 - `python -m ppfeddata.cli accept` checks the Definition of Done against the files (exit 1 if a row fails).
 - Experiment runs, searches and the full test suite are long: start them in the background from the beginning, do not move a
   foreground job to the background (that killed the Ray workers once), and do not run other heavy work during timed runs.

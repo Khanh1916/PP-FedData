@@ -114,7 +114,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--no-resume", action="store_true")
     p_run.add_argument("--approve-g4", action="store_true", help="the user has read results/reports/g4_trial.md and agrees to the full run")
     p_run.add_argument("--report", action="store_true", help="only rewrite results/reports/g4_trial.md from the saved trial session (nothing is run)")
-    p_ag = sub.add_parser("aggregate", help="Summarise the run ledger: results/summary.csv, the six figures and results/reports/final_report.md")
+    p_ag = sub.add_parser("aggregate", help="Summarise the run ledger: results/summary.csv, the six figures and results/reports/final_report.md; then the interactive page docs/index.html if its data changed")
     p_ag.add_argument("--label-mode", choices=["6class", "11class"], default=None)
     p_ag.add_argument("--runs-csv", default=None, help="ledger to summarise (default compute.runs_csv)")
     p_ag.add_argument("--artifacts-dir", default=None, help="artifacts of that ledger (default compute.artifacts_dir)")
@@ -177,7 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_rc.add_argument("--min-rare-recall", type=float, default=None)
     p_rc.add_argument("--honest-clients", type=int, default=None, help="distributed DP must hold with only this many honest clients (measured curve)")
     p_rc.add_argument("--max-mia", type=float, default=None, help="calibrated model-access MIA AUC must stay below this (not attacked = excluded)")
-    p_ex = sub.add_parser("explorer", help="SPEC_DEVIATIONS C.19: interactive page of the study in one HTML file (English / Vietnamese, no server): FedDP-Marginal animated step by step with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; trains nothing -> results/explorer.json, docs/index.html")
+    p_ex = sub.add_parser("explorer", help="SPEC_DEVIATIONS C.19: interactive page of the study in one HTML file (English / Vietnamese, no server): FedDP-Marginal animated step by step with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; trains nothing; `aggregate` updates it by itself -> results/explorer.json, docs/index.html")
     p_ex.add_argument("--render-only", action="store_true", help="only rebuild docs/index.html from results/explorer.json (needs no run artifacts)")
     p_mm = sub.add_parser("mia-marginal", help="Optimisation O3(a): membership inference with access to the released FedDP-Marginal tables (log-likelihood, calibrated by a reference model), positive controls without noise -> results/mia_marginal.json")
     p_mm.add_argument("--seeds", nargs="+", type=int, default=None)
@@ -424,6 +424,9 @@ def main(argv: list[str] | None = None) -> None:
             c["compute"]["artifacts_dir"] = a.artifacts_dir
         out = aggregate(c, out_dir=a.out_dir, with_interpretation=not a.no_interpret, n_boot=a.n_boot)
         logger.info("aggregate: %s", out)
+        if a.out_dir is None and out["interpretation"]:                    # the page shows the results that were just written
+            from ppfeddata.explorer import refresh
+            logger.info("interactive page (docs/index.html): %s", refresh(c))
 
     def cmd_demo(a):
         import subprocess
