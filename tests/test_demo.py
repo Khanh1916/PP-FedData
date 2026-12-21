@@ -683,6 +683,14 @@ def test_the_demo_has_the_colours_of_the_interactive_page():
     assert f"--deep:light-dark({deep['light']['page']},{deep['dark']['page']})" in style and page["light"]["real"] in (ROOT / "demo" / "app.py").read_text(encoding="utf-8")
 
 
+def test_one_mark_everywhere():
+    """The file used by the READMEs and the demo is the drawing in the header of the interactive page."""
+    drawing = re.search(r"<svg[^>]*>(.*)</svg>", (ROOT / "docs" / "logo.svg").read_text(encoding="utf-8"), re.S).group(1)
+    assert drawing in (ROOT / "src" / "ppfeddata" / "explorer_page.html").read_text(encoding="utf-8")
+    for md in ("README.md", "README.vi.md", ".streamlit/README.md"):
+        assert "docs/logo.svg" in (ROOT / md).read_text(encoding="utf-8").splitlines()[0], md
+
+
 def test_the_demo_is_flat_and_loads_nothing_from_the_network():
     theme = (ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
     style = (ROOT / "demo" / "style.css").read_text(encoding="utf-8")

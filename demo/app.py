@@ -26,6 +26,7 @@ from ppfeddata import demo_lib as dl                            # noqa: E402
 from ppfeddata import limitations                               # noqa: E402
 from ppfeddata.utils import load_config                         # noqa: E402
 
+LOGO = Path(__file__).resolve().parents[1] / "docs" / "logo.svg"  # the mark of the interactive page
 REAL = "#a99cad"                                                # the colour of real data on the interactive page
 PAGES = ["1. Data", "2. Results", "3. Trade-offs and recommendation", "4. Generate samples", "5. Threat model and limitations"]
 VARIANT_LABELS = {"residual": "Decoder + per-class residual noise (the variant of B2, B3, M2 in the report)", "plain": "Plain decoder"}
@@ -446,13 +447,15 @@ def page_threat(cfg: dict, path: str | None) -> None:
 
 # --------------------------------------------------------------------------------------------------
 def main() -> None:
-    st.set_page_config(page_title="PP-FedData demo", page_icon=":material/shield:", layout="wide")
+    st.set_page_config(page_title="PP-FedData demo", page_icon=str(LOGO), layout="wide")
     path = _args().config
     cfg = get_cfg(path)
     st.html(Path(__file__).with_name("style.css"))
     with st.container(key="hero"):
         left, right = st.columns([7, 5], gap="large", vertical_alignment="bottom")
-    left.title("PP-FedData")
+    with left.container(horizontal=True, vertical_alignment="center"):
+        st.image(str(LOGO), width=60)
+        st.title("PP-FedData")
     right.caption("Privacy-preserving federated data generation to support the detection of MQTT DoS/DDoS attacks on IoT. The demo runs locally; numbers are read from `results/` and `artifacts/`.")
     page = st.sidebar.radio("Page", PAGES, key="page")
     R = get_interpretation(path, _stamp(dl.results_dir(cfg) / "interpretation.json"))

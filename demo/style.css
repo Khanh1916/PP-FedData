@@ -11,6 +11,7 @@
 .st-key-hero{background:var(--deep);width:calc(100% + 2*var(--side));max-width:none;margin-inline:calc(-1*var(--side));padding:5rem var(--side) 2rem;margin-bottom:1rem}
 .st-key-hero h1{color:var(--deep-ink);line-height:1.04;padding:0}
 .st-key-hero :is(p,code){color:var(--deep-ink2);font-size:1rem}
+.st-key-hero [data-testid="stElementToolbar"]{display:none}
 .st-key-hero code{background:none;padding:0}
 :is(h1,h2){letter-spacing:-.022em}
 

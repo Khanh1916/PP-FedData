@@ -1,4 +1,4 @@
-# PP-FedData
+# <img src="docs/logo.svg" width="30" alt="" align="center"> PP-FedData
 
 [English](README.md) | **Tiếng Việt**
 

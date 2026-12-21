@@ -1,9 +1,9 @@
-# `.streamlit/` — settings of the Streamlit demo
+# <img src="../docs/logo.svg" width="30" alt="" align="center"> `.streamlit/` — settings of the Streamlit demo
 
 | File | Role |
 |---|---|
 | `config.toml` | `gatherUsageStats = false`: Streamlit sends no usage statistics while the demo runs (the project is about privacy). `[theme]`: the look of the interactive page (`docs/index.html`), light or dark after the reader's system |
-| `page_1_data.png`, `page_3_recommendation.png`, `page_4_samples_dark.png` | the pictures below, taken from the running demo on 2026-12-21; they do not follow later runs |
+| `page_1_data.png`, `page_3_recommendation.png`, `page_4_samples_dark.png` | the pictures below, taken from the running demo on 2026-12-22; they do not follow later runs |
 
 Streamlit reads this folder from the **current working directory**. `python -m ppfeddata.cli demo` starts Streamlit in the root of the
 repository and also passes `--browser.gatherUsageStats false` on the command line, which wins over any config file or environment
