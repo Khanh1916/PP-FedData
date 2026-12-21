@@ -258,7 +258,7 @@ text.v{fill:var(--ink)}
 "s3_h":"Hide the tables behind masks",
 "s3_p":"Every pair of gateways agrees on random numbers that one adds and the other subtracts. A masked table looks like random digits. The masks shown here are drawn by this page, because a run does not record them.",
 "s4_h":"The server adds, and the masks cancel",
-"s4_p":"In the sum of the five masked tables every mask meets its opposite. The server gets the noisy total, not the table of any gateway. The thin line marks the true total, which only you see here.",
+"s4_p":"In the sum of the five masked tables every mask meets its opposite. The server gets the noisy total, not the table of any gateway. The bar is that total and the line the true one. What lies between them is the noise, in yellow. Only you see the line and the noise.",
 "s5_h":"Two more rounds find what belongs together",
 "s5_p":"Round 2 does the same for every pair of attributes, and the server joins those that depend on each other most into a tree. Round 3 counts along the {edges} links of the tree.",
 "s6_h":"Draw synthetic packets",
@@ -275,7 +275,7 @@ text.v{fill:var(--ink)}
 "hub":"tree of {n} attributes",
 "f1_line":"trained on real packets: {b}",
 "count_tip":"{name}\ncounted: {a}\nnoise: {b}\nsent before masking: {c}",
-"total_tip":"{name}\nnoisy total: {a}\ntrue total: {b}",
+"total_tip":"{name}\nnoisy total: {a}\ntrue total: {b}\nnoise: {c}",
 "score_h":"Less privacy noise, better detector",
 "score_p":"Score of a detector that learned only from synthetic packets, tested on real ones (macro-F1, from 0 to 1, mean of three runs). Random forest or neural network, chosen on separate validation packets. Select a point to set ε.",
 "tile_real":"Detector trained on real packets",
@@ -335,7 +335,8 @@ text.v{fill:var(--ink)}
 "at_eps":"{g} at ε {e}",
 "only_count_tip":"{name}\ncounted: {a}",
 "cost_mb_p":"One square is one megabyte.",
-"cost_r_p":"One dot is one round between the gateways and the server."
+"cost_r_p":"One dot is one round between the gateways and the server.",
+"noise_gap":"noise, between the two"
 },
 "vi":{
 "code":"Code trên GitHub",
@@ -376,7 +377,7 @@ text.v{fill:var(--ink)}
 "s3_h":"Giấu bảng sau mask",
 "s3_p":"Mỗi cặp gateway thống nhất các số ngẫu nhiên, bên này cộng thì bên kia trừ. Masked table trông như các chữ số ngẫu nhiên. Mask ở đây do trang này tự tạo, vì lần chạy không ghi lại chúng.",
 "s4_h":"Server cộng lại, các mask tự triệt tiêu",
-"s4_p":"Trong tổng của năm masked table, mỗi mask gặp đúng số đối của nó. Server nhận được tổng có noise, không nhận được bảng của gateway nào. Vạch mảnh là tổng thật, chỉ bạn thấy ở đây.",
+"s4_p":"Trong tổng của năm masked table, mỗi mask gặp đúng số đối của nó. Server nhận được tổng có noise, không nhận được bảng của gateway nào. Thanh là tổng đó, vạch là tổng thật. Phần màu vàng giữa hai cái là noise. Chỉ bạn thấy vạch và noise.",
 "s5_h":"Hai round nữa để biết attribute nào đi với nhau",
 "s5_p":"Round 2 làm tương tự cho mọi cặp attribute, rồi server nối những cặp phụ thuộc nhau nhất thành một tree. Round 3 đếm dọc theo {edges} nhánh của tree.",
 "s6_h":"Sinh synthetic packet",
@@ -393,7 +394,7 @@ text.v{fill:var(--ink)}
 "hub":"tree của {n} attribute",
 "f1_line":"học từ real packet: {b}",
 "count_tip":"{name}\nđếm được: {a}\nnoise: {b}\ntrước khi mask: {c}",
-"total_tip":"{name}\ntổng có noise: {a}\ntổng thật: {b}",
+"total_tip":"{name}\ntổng có noise: {a}\ntổng thật: {b}\nnoise: {c}",
 "score_h":"Bớt noise thì detector tốt hơn",
 "score_p":"Điểm của detector chỉ học từ synthetic packet, test trên real packet (macro-F1, từ 0 đến 1, trung bình ba lần chạy). Random forest hoặc neural network, chọn trên validation set riêng. Chọn một điểm để đặt ε.",
 "tile_real":"Detector học từ real packet",
@@ -453,7 +454,8 @@ text.v{fill:var(--ink)}
 "at_eps":"{g} ở ε {e}",
 "only_count_tip":"{name}\nđếm được: {a}",
 "cost_mb_p":"Mỗi ô vuông là một megabyte.",
-"cost_r_p":"Mỗi chấm là một round giữa các gateway và server."
+"cost_r_p":"Mỗi chấm là một round giữa các gateway và server.",
+"noise_gap":"noise, nằm giữa hai cái"
 }
 }
 </script>
@@ -677,11 +679,13 @@ function panel(P, [ax, ay, aw], X, s, t) {
     rows(P, names, lw, (j, bx, by, bw, st) => {
       const bh = Math.min(20, st - 9), yy = by + (st - bh) / 2, v = Math.max(0, X.total[j]) / peak * bw, z = (.5 + .5 * Math.sin(t * 50 + j * 1.7)) * bw * .9;
       cx.globalAlpha = part(t, .3, .45) * (1 - mix); cx.fillStyle = hatch; rr(bx, yy, z, bh); cx.fill();
-      cx.globalAlpha = mix; cx.fillStyle = C.mg; if (v > .5) { rr(bx, yy, v * mix, bh); cx.fill(); }
-      cx.fillStyle = C.ink; cx.fillRect(bx + X.truth[j] / peak * bw - 1.25, yy - 3, 2.5, bh + 6);
-      label(nf(X.total[j]), bx + Math.max(v, X.truth[j] / peak * bw) + 9, yy + bh / 2 + 4.5, {c: C.ink, s: 13});
-      cx.globalAlpha = 1; hits.push([x, by, w, st, L("total_tip", {name: names[j], a: nf(X.total[j]), b: nf(X.truth[j])})]);
-    });
+      const u = X.truth[j] / peak * bw, d = X.total[j] - X.truth[j], end = bx + Math.max(v, u) + 9;   // bar: noisy total, line: true total, yellow between them: the noise
+      cx.globalAlpha = mix; cx.fillStyle = C.mg; if (v > .5) { rr(bx, yy, Math.min(u, v) * mix, bh); cx.fill(); }
+      cx.fillStyle = C.noise; cx.globalAlpha = mix * (d > 0 ? 1 : .45); if (mix >= 1) cx.fillRect(bx + Math.min(u, v), yy, Math.abs(v - u), bh);
+      cx.globalAlpha = mix; cx.fillStyle = C.ink; cx.fillRect(bx + u - 1.25, yy - 3, 2.5, bh + 6);
+      label(nf(X.total[j]), end, yy + bh / 2 + 4.5, {c: C.ink, s: 13}); if (d) label(signed(d), end + cx.measureText(nf(X.total[j])).width + 8, yy + bh / 2 + 4.5, {c: C.noise, s: 13});
+      cx.globalAlpha = 1; hits.push([x, by, w, st, L("total_tip", {name: names[j], a: nf(X.total[j]), b: nf(X.truth[j]), c: signed(d) || 0})]);
+    }, 100);
   } else if (s === 5) { label(L("hub", {n: X.f.tree.length + 1}), ax, ay, {a: "right", s: 13, w: aw}); tree(P, X, t); }
   else if (s === 6) {
     const syn = D.dist.mg[ek()][D.flow.attr][S.cls], real = D.dist.real[D.flow.attr][S.cls], nm = binNames(D.flow.attr), peak = Math.max(...syn, ...real);
@@ -739,7 +743,7 @@ function caption() {
   const s = S.step, f = D.flow.eps[ek()], v = {cls: cname(), attrs: D.flow.attrs.length, sd: nf(f.sd, f.sd < 10 ? 1 : 0), edges: f.tree.length, n: nf(D.n_test)};
   $("cap_h").textContent = L(`s${s}_h`); $("cap_p").textContent = s === 2 && ek() === "none" ? L("s2_none") : L(`s${s}_p`, v);
   $("cap_s").innerHTML = `${esc(L("sees"))} <b>${esc(L(s < 4 ? "sees0" : s === 4 ? "sees4" : "sees5"))}</b>`;
-  legend("cap_l", s === 0 ? [["mg", cname()], ["real", L("others")]] : s === 1 ? [["mg", L("counted")]] : s === 2 ? [["mg", L("counted")], ...(ek() === "none" ? [] : [["noise", L("noise"), "noise"]])] : s === 3 ? [["mask", L("masked"), "hatch"]] : s === 4 ? [["mask", L("masked"), "hatch"], ["mg", L("sees4")]] : s === 5 ? [["mg", L("attribute")]] : s === 6 ? [["real", L("realp")], ["mg", L("synp")]] : [["mg", L("recognised")], ["ink", L("tile_real"), "tick"]]);
+  legend("cap_l", s === 0 ? [["mg", cname()], ["real", L("others")]] : s === 1 ? [["mg", L("counted")]] : s === 2 ? [["mg", L("counted")], ...(ek() === "none" ? [] : [["noise", L("noise"), "noise"]])] : s === 3 ? [["mask", L("masked"), "hatch"]] : s === 4 ? [["mask", L("masked"), "hatch"], ["mg", L("sees4")], ["ink", L("true_total"), "tick"], ...(ek() === "none" ? [] : [["noise", L("noise_gap")]])] : s === 5 ? [["mg", L("attribute")]] : s === 6 ? [["real", L("realp")], ["mg", L("synp")]] : [["mg", L("recognised")], ["ink", L("tile_real"), "tick"]]);
   cv.setAttribute("aria-label", `${L(`s${s}_h`)}. ${$("cap_p").textContent}`);
   $("toggle").textContent = L(S.playing ? "pause" : s === STEPS - 1 && S.t >= 1 ? "replay" : "play"); $("back").disabled = s === 0; $("next").disabled = s === STEPS - 1;
   $("dots").innerHTML = Array.from({length: STEPS}, (_, i) => `<button data-step="${i}" title="${esc(L(`s${i}_h`))}" aria-label="${i + 1}. ${esc(L(`s${i}_h`))}" ${i === s ? 'aria-current="step"' : i < s ? 'class="done"' : ""}><span>${esc(L(`s${i}_n`))}</span></button>`).join("");
