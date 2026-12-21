@@ -54,7 +54,7 @@ Nothing to install. Open on GitHub:
 | `results/reports/final_report.md` | everything: 9.0 short answers, 9.9b why FedDP-Marginal, 9.10b which configuration for which requirement, 10 limitations |
 | `results/reports/recommend.md` | the recommended configuration for 11 example IoT deployments (lab, cloud-aggregator, consortium, ...) |
 | `results/reports/recommend.html` | the same rules with filters you set; download the file and open it in a browser (GitHub shows its source) |
-| `docs/index.html` | how FedDP-Marginal works, animated with a recorded run, and charts that follow the ε and the class you choose; download the file and open it in a browser. After new runs `aggregate` updates it; reload the page to see them. `python -m ppfeddata.cli explorer --render-only` rebuilds it from `results/explorer.json` |
+| `docs/index.html` | how FedDP-Marginal works, animated with a recorded run, and charts that follow the ε and the class you choose; online at <https://khanh1916.github.io/PP-FedData/>, which follows the `main` branch, or open the file in a browser. After new runs `aggregate` updates it; reload the page to see them. `python -m ppfeddata.cli explorer --render-only` rebuilds it from `results/explorer.json` |
 | `results/reports/scorecard.md` | every configuration on every axis: utility, ε, SecAgg, membership attack, cost |
 | `results/figures/` | the figures of the report |
 | `results/reports/data_provenance.md` | where the raw data come from and how that was checked |
