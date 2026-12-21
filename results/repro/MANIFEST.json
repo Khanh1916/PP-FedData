@@ -1,6 +1,6 @@
 {
   "label_mode": "6class",
-  "git_commit": "b353457402e864dcec7324343de28bcd6e0a69e3",
+  "git_commit": "8580854c6063357d2182e2b20550f2471b28a2c0",
   "files": {
     "results/runs.csv": {
       "sha256": "0a340e9a93b779b703c1923b71dfffb6e1a8f61be290ad1efa23cc80923d7ff3",
@@ -35,7 +35,7 @@
       "bytes": 4998
     },
     "results/repro/environment.json": {
-      "sha256": "abfa5eb355904050f53f1b7e98c9cfc0ebebd6653f1c650e2cb2d953d58426e0",
+      "sha256": "f5af7d01c3ab689820550f1aba8637bd4189c2a0c845e574213730a3d14c84c0",
       "bytes": 807
     },
     "results/repro/configs/best_cvae.yaml": {
