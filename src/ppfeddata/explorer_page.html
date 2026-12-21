@@ -88,6 +88,11 @@ code{font-size:.9em}
 .play button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
 .eq:empty,.sees:empty{display:none}
 .eq{margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}.eq p{font-size:.93rem;margin-bottom:5px}
+.pairs{margin-top:8px;font-size:14px}.pairs text{fill:var(--ink)}.pairs .pq{fill:var(--ink2);font-size:12.5px}.pairs .pm{fill:var(--mask);font-size:12.5px}.pairs .pn{font-weight:650}.pairs .pt{font-weight:700;font-size:17px}
+.pb{fill:var(--mask)}.pg{fill:none;stroke:var(--mask);opacity:.45}.pl{stroke:var(--mask);opacity:.4}.pb:not(.go),.pl{animation:come .5s both}.go{animation:meet 1.1s ease-in both}.pz{animation:come .3s both;translate:0}
+@keyframes come{from{opacity:0}}@keyframes meet{0%{transform:none;opacity:1}75%{transform:translateY(var(--dy));opacity:1}to{transform:translateY(var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){.pairs *{animation:none!important}.go{display:none}}
+.eq .how{display:inline;color:var(--ink2)}
 .eq div{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 13px}.eq span{display:grid;grid-template-columns:auto auto;justify-content:start}.eq b,.eq small{grid-column:2}.eq i{grid-column:1;margin-right:13px}.eq b,.eq i{font-size:1.22rem;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
 .eq i{font-style:normal;font-weight:400;color:var(--ink2)}.eq small{font-size:.84rem;color:var(--ink2);line-height:1.25}
 .sees{font-size:.95rem;color:var(--ink2);margin-bottom:8px}.sees b{color:var(--ink);font-weight:600}
@@ -172,7 +177,7 @@ text.v{fill:var(--ink)}
 <section id="flow" class="deep"><div class="in">
   <h2 data-t="flow_h"></h2>
   <div class="steps" id="dots"></div>
-  <canvas id="stage" role="img"></canvas>
+  <canvas id="stage" role="img" tabindex="0"></canvas>
   <div class="caption">
     <div><h3 id="cap_h"></h3><p id="cap_p" aria-live="polite"></p><div class="eq" id="cap_e"></div></div>
     <div><div class="play"><button id="back" data-t="back"></button><button id="toggle"></button><button id="next" data-t="next"></button></div>
@@ -262,9 +267,9 @@ text.v{fill:var(--ink)}
 "s2_p":"Each gateway adds a small random whole number to every cell. Together the five shares give the noise that this ε asks for: about ±{sd} on each cell of the total.",
 "s2_none":"Without a privacy budget no noise is added. Choose a value of ε above to see it.",
 "s3_h":"Hide the tables behind masks",
-"s3_p":"Every pair of gateways agrees on random numbers that one adds and the other subtracts. What a gateway sends then looks like random digits and tells the server nothing by itself. The masks here are drawn by this page, because a run does not record them.",
+"s3_p":"Each pair of gateways shares one secret number. One adds it (block up), the other subtracts it (block down). What each gateway sends looks random.",
 "s4_h":"The server adds, and the masks cancel",
-"s4_p":"In the sum of the five masked tables every mask meets its opposite. The server gets the noisy total, not the table of any gateway. The bar is that total and the line the true one. What lies between them is the noise, in yellow. Only you see the line and the noise.",
+"s4_p":"Each column holds the same block twice, once up and once down. Added together they vanish, and only the noisy total is left.",
 "s5_h":"Two more rounds find what belongs together",
 "s5_p":"Round 2 does the same for every pair of attributes, and the server joins those that depend on each other most into a tree. Round 3 counts along the {edges} links of the tree.",
 "s6_h":"Draw synthetic packets",
@@ -280,8 +285,6 @@ text.v{fill:var(--ink)}
 "true_total":"true total (not visible to the server)",
 "hub":"tree of {n} attributes",
 "f1_line":"trained on real packets: {b}",
-"count_tip":"{name}\ncounted: {a}\nnoise: {b}\nbefore masking: {c}",
-"total_tip":"{name}\nnoisy total: {a}\ntrue total: {b}\nnoise: {c}",
 "score_h":"Less privacy noise, better detector",
 "score_p":"Score of a detector that learned only from synthetic packets, tested on real ones (macro-F1, from 0 to 1, mean of three runs). Random forest or neural network, chosen on separate validation packets. Select a point to set ε.",
 "tile_real":"Detector trained on real packets",
@@ -343,12 +346,19 @@ text.v{fill:var(--ink)}
 "cost_mb_p":"One square is one megabyte.",
 "cost_r_p":"One dot is one round between the gateways and the server.",
 "noise_gap":"noise, between the two",
-"masked_tip":"{name}\nsent to the server: {a}",
 "nz_lab":"noise per bar",
 "nz_rng":"{a} to {b}",
 "sent":"{cell}, as sent",
-"eq_one":"One cell to follow, underlined above: {cell} at gateway {n}",
-"eq_all":"The same cell, all five gateways added: {cell}",
+"eq_one":"{cell} at gateway {n}",
+"eq_all":"{cell}, all five gateways added",
+"eq_mark":"the column whose sum is shown",
+"p_cnt":"count + noise",
+"p_masks":"masks, one column per pair",
+"p_sent":"sent",
+"p_sum":"Sum",
+"p_tip":"Gateway {a} adds {m}\ngateway {b} subtracts {m}",
+"note_mask":"The masks are drawn by this page, because a run does not record them.",
+"eq_pick":"Click any column to see its sum.",
 "t_cnt":"counted",
 "t_noise":"noise",
 "t_noisy":"noisy count",
@@ -400,9 +410,9 @@ text.v{fill:var(--ink)}
 "s2_p":"Mỗi gateway cộng một số nguyên ngẫu nhiên nhỏ vào từng ô. Năm phần gộp lại thành đúng lượng noise mà mức ε này cần: khoảng ±{sd} trên mỗi ô của tổng.",
 "s2_none":"Không đặt privacy budget thì không thêm noise. Hãy chọn một mức ε ở trên để xem.",
 "s3_h":"Giấu bảng sau mask",
-"s3_p":"Mỗi cặp gateway thống nhất các số ngẫu nhiên, bên này cộng thì bên kia trừ. Vì vậy số mà gateway gửi đi trông như chữ số ngẫu nhiên, tự nó không cho server biết gì. Mask ở đây do trang này tự tạo, vì lần chạy không ghi lại chúng.",
+"s3_p":"Mỗi cặp gateway có chung một số bí mật. Một bên cộng (khối hướng lên), bên kia trừ (khối hướng xuống). Số mà mỗi gateway gửi đi trông như ngẫu nhiên.",
 "s4_h":"Server cộng lại, các mask tự triệt tiêu",
-"s4_p":"Trong tổng của năm masked table, mỗi mask gặp đúng số đối của nó. Server nhận được tổng có noise, không nhận được bảng của gateway nào. Thanh là tổng đó, vạch là tổng thật. Phần màu vàng giữa hai cái là noise. Chỉ bạn thấy vạch và noise.",
+"s4_p":"Mỗi cột có hai khối bằng nhau, một lên một xuống. Cộng lại thì chúng biến mất, chỉ còn tổng có noise.",
 "s5_h":"Hai round nữa để biết attribute nào đi với nhau",
 "s5_p":"Round 2 làm tương tự cho mọi cặp attribute, rồi server nối những cặp phụ thuộc nhau nhất thành một tree. Round 3 đếm dọc theo {edges} nhánh của tree.",
 "s6_h":"Sinh synthetic packet",
@@ -418,8 +428,6 @@ text.v{fill:var(--ink)}
 "true_total":"tổng thật (server không thấy)",
 "hub":"tree của {n} attribute",
 "f1_line":"học từ real packet: {b}",
-"count_tip":"{name}\nđếm được: {a}\nnoise: {b}\ntrước khi mask: {c}",
-"total_tip":"{name}\ntổng có noise: {a}\ntổng thật: {b}\nnoise: {c}",
 "score_h":"Bớt noise thì detector tốt hơn",
 "score_p":"Điểm của detector chỉ học từ synthetic packet, test trên real packet (macro-F1, từ 0 đến 1, trung bình ba lần chạy). Random forest hoặc neural network, chọn trên validation set riêng. Chọn một điểm để đặt ε.",
 "tile_real":"Detector học từ real packet",
@@ -481,12 +489,19 @@ text.v{fill:var(--ink)}
 "cost_mb_p":"Mỗi ô vuông là một megabyte.",
 "cost_r_p":"Mỗi chấm là một round giữa các gateway và server.",
 "noise_gap":"noise, nằm giữa hai cái",
-"masked_tip":"{name}\ngửi lên server: {a}",
 "nz_lab":"noise mỗi cột",
 "nz_rng":"{a} đến {b}",
 "sent":"{cell} gửi đi",
-"eq_one":"Theo dõi một ô, có gạch chân ở hình trên: {cell} của gateway {n}",
-"eq_all":"Cũng ô đó, cộng cả năm gateway: {cell}",
+"eq_one":"{cell} của gateway {n}",
+"eq_all":"{cell}, cộng cả năm gateway",
+"eq_mark":"cột đang xem phép tính",
+"p_cnt":"đếm + noise",
+"p_masks":"mask, mỗi cột một cặp",
+"p_sent":"gửi đi",
+"p_sum":"Tổng",
+"p_tip":"Gateway {a} cộng {m}\ngateway {b} trừ {m}",
+"note_mask":"Mask do trang này tự tạo, vì lần chạy không ghi lại chúng.",
+"eq_pick":"Nhấn vào cột bất kỳ để xem phép tính của cột đó.",
 "t_cnt":"đếm được",
 "t_noise":"noise",
 "t_noisy":"sau khi thêm noise",
@@ -510,7 +525,7 @@ const $ = id => document.getElementById(id), GEN = ["mg", "cvae"], K = D.flow.tr
 const MSG = {1: "CONNECT", 2: "CONNACK", 3: "PUBLISH", 4: "PUBACK", 5: "PUBREC", 6: "PUBREL", 7: "PUBCOMP", 8: "SUBSCRIBE", 12: "PINGREQ"};
 const FLAGS = ["syn", "reset", "acknowledgment", "retain", "clean_session_flag_2", "will_retain", "will_flag"], TIMES = ["time_delta_from_previous_displayed_frame", "irtt", "time_since_first_frame_in_this_tcp_stream"];
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const S = {lang: location.hash === "#vi" ? "vi" : "en", eps: D.eps.indexOf("5"), cls: D.classes.indexOf("SYN"), attr: D.flow.attr, alpha: D.alpha, step: 0, t: 1, playing: false};
+const S = {lang: location.hash === "#vi" ? "vi" : "en", eps: D.eps.indexOf("5"), cls: D.classes.indexOf("SYN"), attr: D.flow.attr, alpha: D.alpha, step: 0, t: 1, playing: false, pick: null};
 
 /* ---------- text and numbers ---------- */
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
@@ -544,7 +559,7 @@ function binNames(attr) {
 /* ---------- tooltip ---------- */
 const tip = $("tip");
 function showTip(e, text) {
-  tip.textContent = text; tip.style.opacity = 1;
+  tip.textContent = text; tip.style.opacity = 1; tip.style.left = 0;      // measured at the left edge, where nothing squeezes it
   const r = tip.getBoundingClientRect();
   tip.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, e.clientX + 14)) + "px";
   tip.style.top = (e.clientY - r.height - 12 < 4 ? e.clientY + 18 : e.clientY - r.height - 12) + "px";
@@ -570,7 +585,7 @@ function draw(svg, h, f) {                                // redraw, then let ev
     e.animate([{transform: bar ? `scaleX(${a.width / b.width})` : `translate(${dx}px,${dy}px)`}, {transform: "none"}], {duration: 520, easing: "cubic-bezier(.3,.7,.2,1)"});
   });
 }
-const ICONS = {square: '<rect x="1" y="1" width="12" height="12"/>', dot: '<circle cx="7" cy="7" r="6"/>', tick: '<rect x="6" width="3" height="14"/>',
+const ICONS = {arrow: '<path d="M7 2l6 9H1z"/>', square: '<rect x="1" y="1" width="12" height="12"/>', dot: '<circle cx="7" cy="7" r="6"/>', tick: '<rect x="6" width="3" height="14"/>',
   hatch: '<path d="M-2 5L5 -2M-2 10L10 -2M-2 15L15 -2M3 15L15 3M8 15L15 8" fill="none" stroke="currentColor" stroke-width="1.8"/>',
   noise: '<path d="M0 7h14v1H0zM1 1h3v6H1zM6 8h3v5H6zM11 4h3v3h-3z"/>'};
 const legend = (id, items) => $(id).innerHTML = items.map(([c, t, k]) => `<li><svg viewBox="0 0 14 14" style="color:var(--${c})" aria-hidden="true">${ICONS[k || "square"]}</svg>${esc(t)}</li>`).join("");
@@ -595,11 +610,11 @@ let hits = [], hatch = null;
 
 function tables() {                                      // counts, noise, masked values and totals of the selected class
   const c = S.cls, f = D.flow.eps[ek()], cnt = D.flow.true.map(g => g[c]), noise = f.noise.map(g => g[c]);
-  const noisy = cnt.map((g, i) => g.map((v, j) => v + noise[i][j])), masked = noisy.map(g => g.map(v => (v + M32) % M32)), r = rnd(7 + c);
-  for (let a = 0; a < K; a++) for (let b = a + 1; b < K; b++) for (let j = 0; j < NV; j++) { const m = r(); masked[a][j] = (masked[a][j] + m) % M32; masked[b][j] = (masked[b][j] - m + M32) % M32; }
+  const noisy = cnt.map((g, i) => g.map((v, j) => v + noise[i][j])), masked = noisy.map(g => g.map(v => (v + M32) % M32)), r = rnd(7 + c), pairs = [];
+  for (let a = 0; a < K; a++) for (let b = a + 1; b < K; b++) for (let j = 0, p = pairs[pairs.push({a, b, m: []}) - 1].m; j < NV; j++) { const m = r(); p.push(m); masked[a][j] = (masked[a][j] + m) % M32; masked[b][j] = (masked[b][j] - m + M32) % M32; }
   const sum = Array.from({length: NV}, (_, j) => masked.reduce((s, g) => (s + g[j]) % M32, 0)).map(v => v > M32 / 2 ? v - M32 : v);
-  const fol = cnt.reduce((a, g, i) => g[0] > cnt[a][0] ? i : a, 0);                   // the gateway whose first cell the reader follows from step 3 to step 5
-  return {f, cnt, noise, noisy, masked, fol, total: sum, truth: Array.from({length: NV}, (_, j) => cnt.reduce((s, g) => s + g[j], 0))};
+  const [fol, cell] = S.pick || [cnt.reduce((a, g, i) => g[0] > cnt[a][0] ? i : a, 0), 0];   // the cell the reader follows from step 3 to step 5: the one clicked, at first the first cell of the gateway that counts most there
+  return {f, cnt, noise, noisy, masked, pairs, fol, cell, total: sum, truth: Array.from({length: NV}, (_, j) => cnt.reduce((s, g) => s + g[j], 0))};
 }
 let C = {};
 function colours() {
@@ -645,6 +660,7 @@ function stage() {
   if (s === 5 && t < 1) for (let i = 0; i < K; i++) for (const o of [0, .3]) { const q = (t - o - i * .02) / .3; if (q > 0 && q < 1) parcel(G, i, X, ease(q), .8); }
 }
 
+function pointer(...p) { cx.fillStyle = C.ink; cx.beginPath(); p.forEach(q => cx.lineTo(...q)); cx.fill(); }   // the arrow at the cell whose sum is shown
 const rest = (s, t) => s >= 5 ? 1 - .66 * (s === 5 ? part(t, 0, .25) : 1) : 1;
 function gateway(i, [x, y, w, h], X, s, t, wide) {
   const counts = D.gateways[D.alpha][i], n = counts.reduce((a, b) => a + b, 0), lw = wide ? 130 : 112, dim = rest(s, t);
@@ -685,15 +701,15 @@ function gateway(i, [x, y, w, h], X, s, t, wide) {
       cx.fillStyle = hatch; rr(xb, foot - hh, wb, hh); cx.fill(); cx.strokeStyle = C.mask; cx.lineWidth = 1; cx.stroke();
     }
     if (X.cnt[i][j] > X.cnt[i][top]) top = j;
-    if (s > 0 && s < 5) hits.push([bx + j * slot, sy, slot, sh, s < 3 ? L(s < 2 ? "only_count_tip" : "count_tip", {name: names[j], a: nf(X.cnt[i][j]), b: signed(X.noise[i][j]), c: nf(X.noisy[i][j])}) : L("masked_tip", {name: names[j], a: nf(X.masked[i][j])})]);
+    if (s > 0 && s < 5) hits.push([bx + j * slot, sy, slot, sh, summing(s) ? () => sumTip(X, s, i, j) : L("only_count_tip", {name: names[j], a: nf(X.cnt[i][j])}), summing(s) ? [i, j] : null]);
   }
   cx.globalAlpha = dim;
-  if (i === X.fol && s > 1 && s < 5) { cx.fillStyle = C.ink; cx.fillRect(Math.round(bx + (slot - wb) / 2), foot + 3, wb, 2.5); }
+  if (summing(s) && (i === X.fol || s === 4)) { const m = bx + (X.cell + .5) * slot; pointer([m, foot + 1.5], [m - 5.5, foot + 7.5], [m + 5.5, foot + 7.5]); }
   const l1 = y + (wide ? 72 : 64), l2 = y + (wide ? 89 : 80), room = lw - 20;
   if (!X.cnt[i][top]) { if (s === 1 && t > .7) label(L("no_packets", {cls: cname()}), sx + sw / 2, sy + sh / 2 + 4, {a: "center", s: 13, w: bw}); }
   else if (s === 1 && t > .9 || s === 2) label(nf(taken < 1 ? X.cnt[i][top] : X.noisy[i][top]), bx + (top + .5) * slot, base - high(top) - 5, {a: "center", s: 12, c: C.ink});
   if (s === 2 && t > .7) { const v = X.noise[i], lo = Math.min(...v), hi = Math.max(...v); if (hi > lo) { label(L("nz_lab"), x + 16, l1, {s: 12, w: room}); label(L("nz_rng", {a: signed(lo), b: signed(hi)}), x + 16, l2, {s: 12, c: C.noise, w: room}); } }
-  if (s === 3 || s === 4) { label(L("sent", {cell: names[0]}), x + 16, l1, {s: 12, w: room}); label(nf(X.masked[i][0]), x + 16, l2, {s: 12, c: i === X.fol ? C.ink : C.mask, w: room}); }
+  if (s === 3 || s === 4) { label(L("sent", {cell: names[X.cell]}), x + 16, l1, {s: 12, w: room}); label(nf(X.masked[i][X.cell]), x + 16, l2, {s: 12, c: i === X.fol ? C.ink : C.mask, w: room}); }
   cx.globalAlpha = 1;
 }
 
@@ -731,7 +747,8 @@ function panel(P, [ax, ay, aw], X, s, t) {
       cx.fillStyle = C.noise; cx.globalAlpha = mix * (d > 0 ? 1 : .45); if (mix >= 1) cx.fillRect(bx + Math.min(u, v), yy, Math.abs(v - u), bh);
       cx.globalAlpha = mix; cx.fillStyle = C.ink; cx.fillRect(bx + u - 1.25, yy - 3, 2.5, bh + 6);
       label(nf(X.total[j]), end, yy + bh / 2 + 4.5, {c: C.ink, s: 13}); if (d) label(signed(d), end + cx.measureText(nf(X.total[j])).width + 8, yy + bh / 2 + 4.5, {c: C.noise, s: 13});
-      cx.globalAlpha = 1; hits.push([x, by, w, st, L("total_tip", {name: names[j], a: nf(X.total[j]), b: nf(X.truth[j]), c: signed(d) || 0})]);
+      if (mix >= 1 && j === X.cell) { const m = by + st / 2; pointer([x + 11, m], [x + 5, m - 5.5], [x + 5, m + 5.5]); }
+      cx.globalAlpha = 1; hits.push([x, by, w, st, () => sumTip(X, s, X.fol, j), [X.fol, j]]);
     }, 100);
   } else if (s === 5) { label(L("hub", {n: X.f.tree.length + 1}), ax, ay, {a: "right", s: 13, w: aw}); tree(P, X, t); }
   else if (s === 6) {
@@ -787,21 +804,46 @@ function tree([x, y, w, h], X, t) {                          // the released tre
 }
 
 const term = (v, name, c, op = "") => `<span>${op ? `<i>${op}</i>` : ""}<b style="color:var(--${c})">${nf(v)}</b><small>${esc(name)}</small></span>`;
-function follow(s) {                                       // one cell on its way: counted, noise added, mask added, then all five gateways together
-  if (s < 2 || s > 4 || (s === 2 && ek() === "none")) return "";
-  const X = tables(), i = X.fol, cell = flowNames()[0], free = ek() === "none", d = X.total[0] - X.truth[0], plus = v => v < 0 ? "−" : "+";
-  const row = s === 2 ? [term(X.cnt[i][0], L("t_cnt"), "mg"), term(Math.abs(X.noise[i][0]), L("t_noise"), "noise", plus(X.noise[i][0])), term(X.noisy[i][0], L("t_noisy"), "ink", "=")]
-    : s === 3 ? [term(X.noisy[i][0], free ? L("t_cnt") : L("t_noisy"), free ? "mg" : "ink"), term(X.masked[i][0] - X.noisy[i][0], L("t_mask"), "mask", "+"), term(X.masked[i][0], L("t_sent"), "ink", "=")]
-    : [term(X.truth[0], L("t_all"), "mg"), ...(free ? [] : [term(Math.abs(d), L("t_noise"), "noise", plus(d))]), term(0, L("t_masks"), "mask", "+"), term(X.total[0], L("t_total"), "ink", "=")];
-  return `<p>${esc(s < 4 ? L("eq_one", {cell, n: i + 1}) : L("eq_all", {cell}))}</p><div>${row.join("")}</div>`;
+const summing = s => s > 1 && s < 5 && !(s === 2 && ek() === "none");   // the steps that have a sum to show
+function parts(X, s, i, j) {                               // the sum of one cell: [value, name, colour, sign]; step 5 adds all five gateways
+  const free = ek() === "none", d = X.total[j] - X.truth[j], plus = v => v < 0 ? "−" : "+";
+  return s === 2 ? [[X.cnt[i][j], L("t_cnt"), "mg", ""], [Math.abs(X.noise[i][j]), L("t_noise"), "noise", plus(X.noise[i][j])], [X.noisy[i][j], L("t_noisy"), "ink", "="]]
+    : s === 3 ? [[X.noisy[i][j], free ? L("t_cnt") : L("t_noisy"), free ? "mg" : "ink", ""], [Math.abs(X.masked[i][j] - X.noisy[i][j]), L("t_mask"), "mask", plus(X.masked[i][j] - X.noisy[i][j])], [X.masked[i][j], L("t_sent"), "ink", "="]]
+    : [[X.truth[j], L("t_all"), "mg", ""], ...(free ? [] : [[Math.abs(d), L("t_noise"), "noise", plus(d)]]), [0, L("t_masks"), "mask", "+"], [X.total[j], L("t_total"), "ink", "="]];
 }
+const whose = (s, i, j) => L(s < 4 ? "eq_one" : "eq_all", {cell: flowNames()[j], n: i + 1});
+const sumTip = (X, s, i, j) => whose(s, i, j) + "\n" + parts(X, s, i, j).map(([v, name, , op]) => `${op ? op + " " : ""}${nf(v)}  ${name}`).join("\n");
+function follow(s) {                                       // the cell with the arrow: a sum in step 3; in steps 4 and 5 the masks themselves, so that the reader sees them cancel
+  if (!summing(s)) return "";
+  const X = tables(), head = s === 2 ? whose(s, X.fol, X.cell) : flowNames()[X.cell];
+  return `<p>${esc(head)}. <span class="how">${esc(L("eq_pick"))}</span></p>` + (s === 2 ? `<div>${parts(X, s, X.fol, X.cell).map(p => term(...p)).join("")}</div>` : pairs(X, s));
+}
+function pairs(X, s) {                                     // one row per gateway, one column per pair: the same block up at one gateway (added) and down at the other (subtracted)
+  const w = Math.max(280, $("cap_e").parentNode.clientWidth), slim = w < 470, lw = slim ? 24 : 84, cw = slim ? 46 : 74, sw = slim ? 88 : 104, top = 24, rh = 34, j = X.cell;
+  const x0 = lw + cw + 8, st = (w - x0 - sw) / X.pairs.length, bw = Math.min(16, st - 3), mid = i => top + i * rh + rh / 2, end = top + K * rh, h = end + (s === 4 ? 40 : 4), add = s === 4;
+  let o = tx(slim ? 0 : lw + cw, 13, L(ek() === "none" ? "t_cnt" : "p_cnt"), {"text-anchor": slim ? "start" : "end", class: "pq"}) + tx(x0 + (w - x0 - sw) / 2, 13, L("p_masks"), {"text-anchor": "middle", class: "pq"}) + tx(w - 4, 13, L("p_sent"), {"text-anchor": "end", class: "pq"});
+  for (let i = 0; i < K; i++) o += el("rect", {x: 0, y: top + i * rh + 1, width: w, height: rh - 2, fill: `var(--${!add && i === X.fol ? "case" : "tint"})`})
+    + tx(8, mid(i) + 5, slim ? i + 1 : L("gateway", {n: i + 1})) + tx(lw + cw, mid(i) + 5, nf(X.noisy[i][j]), {"text-anchor": "end", class: "pn", style: "fill:var(--mg)"})
+    + tx(w - 4, mid(i) + 5, nf(X.masked[i][j]), {"text-anchor": "end", class: "pm"});
+  X.pairs.forEach(({a, b, m}, k) => {
+    const x = x0 + k * st + (st - bw) / 2, z = 4 + m[j] / M32 * 10, meet = (mid(a) + mid(b)) / 2, wait = `animation-delay:${(add ? .5 : .2) + k * (add ? .22 : .16)}s`;
+    const block = (i, up, c, dy) => el("rect", {x, y: up ? mid(i) - z : mid(i), width: bw, height: z, class: c, style: `${wait};--dy:${dy}px`});
+    o += `<g data-tip="${esc(L("p_tip", {a: a + 1, b: b + 1, m: nf(m[j])}))}">` + el("rect", {x: x - 1, y: top, width: bw + 2, height: K * rh, fill: "transparent"})
+      + el("path", {d: `M${x + bw / 2} ${mid(a)}V${mid(b)}`, class: "pl", style: wait}) + block(a, true, add ? "pg" : "pb", 0) + block(b, false, add ? "pg" : "pb", 0)
+      + (add ? block(a, true, "pb go", meet - mid(a)) + block(b, false, "pb go", meet - mid(b)) + tx(x + bw / 2, end + 24, "0", {"text-anchor": "middle", class: "pm pz", style: wait}) : "") + "</g>";
+  });
+  if (add) o += el("rect", {x: 0, y: end + 4, width: w, height: 1.5, fill: "var(--line)"}) + tx(8, end + 24, slim ? "=" : L("p_sum")) + tx(lw + cw, end + 25, nf(X.total[j]), {"text-anchor": "end", class: "pt"}) + tx(w - 4, end + 25, nf(X.total[j]), {"text-anchor": "end", class: "pt"});
+  return `<svg class="pairs" viewBox="0 0 ${w} ${h}" style="height:${h}px" role="img" aria-label="${esc(sumTip(X, s, X.fol, j))}">${o}</svg>`;
+}
+let shown = "";
 function caption() {
   const s = S.step, f = D.flow.eps[ek()], v = {cls: cname(), attrs: D.flow.attrs.length, sd: nf(f.sd, f.sd < 10 ? 1 : 0), edges: f.tree.length, n: nf(D.n_test)};
   $("cap_h").textContent = L(`s${s}_h`); $("cap_p").textContent = s === 2 && ek() === "none" ? L("s2_none") : L(`s${s}_p`, v);
   $("cap_s").innerHTML = `${esc(L("sees"))} <b>${esc(L(s < 4 ? "sees0" : s === 4 ? "sees4" : "sees5"))}</b>`;
   legend("cap_l", s === 0 ? [["mg", cname()], ["real", L("others")]] : s === 1 ? [["mg", L("counted")]] : s === 2 ? [["mg", L("counted")], ...(ek() === "none" ? [] : [["noise", L("noise"), "noise"]])] : s === 3 ? [["mask", L("masked"), "hatch"]] : s === 4 ? [["mask", L("masked"), "hatch"], ["mg", L("sees4")], ["ink", L("true_total"), "tick"], ...(ek() === "none" ? [] : [["noise", L("noise_gap")]])] : s === 5 ? [["mg", L("attribute")]] : s === 6 ? [["real", L("realp")], ["mg", L("synp")]] : [["mg", L("recognised")], ["ink", L("tile_real"), "tick"]]);
-  $("cap_e").innerHTML = follow(s);
-  $("cap_n").textContent = s === 0 ? `${cname()}: ${TX[S.lang].cdesc[cname()] || ""}.` : s < 4 ? L("note_bars", {list: flowNames().join(", ")}) : s === 4 ? L("note_mod") : s === 6 ? L("note_share") : s === 7 ? L("note_f1") : "";
+  if (summing(s)) $("cap_l").innerHTML += `<li><svg viewBox="0 0 14 14" style="color:var(--ink)" aria-hidden="true">${ICONS.arrow}</svg>${esc(L("eq_mark"))}</li>`;
+  const eq = follow(s); if (eq !== shown) $("cap_e").innerHTML = shown = eq;       // written only when it changes, so that its animation is not started again
+  $("cap_n").textContent = s === 0 ? `${cname()}: ${TX[S.lang].cdesc[cname()] || ""}.` : s < 4 ? L("note_bars", {list: flowNames().join(", ")}) + (s === 3 ? " " + L("note_mask") : "") : s === 4 ? L("note_mod") : s === 6 ? L("note_share") : s === 7 ? L("note_f1") : "";
   cv.setAttribute("aria-label", `${L(`s${s}_h`)}. ${$("cap_p").textContent}`);
   $("toggle").textContent = L(S.playing ? "pause" : s === STEPS - 1 && S.t >= 1 ? "replay" : "play"); $("back").disabled = s === 0; $("next").disabled = s === STEPS - 1;
   $("dots").innerHTML = Array.from({length: STEPS}, (_, i) => `<button data-step="${i}" title="${esc(L(`s${i}_h`))}" aria-label="${i + 1}. ${esc(L(`s${i}_h`))}" ${i === s ? 'aria-current="step"' : i < s ? 'class="done"' : ""}><span>${esc(L(`s${i}_n`))}</span></button>`).join("");
@@ -819,7 +861,16 @@ $("toggle").onclick = () => { S.playing = !S.playing; if (S.playing && S.step ==
 $("back").onclick = () => { S.playing = false; go(S.step - 1); };
 $("next").onclick = () => { S.playing = false; go(S.step + 1); };
 $("dots").onclick = e => { const b = e.target.closest("button"); if (b) { S.playing = false; go(+b.dataset.step); $("dots").children[S.step].focus({preventScroll: true}); } };
-cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, h = hits.slice().reverse().find(q => a >= q[0] && a <= q[0] + q[2] && b >= q[1] && b <= q[1] + q[3]); if (h) showTip(e, h[4]); else hideTip(); });
+const under = e => { const r = cv.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top; return hits.slice().reverse().find(q => a >= q[0] && a <= q[0] + q[2] && b >= q[1] && b <= q[1] + q[3]); };
+const say = (e, h) => showTip(e, typeof h[4] === "function" ? h[4]() : h[4]);
+const choose = pick => { S.pick = pick; S.playing = false; caption(); stage(); };
+cv.addEventListener("pointermove", e => { const h = under(e); cv.classList.toggle("hot", !!(h && h[5])); if (h) say(e, h); else hideTip(); });
+cv.addEventListener("click", e => { const h = under(e); if (!h) return hideTip(); if (h[5]) choose(h[5]); say(e, h); });
+cv.addEventListener("keydown", e => {                      // the arrow keys do what a click does
+  const d = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0]}[e.key]; if (!d || !summing(S.step)) return;
+  const X = tables(); e.preventDefault(); choose([(X.fol + d[0] + K) % K, (X.cell + d[1] + NV) % NV]);
+});
+document.addEventListener("pointerdown", e => { if (e.target !== cv) hideTip(); });
 cv.addEventListener("pointerleave", hideTip);
 
 /* ---------- score against epsilon ---------- */
@@ -835,6 +886,8 @@ function score() {
     o += el("line", {x1: l, x2: w - rgt, y1: y(D.b0), y2: y(D.b0), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "2 5", "stroke-linecap": "round"}) + tx(l + 4, y(D.b0) - 9, L("ref", {v: nf(D.b0, 3)}), {class: "v"});
     D.eps.forEach((q, i) => (slim ? en(q).split(" ") : [en(q)]).forEach((s, j) => o += tx(sx(i), bot + 23 + 15 * j, s, {"text-anchor": "middle", class: i === S.eps ? "v" : undefined, "font-weight": i === S.eps ? 700 : undefined})));
     o += tx((l + w - rgt) / 2, bot + 54, L("axis_eps"), {"text-anchor": "middle"});
+    const cutx = (sx(n - 2) + sx(n - 1)) / 2;                // "no noise" is no value of epsilon: a column of its own, with its numbers written out
+    if (D.eps[n - 1] === "none") { o += el("line", {x1: cutx, x2: cutx, y1: top, y2: bot + 28, stroke: "var(--ink2)"}); const u = GEN.filter(g => D.scores[g].none).sort((a, b) => D.scores[b].none.f1 - D.scores[a].none.f1); u.forEach((g, i) => o += tx(sx(n - 1), y(D.scores[g].none.f1) + (i ? 27 : -15), nf(D.scores[g].none.f1, 3), {"text-anchor": "middle", class: "v"})); }
     for (const g of GEN) {
       const p = D.eps.map((q, i) => [i, D.scores[g][q], q]).filter(q => q[1]), run = p.filter(q => q[2] !== "none"), line = run.map(q => sx(q[0]) + "," + y(q[1].f1)).join(" ");
       if (g === "mg") o += el("polygon", {points: `${sx(run[0][0])},${bot} ${line} ${sx(run[run.length - 1][0])},${bot}`, fill: "var(--mg)", opacity: .09});

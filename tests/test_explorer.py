@@ -260,6 +260,13 @@ def test_the_classes_carry_their_full_names():
         assert set(TEXT[lang]["cdesc"]) == set(D["classes"])
 
 
+def test_a_click_chooses_the_cell_whose_sum_is_shown():
+    page = (Path(ex.__file__).parent / "explorer_page.html").read_text(encoding="utf-8")
+    assert 'cv.addEventListener("click"' in page and "S.pick" in page and 'tabindex="0"' in page
+    assert "function pairs(" in page and "@keyframes meet" in page                       # the masks are drawn as pairs that cancel
+    assert "Click" in TEXT["en"]["eq_pick"] and "Nhấn" in TEXT["vi"]["eq_pick"]
+
+
 # --- the animated picture of the READMEs
 @pytest.mark.parametrize("lang", ["en", "vi"])
 def test_the_committed_picture_is_drawn_from_the_committed_json(lang):
