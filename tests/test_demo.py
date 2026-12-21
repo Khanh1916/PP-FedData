@@ -687,7 +687,7 @@ def test_one_mark_everywhere():
     """The file used by the READMEs and the demo is the drawing in the header of the interactive page."""
     drawing = re.search(r"<svg[^>]*>(.*)</svg>", (ROOT / "docs" / "logo.svg").read_text(encoding="utf-8"), re.S).group(1)
     assert drawing in (ROOT / "src" / "ppfeddata" / "explorer_page.html").read_text(encoding="utf-8")
-    for md in ("README.md", "README.vi.md", ".streamlit/README.md"):
+    for md in ("README.md", "README.vi.md"):
         assert "docs/logo.svg" in (ROOT / md).read_text(encoding="utf-8").splitlines()[0], md
 
 

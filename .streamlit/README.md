@@ -1,4 +1,4 @@
-# <img src="../docs/logo.svg" width="30" alt="" align="center"> `.streamlit/` — settings of the Streamlit demo
+# `.streamlit/` — settings of the Streamlit demo
 
 | File | Role |
 |---|---|
