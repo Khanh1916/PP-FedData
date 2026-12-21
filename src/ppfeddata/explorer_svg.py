@@ -15,10 +15,12 @@ CLASS, EPS, CELL = "SYN", "5", 0                       # the start state of the 
 M32 = 2 ** 32                                          # modulus of the secure sum (fl/mg_app.py)
 LOOP = 18.0                                            # seconds; what happens when is in _css
 TEXT = {
-    "en": {"title": "How many SYN flooding packets are MQTT PUBLISH messages? (ε = 5)", "steps": ["Count", "Add noise", "Add a mask and send", "Sum"], "gw": "Gateway {n}",
+    "en": {"title": "Five gateways add up their counts; the server sees only the noisy total",
+           "example": "Example: the number of SYN flooding packets that are MQTT PUBLISH messages (ε = 5)", "steps": ["Count", "Add noise", "Add a mask and send", "Sum"], "gw": "Gateway {n}",
            "all": "All five", "cancel": "the masks cancel", "server": "Server", "learns": "learns only", "what": "the total, with noise", "scale": "noise bars are enlarged",
            "desc": "Five gateways count their packets, add noise and a mask, and send the result. The masks cancel in the sum, so the server learns only the noisy total."},
-    "vi": {"title": "Có bao nhiêu packet SYN flooding là message PUBLISH của MQTT? (ε = 5)", "steps": ["Đếm", "Thêm noise", "Thêm mask rồi gửi đi", "Cộng lại"], "gw": "Gateway {n}",
+    "vi": {"title": "Năm gateway cộng số đếm lại; server chỉ thấy tổng đã có noise",
+           "example": "Ví dụ: số packet SYN flooding là message PUBLISH của MQTT (ε = 5)", "steps": ["Đếm", "Thêm noise", "Thêm mask rồi gửi đi", "Cộng lại"], "gw": "Gateway {n}",
            "all": "Cả năm", "cancel": "các mask triệt tiêu", "server": "Server", "learns": "chỉ biết được", "what": "tổng đã có noise", "scale": "thanh noise vẽ phóng to",
            "desc": "Năm gateway đếm packet của mình, thêm noise và mask, rồi gửi đi. Các mask triệt tiêu trong tổng, nên server chỉ biết tổng đã có noise."},
 }
@@ -82,14 +84,15 @@ def render(data: dict[str, Any], lang: str) -> str:
     def text(x: float, y: float, s: str, cls: str = "", extra: str = "") -> None:
         out.append(f'<text x="{x:g}" y="{y:g}"' + (f' class="{cls}"' if cls else "") + f"{extra}>{escape(s)}</text>")
 
-    width, top, high, gap = 960, 116, 58, 9
+    width, top, high, gap = 960, 146, 58, 9
     x_count, x_noise, x_mask, x_server, right = 152, 306, 440, 744, 936
     bottom, height = top + rows * high + (rows - 1) * gap, top + rows * high + (rows - 1) * gap + 66
     zero, per_count, per_noise = x_noise + 40, 84 / max(1, *v["count"]), 32 / max(1, *map(abs, v["noise"]))
     text(24, 36, t["title"], "b", ' style="font-size:20px"')
+    text(24, 62, t["example"], "q")
     for i, (x, end) in enumerate([(x_count, x_noise - 14), (x_noise, x_mask - 14), (x_mask, 672), (x_server, right)]):
-        rect(x, 62, end - x, 4, MG, f"s s{i + 1}")
-        text(x, 90, f"{i + 1}. {t['steps'][i]}", "b")
+        rect(x, top - 54, end - x, 4, MG, f"s s{i + 1}")
+        text(x, top - 26, f"{i + 1}. {t['steps'][i]}", "b")
     out.append('<g class="all">')
     for i in range(rows):
         y, d = top + i * (high + gap), f" d{i}" if i else ""

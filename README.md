@@ -6,9 +6,13 @@
 
 Privacy-preserving synthetic data for federated learning (FL): IoT / MQTT gateways that cannot share their raw traffic build a synthetic dataset together, under differential privacy (DP) and secure aggregation, to train an intrusion-detection system (IDS) for MQTT DoS / DDoS attacks.
 
+The method of the framework, **FedDP-Marginal**, rests on counting. Each gateway counts its own packets in tables, for example how many packets of each attack class carry each MQTT message type, and the tables of all gateways are added up in such a way that the server sees only the noisy totals. The picture follows one cell of one table:
+
 [![Five gateways count their packets, add noise and a mask, and send the result; the masks cancel in the sum, so the server learns only the noisy total](docs/how_it_works.svg)](https://khanh1916.github.io/PP-FedData/)
 
-*One number of a recorded run on its way to the server; the masks are drawn for the picture, because a run does not record them. The [interactive page](https://khanh1916.github.io/PP-FedData/) shows all eight steps and the results for the ε you choose.*
+*Counts and noise come from a recorded run; the masks are drawn for the picture, because a run does not record them.*
+
+Every cell of every table is added up like this. The server then samples a synthetic dataset from the noisy tables, and the IDS is trained on it. The next section says how well that works, [How it works](#how-it-works) shows the whole path from raw packets to report, and the [interactive page](https://khanh1916.github.io/PP-FedData/) plays all eight steps of the method and shows the results for the ε you choose.
 
 ## At a glance
 
@@ -60,7 +64,7 @@ flowchart TB
 
 1. **Data preparation (Phases 1-5).** The raw packet exports are inventoried, harmonised, split into train / validation / test by capture group (test groups are never seen in training), sampled to class quotas and encoded. Six classes: NORMAL, BCF, DELAYED, SYN, INVALID, WILL; one row is one packet.
 2. **Federation.** The train split is divided over 5 clients with a per-class Dirichlet (α = 0.5), so most clients miss some attack classes.
-3. **Generation.** FedDP-Marginal runs three releases through Flower SecAgg+: per-class 1-way tables, all attribute pairs (from which the server builds a Chow-Liu tree), then the tree's tables. Each client adds a share of Skellam noise; the privacy budget is accounted exactly. The server samples a synthetic dataset from the noisy tables.
+3. **Generation.** FedDP-Marginal runs three releases through Flower SecAgg+: per-class 1-way tables, all attribute pairs (from which the server builds a Chow-Liu tree), then the tree's tables. Each client adds a share of Skellam noise; the privacy budget is accounted exactly. The server samples a synthetic dataset from the noisy tables. The picture at the top of this page follows one cell of such a table.
 4. **Evaluation.** An IDS trained on the synthetic data (TSTR) or on real + synthetic data (TAug) is tested on the real test split; fidelity, membership attacks and cost are measured; every choice is made on validation with 3 seeds.
 5. **Analysis.** A run ledger feeds the report, the scorecard of all configurations and the per-requirement guide; the numbers in this README are generated from it.
 

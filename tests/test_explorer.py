@@ -275,7 +275,7 @@ def test_the_page_and_the_pictures_are_written_together(tmp_path):
 
 def test_the_masks_of_the_picture_cancel_and_the_noisy_total_is_left():
     v, f, c = svg.cell(D), D["flow"], D["classes"].index(svg.CLASS)
-    assert f["values"][svg.CELL] == "3" and "PUBLISH" in svg.TEXT["en"]["title"]          # MQTT control packet type 3 = PUBLISH
+    assert f["values"][svg.CELL] == "3" and "PUBLISH" in svg.TEXT["en"]["example"]          # MQTT control packet type 3 = PUBLISH
     assert v["count"] == [g[c][svg.CELL] for g in f["true"]] and len(v["sent"]) == len(D["gateways"]["0.5"])
     assert v["total"] == sum(v["count"]) + sum(v["noise"])
     assert all(0 <= s < svg.M32 and s != (a + b) % svg.M32 for s, a, b in zip(v["sent"], v["count"], v["noise"]))

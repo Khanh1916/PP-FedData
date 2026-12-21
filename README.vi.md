@@ -6,9 +6,13 @@
 
 Dữ liệu sinh bảo toàn quyền riêng tư cho học liên kết (FL): các gateway IoT / MQTT không được chia sẻ lưu lượng thô cùng tạo một tập dữ liệu sinh, dưới quyền riêng tư vi sai (DP) và tổng hợp bảo mật, để huấn luyện hệ phát hiện xâm nhập (IDS) cho tấn công MQTT DoS / DDoS.
 
+Phương pháp của framework, **FedDP-Marginal**, dựa trên việc đếm. Mỗi gateway đếm packet của mình vào các bảng, ví dụ mỗi lớp tấn công có bao nhiêu packet thuộc từng loại message MQTT, rồi bảng của mọi gateway được cộng lại theo cách mà server chỉ thấy các tổng đã có noise. Hình dưới đây theo dõi một ô của một bảng:
+
 [![Năm gateway đếm packet của mình, thêm noise và mask, rồi gửi đi; các mask triệt tiêu trong tổng, nên server chỉ biết tổng đã có noise](docs/how_it_works.vi.svg)](https://khanh1916.github.io/PP-FedData/)
 
-*Một con số của một lần chạy đã ghi, trên đường tới server; các mask do hình tự vẽ, vì lần chạy không ghi lại chúng. [Trang tương tác](https://khanh1916.github.io/PP-FedData/) có đủ tám bước và kết quả theo ε bạn chọn.*
+*Số đếm và noise lấy từ một lần chạy đã ghi; các mask do hình tự vẽ, vì lần chạy không ghi lại chúng.*
+
+Mọi ô của mọi bảng đều được cộng như vậy. Sau đó server lấy mẫu một tập dữ liệu sinh từ các bảng đã có noise, và IDS được huấn luyện trên tập đó. Mục ngay dưới cho biết cách này đạt kết quả ra sao, [Cách hoạt động](#cách-hoạt-động) cho thấy cả đường đi từ packet thô tới báo cáo, còn [trang tương tác](https://khanh1916.github.io/PP-FedData/) chạy đủ tám bước của phương pháp và cho xem kết quả theo ε bạn chọn.
 
 ## Tóm tắt
 
@@ -60,7 +64,7 @@ flowchart TB
 
 1. **Chuẩn bị dữ liệu (Phase 1-5).** Các tệp gói tin thô được kiểm kê, hài hoà schema, chia train / val / test theo nhóm capture (nhóm của test không bao giờ xuất hiện khi huấn luyện), lấy mẫu theo hạn mức lớp và mã hoá. Sáu lớp: NORMAL, BCF, DELAYED, SYN, INVALID, WILL; mỗi dòng là một gói tin.
 2. **Liên kết.** Tập train được chia cho 5 client theo Dirichlet từng lớp (α = 0,5), nên phần lớn client thiếu một số lớp tấn công.
-3. **Sinh dữ liệu.** FedDP-Marginal chạy ba lần công bố qua Flower SecAgg+: bảng 1 chiều theo lớp, mọi cặp thuộc tính (máy chủ dựng cây Chow-Liu từ đó), rồi các bảng của cây. Mỗi client thêm một phần nhiễu Skellam; ngân sách quyền riêng tư được kế toán chính xác. Máy chủ lấy mẫu tập dữ liệu sinh từ các bảng có nhiễu.
+3. **Sinh dữ liệu.** FedDP-Marginal chạy ba lần công bố qua Flower SecAgg+: bảng 1 chiều theo lớp, mọi cặp thuộc tính (máy chủ dựng cây Chow-Liu từ đó), rồi các bảng của cây. Mỗi client thêm một phần nhiễu Skellam; ngân sách quyền riêng tư được kế toán chính xác. Máy chủ lấy mẫu tập dữ liệu sinh từ các bảng có nhiễu. Hình ở đầu trang này theo dõi một ô của một bảng như vậy.
 4. **Đánh giá.** IDS học trên dữ liệu sinh (TSTR) hoặc trên thật + sinh (TAug) được kiểm trên tập test thật; đo độ trung thực, tấn công suy luận thành viên và chi phí; mọi lựa chọn làm trên val bằng 3 seed.
 5. **Phân tích.** Sổ chạy nuôi báo cáo, bảng điểm của mọi cấu hình và hướng dẫn theo yêu cầu; các con số trong README này được sinh tự động từ đó.
 
