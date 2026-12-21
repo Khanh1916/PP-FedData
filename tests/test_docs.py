@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "src" / "ppfeddata"
 DOCS = [ROOT / "docs" / "ARCHITECTURE.md", ROOT / "docs" / "ARCHITECTURE.vi.md", PKG / "README.md", ROOT / "configs" / "README.md",
         ROOT / "results" / "README.md", ROOT / "tests" / "README.md", ROOT / "demo" / "README.md", ROOT / "artifacts" / "README.md",
-        ROOT / "notebooks" / "README.md", ROOT / ".streamlit" / "README.md", ROOT / "data" / "README.md", ROOT / "AGENTS.md",
+        ROOT / "notebooks" / "README.md", ROOT / ".streamlit" / "README.md", ROOT / ".githooks" / "README.md",
+        ROOT / ".claude" / "README.md", ROOT / "data" / "README.md", ROOT / "AGENTS.md",
         ROOT / "docs" / "USAGE.md", ROOT / "docs" / "USAGE.vi.md"]
 USAGE = [ROOT / "docs" / "USAGE.md", ROOT / "docs" / "USAGE.vi.md"]
 HISTORY = [ROOT / "docs" / f"{name}{lang}.md" for name in ("PP-FedData_Implementation_Spec", "SPEC_DEVIATIONS") for lang in ("", ".vi")]   # links only: they name past files too

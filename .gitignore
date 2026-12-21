@@ -55,7 +55,7 @@ Thumbs.db
 /Latex_FinalCapstone
 /ghi_chu_hoc
 
-# Personal files of AI coding agents. The shared ones are tracked: AGENTS.md, CLAUDE.md, GEMINI.md, .claude/settings.json
+# Personal files of AI coding agents. The shared ones are tracked: AGENTS.md, CLAUDE.md, GEMINI.md, .claude/settings.json, .claude/README.md
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/worktrees/
