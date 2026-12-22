@@ -28,6 +28,7 @@ import numpy as np
 from ppfeddata.data.preprocess import processed_dir
 from ppfeddata.eval.compare import MACRO_F1, PairedBootstrap, compare_runs, recall_of
 from ppfeddata.eval.runs import RunLedger, load_predictions, run_id, runs_csv_path
+from ppfeddata.md_layout import turned, save_report
 
 logger = logging.getLogger("ppfeddata.sensitivity")
 
@@ -189,7 +190,7 @@ def report(cfg: dict[str, Any], tags: list[str] | None = None, n_boot: int | Non
     (root / "sensitivity.json").write_text(json.dumps(to_jsonable(res), indent=1), encoding="utf-8")
     p = root / "reports" / "sensitivity.md"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text("\n".join(render(res)) + "\n", encoding="utf-8")
+    save_report(p, "\n".join(render(res)) + "\n")
     return res
 
 
@@ -229,7 +230,7 @@ def render(res: dict[str, Any]) -> list[str]:
                                     "train rows / stream (mean, max)": (f"{w['train_rows_per_stream']['mean']:.2f}, {w['train_rows_per_stream']['max']}" if w.get("train_rows_per_stream") else "-")} for w in W]), ""]
     keys = [k for k in ("B0-rf", "B0-mlp", "B3-TSTR-rf", "B3-TSTR-mlp", "B3-TAug-rf", "B3-TAug-mlp", "M1-eps5-TSTR-rf", "M1-eps5-TSTR-mlp", "MG-eps5-TSTR-rf", "MG-eps5-TSTR-mlp")
             if any(k in w["macro_f1"] for w in W)]
-    L += ["## Test macro-F1 (mean ± std over seeds)", "", _table([{"world": w["tag"], **{k: (f"{w['macro_f1'][k]['mean']:.3f} ± {w['macro_f1'][k]['std']:.3f}" if k in w["macro_f1"] else "-") for k in keys}} for w in W]), ""]
+    L += ["## Test macro-F1 (mean ± std over seeds)", "", _table(turned([{"world": w["tag"], **{k: (f"{w['macro_f1'][k]['mean']:.3f} ± {w['macro_f1'][k]['std']:.3f}" if k in w["macro_f1"] else "-") for k in keys}} for w in W], "configuration")), ""]
     V = verdicts(res)
     cells = []
     for v in V:

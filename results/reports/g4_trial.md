@@ -21,7 +21,11 @@ Total 28.0 min (the sum of the configurations; the evaluation of every generator
 
 ## Does it reproduce the results that already exist?
 
-53 of 53 ledger rows of the trial also exist in the main ledger (same run_id). **53 of 53 are identical in every compared metric**; the largest difference of a result metric over all rows is 0.00e+00. Result metrics compared: macro_f1, balanced_acc, pr_auc_macro, val_macro_f1, c2st_auc_mean, wasserstein_mean, js_mean, corr_dist_mean, dcr_ratio_mean, dup_rate, mia_auc_mean, dp_eps_max, dp_sigma_max, the per-class recalls. Byte counts (bytes_per_round, sa_bytes_per_round) are compared with a relative tolerance of 0.0001: the largest difference is 31 bytes (5.5e-06 relative), in SecAgg runs, because the size of a SecAgg message depends on random keys and node ids.
+53 of 53 ledger rows of the trial also exist in the main ledger (same run_id). **53 of 53 are identical in every compared metric**; the largest difference of a result metric over all rows is 0.00e+00.
+
+Result metrics compared: macro_f1, balanced_acc, pr_auc_macro, val_macro_f1, c2st_auc_mean, wasserstein_mean, js_mean, corr_dist_mean, dcr_ratio_mean, dup_rate, mia_auc_mean, dp_eps_max, dp_sigma_max, the per-class recalls.
+
+Byte counts (bytes_per_round, sa_bytes_per_round) are compared with a relative tolerance of 0.0001: the largest difference is 31 bytes (5.5e-06 relative), in SecAgg runs, because the size of a SecAgg message depends on random keys and node ids.
 
 Config hashes: the trial used ['70180a936957']; the existing rows carry ['8c86c0b143d4']. A different hash with identical metrics means the config changed only in keys the method does not use (e.g. the SecAgg section after the baselines had run).
 

@@ -10,7 +10,7 @@ Requirement: server trusted **yes**, clients trusted **yes**, ε ≤ ∞, MB/rou
 
 **Recommended: MGp-nodp** (ties within the seed std: MGs-nodp). Command: `python -m ppfeddata.cli mg-nodp --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGp-nodp | 0.459 | 0.885 | 0.367 | ∞ | no | no | 0.11 | 3 | 0.3 |
 | MGs-nodp | 0.459 | 0.885 | 0.367 | ∞ | yes | no | 0.16 | 3 | 0.5 |
@@ -32,7 +32,7 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 
 **Recommended: MGd-eps5** (ties within the seed std: MGs-t3-eps5). Command: `python -m ppfeddata.cli tune-marginal --final --eps 5`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGd-eps5 | 0.426 | 0.849 | 0.325 | 5.00 | yes | distributed | 0.34 | 3 | 1.0 |
 | MGs-t3-eps5 | 0.420 | 0.854 | 0.308 | 5.00 | yes | distributed | 0.17 | 3 | 0.5 |
@@ -42,7 +42,11 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 | MGs-eps1 | 0.366 | 0.813 | 0.231 | 1.00 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.50 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M1-eps10 (epsilon 10 > 5); M2 (no DP); M1o-eps10 (epsilon 10 > 5); M1o-eps10 (plain) (epsilon 10 > 5); M3o-eps10 (epsilon 10 > 5); M3o-eps10 (plain) (epsilon 10 > 5); MGd-eps10 (epsilon 10 > 5); MGd-eps20 (epsilon 20 > 5); MGl-eps10 (epsilon 10 > 5); MGl-eps20 (epsilon 20 > 5); MGp-nodp (the server sees the client updates in the clear, no DP); MGs-cap100-eps10 (epsilon 10 > 5); MGs-eps10 (epsilon 10 > 5); MGs-eps20 (epsilon 20 > 5); MGs-nodp (no DP); MGs-strm2-eps10 (epsilon 10 > 5); MGs-t2-eps10 (epsilon 10 > 5); MGs-t3-eps10 (epsilon 10 > 5).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **epsilon > 5:** M1-eps10 (10), M1o-eps10 (10), M1o-eps10 (plain) (10), M3o-eps10 (10), M3o-eps10 (plain) (10), MGd-eps10 (10), MGd-eps20 (20), MGl-eps10 (10), MGl-eps20 (20), MGs-cap100-eps10 (10), MGs-eps10 (10), MGs-eps20 (20), MGs-strm2-eps10 (10), MGs-t2-eps10 (10), MGs-t3-eps10 (10)
+- **no DP:** M2, MGs-nodp
 
 ## hidden-tables
 
@@ -52,7 +56,7 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ ∞, MB/roun
 
 **Recommended: MGs-nodp**. Command: `python -m ppfeddata.cli mg-nodp --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGs-nodp | 0.459 | 0.885 | 0.367 | ∞ | yes | no | 0.16 | 3 | 0.5 |
 | MGs-t3-eps10 | 0.449 | 0.892 | 0.346 | 10.00 | yes | distributed | 0.16 | 3 | 0.5 |
@@ -64,7 +68,9 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ ∞, MB/roun
 | MGs-eps1 | 0.366 | 0.813 | 0.231 | 1.00 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.50 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear); MGp-nodp (the server sees the client updates in the clear).
+Excluded:
+
+- **the server sees the client updates in the clear:** B3, MGp-nodp
 
 ## consortium
 
@@ -74,7 +80,7 @@ Requirement: server trusted **no**, clients trusted **no**, ε ≤ 10.0, MB/roun
 
 **Recommended: MGr-t2-eps5** (ties within the seed std: MGs-t3-eps5). Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGr-t2-eps5 | 0.425 | 0.832 | 0.310 | 7.63 | yes | distributed | 0.17 | 3 | 0.5 |
 | MGs-t3-eps5 | 0.420 | 0.854 | 0.308 | 10.10 | yes | distributed | 0.17 | 3 | 0.5 |
@@ -88,7 +94,11 @@ Requirement: server trusted **no**, clients trusted **no**, ε ≤ 10.0, MB/roun
 | M3o-eps1 | 0.162 | 0.677 | 0.041 | 1.00 | yes | local | 2.24 | 30 | 67.1 |
 | M3o-eps1 (plain) | 0.153 | 0.691 | 0.020 | 1.00 | yes | local | 2.24 | 30 | 67.1 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M2 (no DP); MGb-eps5 (epsilon 14.2 > 10); MGd-eps10 (epsilon 26.6 > 10); MGd-eps20 (epsilon 58.4 > 10); MGd-eps5 (epsilon 12.4 > 10); MGl-eps20 (epsilon 20 > 10); MGp-nodp (the server sees the client updates in the clear, no DP); MGr-cap50-eps5 (epsilon 13 > 10); MGr-eps5 (epsilon 14.2 > 10); MGr-strm1-eps5 (epsilon 14.2 > 10); MGs-cap100-eps10 (epsilon 27.5 > 10); MGs-cap25-eps5 (epsilon 13 > 10); MGs-eps10 (epsilon 33.1 > 10); MGs-eps20 (epsilon 99.6 > 10); MGs-eps5 (epsilon 14.2 > 10); MGs-nodp (no DP); MGs-strm1-eps5 (epsilon 14.2 > 10); MGs-strm2-eps10 (epsilon 28.5 > 10); MGs-t2-eps10 (epsilon 15.9 > 10); MGs-t3-eps10 (epsilon 22.3 > 10).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **no DP:** M2, MGs-nodp
+- **epsilon > 10:** MGb-eps5 (14.2), MGd-eps10 (26.6), MGd-eps20 (58.4), MGd-eps5 (12.4), MGl-eps20 (20), MGr-cap50-eps5 (13), MGr-eps5 (14.2), MGr-strm1-eps5 (14.2), MGs-cap100-eps10 (27.5), MGs-cap25-eps5 (13), MGs-eps10 (33.1), MGs-eps20 (99.6), MGs-eps5 (14.2), MGs-strm1-eps5 (14.2), MGs-strm2-eps10 (28.5), MGs-t2-eps10 (15.9), MGs-t3-eps10 (22.3)
 
 ## strict-privacy
 
@@ -98,13 +108,17 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 1.0, MB/roun
 
 **Recommended: MGs-t3-eps1** (ties within the seed std: MGs-eps1). Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGs-t3-eps1 | 0.373 | 0.814 | 0.233 | 1.00 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps1 | 0.366 | 0.813 | 0.231 | 1.00 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.50 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M1-eps5 (epsilon 5 > 1); M1-eps10 (epsilon 10 > 1); M2 (no DP); M3-eps5 (epsilon 5 > 1); M1o-eps5 (epsilon 5 > 1); M1o-eps5 (plain) (epsilon 5 > 1); M1o-eps10 (epsilon 10 > 1); M1o-eps10 (plain) (epsilon 10 > 1); M3o-eps5 (epsilon 5 > 1); M3o-eps5 (plain) (epsilon 5 > 1); M3o-eps10 (epsilon 10 > 1); M3o-eps10 (plain) (epsilon 10 > 1); MGb-eps5 (epsilon 5 > 1); MGd-eps10 (epsilon 10 > 1); MGd-eps2 (epsilon 2 > 1); MGd-eps20 (epsilon 20 > 1); MGd-eps5 (epsilon 5 > 1); MGl-eps10 (epsilon 10 > 1); MGl-eps2 (epsilon 2 > 1); MGl-eps20 (epsilon 20 > 1); MGl-eps5 (epsilon 5 > 1); MGp-nodp (the server sees the client updates in the clear, no DP); MGr-cap50-eps5 (epsilon 5 > 1); MGr-eps2 (epsilon 2 > 1); MGr-eps5 (epsilon 5 > 1); MGr-strm1-eps5 (epsilon 5 > 1); MGr-t2-eps5 (epsilon 5 > 1); MGr-t3-eps5 (epsilon 5 > 1); MGs-cap100-eps10 (epsilon 10 > 1); MGs-cap25-eps5 (epsilon 5 > 1); MGs-eps10 (epsilon 10 > 1); MGs-eps2 (epsilon 2 > 1); MGs-eps20 (epsilon 20 > 1); MGs-eps5 (epsilon 5 > 1); MGs-nodp (no DP); MGs-strm1-eps5 (epsilon 5 > 1); MGs-strm2-eps10 (epsilon 10 > 1); MGs-t2-eps10 (epsilon 10 > 1); MGs-t2-eps5 (epsilon 5 > 1); MGs-t3-eps10 (epsilon 10 > 1); MGs-t3-eps5 (epsilon 5 > 1).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **epsilon > 1:** M1-eps5 (5), M1-eps10 (10), M3-eps5 (5), M1o-eps5 (5), M1o-eps5 (plain) (5), M1o-eps10 (10), M1o-eps10 (plain) (10), M3o-eps5 (5), M3o-eps5 (plain) (5), M3o-eps10 (10), M3o-eps10 (plain) (10), MGb-eps5 (5), MGd-eps10 (10), MGd-eps2 (2), MGd-eps20 (20), MGd-eps5 (5), MGl-eps10 (10), MGl-eps2 (2), MGl-eps20 (20), MGl-eps5 (5), MGr-cap50-eps5 (5), MGr-eps2 (2), MGr-eps5 (5), MGr-strm1-eps5 (5), MGr-t2-eps5 (5), MGr-t3-eps5 (5), MGs-cap100-eps10 (10), MGs-cap25-eps5 (5), MGs-eps10 (10), MGs-eps2 (2), MGs-eps20 (20), MGs-eps5 (5), MGs-strm1-eps5 (5), MGs-strm2-eps10 (10), MGs-t2-eps10 (10), MGs-t2-eps5 (5), MGs-t3-eps10 (10), MGs-t3-eps5 (5)
+- **no DP:** M2, MGs-nodp
 
 ## low-bandwidth
 
@@ -114,7 +128,7 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 10.0, MB/rou
 
 **Recommended: MGs-t3-eps10**. Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGs-t3-eps10 | 0.449 | 0.892 | 0.346 | 10.00 | yes | distributed | 0.16 | 3 | 0.5 |
 | MGd-eps5 | 0.426 | 0.849 | 0.325 | 5.00 | yes | distributed | 0.34 | 3 | 1.0 |
@@ -125,7 +139,15 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 10.0, MB/rou
 | MGs-eps1 | 0.366 | 0.813 | 0.231 | 1.00 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.50 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP, 4.2 MB/round > 2, 126 MB in total > 100); M2 (no DP, 6.37 MB/round > 2, 191 MB in total > 100); M3o-eps10 (2.24 MB/round > 2, 112 MB in total > 100); M3o-eps10 (plain) (2.24 MB/round > 2, 112 MB in total > 100); M3o-eps1 (2.24 MB/round > 2); M3o-eps1 (plain) (2.24 MB/round > 2); MGd-eps20 (epsilon 20 > 10); MGl-eps20 (epsilon 20 > 10); MGp-nodp (the server sees the client updates in the clear, no DP); MGs-eps20 (epsilon 20 > 10); MGs-nodp (no DP).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP; MB/round > 2; MB in total > 100:** B3 (4.2, 126)
+- **no DP; MB/round > 2; MB in total > 100:** M2 (6.37, 191)
+- **MB/round > 2; MB in total > 100:** M3o-eps10 (2.24, 112), M3o-eps10 (plain) (2.24, 112)
+- **MB/round > 2:** M3o-eps1 (2.24), M3o-eps1 (plain) (2.24)
+- **epsilon > 10:** MGd-eps20 (20), MGl-eps20 (20), MGs-eps20 (20)
+- **the server sees the client updates in the clear; no DP:** MGp-nodp
+- **no DP:** MGs-nodp
 
 ## rare-attacks
 
@@ -135,7 +157,7 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 
 **Recommended: MGd-eps5**. Command: `python -m ppfeddata.cli tune-marginal --final --eps 5`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGd-eps5 | 0.426 | 0.849 | 0.325 | 5.00 | yes | distributed | 0.34 | 3 | 1.0 |
 | MGs-t3-eps5 | 0.420 | 0.854 | 0.308 | 5.00 | yes | distributed | 0.17 | 3 | 0.5 |
@@ -145,7 +167,11 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 | MGs-eps1 | 0.366 | 0.813 | 0.231 | 1.00 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.50 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M1-eps10 (epsilon 10 > 5); M2 (no DP); M1o-eps10 (epsilon 10 > 5); M1o-eps10 (plain) (epsilon 10 > 5); M3o-eps10 (epsilon 10 > 5); M3o-eps10 (plain) (epsilon 10 > 5); MGd-eps10 (epsilon 10 > 5); MGd-eps20 (epsilon 20 > 5); MGl-eps10 (epsilon 10 > 5); MGl-eps20 (epsilon 20 > 5); MGp-nodp (the server sees the client updates in the clear, no DP); MGs-cap100-eps10 (epsilon 10 > 5); MGs-eps10 (epsilon 10 > 5); MGs-eps20 (epsilon 20 > 5); MGs-nodp (no DP); MGs-strm2-eps10 (epsilon 10 > 5); MGs-t2-eps10 (epsilon 10 > 5); MGs-t3-eps10 (epsilon 10 > 5).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **epsilon > 5:** M1-eps10 (10), M1o-eps10 (10), M1o-eps10 (plain) (10), M3o-eps10 (10), M3o-eps10 (plain) (10), MGd-eps10 (10), MGd-eps20 (20), MGl-eps10 (10), MGl-eps20 (20), MGs-cap100-eps10 (10), MGs-eps10 (10), MGs-eps20 (20), MGs-strm2-eps10 (10), MGs-t2-eps10 (10), MGs-t3-eps10 (10)
+- **no DP:** M2, MGs-nodp
 
 ## honest-majority
 
@@ -155,7 +181,7 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 10.0, MB/rou
 
 **Recommended: MGs-t3-eps10**. Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGs-t3-eps10 | 0.449 | 0.892 | 0.346 | 10.00 | yes | distributed | 0.16 | 3 | 0.5 |
 | MGr-t2-eps5 | 0.425 | 0.832 | 0.310 | 3.94 | yes | distributed | 0.17 | 3 | 0.5 |
@@ -165,7 +191,15 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 10.0, MB/rou
 | MGs-t2-eps1 | 0.344 | 0.799 | 0.204 | 0.80 | yes | distributed | 0.18 | 3 | 0.5 |
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.66 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M2 (no DP, membership attack not measured); M3-eps5 (membership attack not measured); M1o-eps5 (membership attack not measured); M1o-eps5 (plain) (membership attack not measured); M1o-eps10 (membership attack not measured); M1o-eps10 (plain) (membership attack not measured); M1o-eps1 (membership attack not measured); M1o-eps1 (plain) (membership attack not measured); M3o-eps5 (membership attack not measured); M3o-eps5 (plain) (membership attack not measured); M3o-eps10 (membership attack not measured); M3o-eps10 (plain) (membership attack not measured); M3o-eps1 (membership attack not measured); M3o-eps1 (plain) (membership attack not measured); MGd-eps0.5 (membership attack not measured); MGd-eps1 (membership attack not measured); MGd-eps10 (epsilon 26.6 > 10, membership attack not measured); MGd-eps2 (membership attack not measured); MGd-eps20 (epsilon 58.4 > 10, membership attack not measured); MGd-eps5 (epsilon 12.4 > 10, membership attack not measured); MGl-eps0.5 (membership attack not measured); MGl-eps1 (membership attack not measured); MGl-eps10 (membership attack not measured); MGl-eps2 (membership attack not measured); MGl-eps20 (epsilon 20 > 10, membership attack not measured); MGl-eps5 (membership attack not measured); MGp-nodp (the server sees the client updates in the clear, no DP, MIA AUC 0.573 >= 0.55); MGr-cap50-eps5 (membership attack not measured); MGr-strm1-eps5 (membership attack not measured); MGs-cap100-eps10 (epsilon 13.5 > 10, membership attack not measured); MGs-cap25-eps1 (membership attack not measured); MGs-cap25-eps5 (membership attack not measured); MGs-eps10 (epsilon 13.9 > 10); MGs-eps20 (epsilon 29.6 > 10); MGs-nodp (no DP, MIA AUC 0.573 >= 0.55); MGs-strm1-eps1 (membership attack not measured); MGs-strm1-eps5 (membership attack not measured); MGs-strm2-eps10 (epsilon 13.5 > 10, membership attack not measured); MGs-t2-eps5 (membership attack not measured); MGs-t3-eps5 (membership attack not measured).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3
+- **no DP; membership attack not measured:** M2
+- **membership attack not measured:** M3-eps5, M1o-eps5, M1o-eps5 (plain), M1o-eps10, M1o-eps10 (plain), M1o-eps1, M1o-eps1 (plain), M3o-eps5, M3o-eps5 (plain), M3o-eps10, M3o-eps10 (plain), M3o-eps1, M3o-eps1 (plain), MGd-eps0.5, MGd-eps1, MGd-eps2, MGl-eps0.5, MGl-eps1, MGl-eps10, MGl-eps2, MGl-eps5, MGr-cap50-eps5, MGr-strm1-eps5, MGs-cap25-eps1, MGs-cap25-eps5, MGs-strm1-eps1, MGs-strm1-eps5, MGs-t2-eps5, MGs-t3-eps5
+- **epsilon > 10; membership attack not measured:** MGd-eps10 (26.6), MGd-eps20 (58.4), MGd-eps5 (12.4), MGl-eps20 (20), MGs-cap100-eps10 (13.5), MGs-strm2-eps10 (13.5)
+- **the server sees the client updates in the clear; no DP; MIA AUC >= 0.55:** MGp-nodp (0.573)
+- **epsilon > 10:** MGs-eps10 (13.9), MGs-eps20 (29.6)
+- **no DP; MIA AUC >= 0.55:** MGs-nodp (0.573)
 
 ## gateway-dropout
 
@@ -175,7 +209,7 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 
 **Recommended: MGr-t2-eps5** (ties within the seed std: MGs-t3-eps5). Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGr-t2-eps5 | 0.425 | 0.832 | 0.310 | 3.94 | yes | distributed | 0.17 | 3 | 0.5 |
 | MGs-t3-eps5 | 0.420 | 0.854 | 0.308 | 5.00 | yes | distributed | 0.17 | 3 | 0.5 |
@@ -185,7 +219,11 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 | MGs-eps0.5 | 0.317 | 0.790 | 0.178 | 0.66 | yes | distributed | 0.17 | 3 | 0.5 |
 | MGl-eps0.5 | 0.224 | 0.729 | 0.077 | 0.50 | no | local | 0.33 | 3 | 1.0 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M1-eps10 (epsilon 10 > 5); M2 (no DP); M1o-eps10 (epsilon 10 > 5); M1o-eps10 (plain) (epsilon 10 > 5); M3o-eps10 (epsilon 10 > 5); M3o-eps10 (plain) (epsilon 10 > 5); MGb-eps5 (epsilon 6.83 > 5); MGd-eps10 (epsilon 26.6 > 5); MGd-eps20 (epsilon 58.4 > 5); MGd-eps5 (epsilon 12.4 > 5); MGl-eps10 (epsilon 10 > 5); MGl-eps20 (epsilon 20 > 5); MGp-nodp (the server sees the client updates in the clear, no DP); MGr-cap50-eps5 (epsilon 6.75 > 5); MGr-eps5 (epsilon 6.83 > 5); MGr-strm1-eps5 (epsilon 6.83 > 5); MGs-cap100-eps10 (epsilon 13.5 > 5); MGs-cap25-eps5 (epsilon 6.75 > 5); MGs-eps10 (epsilon 13.9 > 5); MGs-eps20 (epsilon 29.6 > 5); MGs-eps5 (epsilon 6.83 > 5); MGs-nodp (no DP); MGs-strm1-eps5 (epsilon 6.83 > 5); MGs-strm2-eps10 (epsilon 13.5 > 5); MGs-t2-eps10 (epsilon 7.61 > 5); MGs-t3-eps10 (epsilon 10 > 5).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **epsilon > 5:** M1-eps10 (10), M1o-eps10 (10), M1o-eps10 (plain) (10), M3o-eps10 (10), M3o-eps10 (plain) (10), MGb-eps5 (6.83), MGd-eps10 (26.6), MGd-eps20 (58.4), MGd-eps5 (12.4), MGl-eps10 (10), MGl-eps20 (20), MGr-cap50-eps5 (6.75), MGr-eps5 (6.83), MGr-strm1-eps5 (6.83), MGs-cap100-eps10 (13.5), MGs-cap25-eps5 (6.75), MGs-eps10 (13.9), MGs-eps20 (29.6), MGs-eps5 (6.83), MGs-strm1-eps5 (6.83), MGs-strm2-eps10 (13.5), MGs-t2-eps10 (7.61), MGs-t3-eps10 (10)
+- **no DP:** M2, MGs-nodp
 
 ## session-privacy
 
@@ -195,12 +233,18 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 5.0, MB/roun
 
 **Recommended: MGs-strm1-eps5**. Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGs-strm1-eps5 | 0.397 | 0.829 | 0.310 | 5.00 | yes | distributed | 0.17 | 3 | 0.5 |
 | MGs-strm1-eps1 | 0.334 | 0.791 | 0.220 | 1.00 | yes | distributed | 0.17 | 3 | 0.5 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M1-eps1 (epsilon protects one packet, not one stream); M1-eps5 (epsilon protects one packet, not one stream); M1-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); M2 (no DP); M3-eps5 (epsilon protects one packet, not one stream); M1o-eps5 (epsilon protects one packet, not one stream); M1o-eps5 (plain) (epsilon protects one packet, not one stream); M1o-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); M1o-eps10 (plain) (epsilon 10 > 5, epsilon protects one packet, not one stream); M1o-eps1 (epsilon protects one packet, not one stream); M1o-eps1 (plain) (epsilon protects one packet, not one stream); M3o-eps5 (epsilon protects one packet, not one stream); M3o-eps5 (plain) (epsilon protects one packet, not one stream); M3o-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); M3o-eps10 (plain) (epsilon 10 > 5, epsilon protects one packet, not one stream); M3o-eps1 (epsilon protects one packet, not one stream); M3o-eps1 (plain) (epsilon protects one packet, not one stream); MGb-eps5 (epsilon protects one packet, not one stream); MGd-eps0.5 (epsilon protects one packet, not one stream); MGd-eps1 (epsilon protects one packet, not one stream); MGd-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); MGd-eps2 (epsilon protects one packet, not one stream); MGd-eps20 (epsilon 20 > 5, epsilon protects one packet, not one stream); MGd-eps5 (epsilon protects one packet, not one stream); MGl-eps0.5 (epsilon protects one packet, not one stream); MGl-eps1 (epsilon protects one packet, not one stream); MGl-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); MGl-eps2 (epsilon protects one packet, not one stream); MGl-eps20 (epsilon 20 > 5, epsilon protects one packet, not one stream); MGl-eps5 (epsilon protects one packet, not one stream); MGp-nodp (the server sees the client updates in the clear, no DP); MGr-eps2 (epsilon protects one packet, not one stream); MGr-eps5 (epsilon protects one packet, not one stream); MGr-t2-eps5 (epsilon protects one packet, not one stream); MGr-t3-eps5 (epsilon protects one packet, not one stream); MGs-cap100-eps10 (epsilon 10 > 5); MGs-eps0.5 (epsilon protects one packet, not one stream); MGs-eps1 (epsilon protects one packet, not one stream); MGs-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); MGs-eps2 (epsilon protects one packet, not one stream); MGs-eps20 (epsilon 20 > 5, epsilon protects one packet, not one stream); MGs-eps5 (epsilon protects one packet, not one stream); MGs-nodp (no DP); MGs-strm2-eps10 (epsilon 10 > 5); MGs-t2-eps1 (epsilon protects one packet, not one stream); MGs-t2-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); MGs-t2-eps5 (epsilon protects one packet, not one stream); MGs-t3-eps1 (epsilon protects one packet, not one stream); MGs-t3-eps10 (epsilon 10 > 5, epsilon protects one packet, not one stream); MGs-t3-eps5 (epsilon protects one packet, not one stream).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **epsilon protects one packet, not one stream:** M1-eps1, M1-eps5, M3-eps5, M1o-eps5, M1o-eps5 (plain), M1o-eps1, M1o-eps1 (plain), M3o-eps5, M3o-eps5 (plain), M3o-eps1, M3o-eps1 (plain), MGb-eps5, MGd-eps0.5, MGd-eps1, MGd-eps2, MGd-eps5, MGl-eps0.5, MGl-eps1, MGl-eps2, MGl-eps5, MGr-eps2, MGr-eps5, MGr-t2-eps5, MGr-t3-eps5, MGs-eps0.5, MGs-eps1, MGs-eps2, MGs-eps5, MGs-t2-eps1, MGs-t2-eps5, MGs-t3-eps1, MGs-t3-eps5
+- **epsilon > 5; epsilon protects one packet, not one stream:** M1-eps10 (10), M1o-eps10 (10), M1o-eps10 (plain) (10), M3o-eps10 (10), M3o-eps10 (plain) (10), MGd-eps10 (10), MGd-eps20 (20), MGl-eps10 (10), MGl-eps20 (20), MGs-eps10 (10), MGs-eps20 (20), MGs-t2-eps10 (10), MGs-t3-eps10 (10)
+- **no DP:** M2, MGs-nodp
+- **epsilon > 5:** MGs-cap100-eps10 (10), MGs-strm2-eps10 (10)
 
 ## capture-privacy
 
@@ -210,11 +254,17 @@ Requirement: server trusted **no**, clients trusted **yes**, ε ≤ 10.0, MB/rou
 
 **Recommended: MGr-cap50-eps5**. Command: `python -m ppfeddata.cli privacy-units --stage final`.
 
-| configuration (front) | TSTR macro-F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
+| configuration (front) | TSTR macro-⁠F1 | binary F1 | rare recall | ε | SecAgg | DP | MB / round | rounds | MB total |
 |---|---|---|---|---|---|---|---|---|---|
 | MGr-cap50-eps5 | 0.177 | 0.721 | 0.105 | 5.00 | yes | distributed | 0.43 | 3 | 1.3 |
 | MGs-cap100-eps10 | 0.148 | 0.694 | 0.012 | 10.00 | yes | distributed | 0.21 | 3 | 0.6 |
 | MGs-cap25-eps1 | 0.091 | 0.446 | 0.042 | 1.00 | yes | distributed | 0.44 | 3 | 1.3 |
 
-Excluded: B3 (the server sees the client updates in the clear, no DP); M1-eps1 (epsilon protects one packet, not one capture); M1-eps5 (epsilon protects one packet, not one capture); M1-eps10 (epsilon protects one packet, not one capture); M2 (no DP); M3-eps5 (epsilon protects one packet, not one capture); M1o-eps5 (epsilon protects one packet, not one capture); M1o-eps5 (plain) (epsilon protects one packet, not one capture); M1o-eps10 (epsilon protects one packet, not one capture); M1o-eps10 (plain) (epsilon protects one packet, not one capture); M1o-eps1 (epsilon protects one packet, not one capture); M1o-eps1 (plain) (epsilon protects one packet, not one capture); M3o-eps5 (epsilon protects one packet, not one capture); M3o-eps5 (plain) (epsilon protects one packet, not one capture); M3o-eps10 (epsilon protects one packet, not one capture); M3o-eps10 (plain) (epsilon protects one packet, not one capture); M3o-eps1 (epsilon protects one packet, not one capture); M3o-eps1 (plain) (epsilon protects one packet, not one capture); MGb-eps5 (epsilon protects one packet, not one capture); MGd-eps0.5 (epsilon protects one packet, not one capture); MGd-eps1 (epsilon protects one packet, not one capture); MGd-eps10 (epsilon protects one packet, not one capture); MGd-eps2 (epsilon protects one packet, not one capture); MGd-eps20 (epsilon 20 > 10, epsilon protects one packet, not one capture); MGd-eps5 (epsilon protects one packet, not one capture); MGl-eps0.5 (epsilon protects one packet, not one capture); MGl-eps1 (epsilon protects one packet, not one capture); MGl-eps10 (epsilon protects one packet, not one capture); MGl-eps2 (epsilon protects one packet, not one capture); MGl-eps20 (epsilon 20 > 10, epsilon protects one packet, not one capture); MGl-eps5 (epsilon protects one packet, not one capture); MGp-nodp (the server sees the client updates in the clear, no DP); MGr-eps2 (epsilon protects one packet, not one capture); MGr-eps5 (epsilon protects one packet, not one capture); MGr-strm1-eps5 (epsilon protects one stream, not one capture); MGr-t2-eps5 (epsilon protects one packet, not one capture); MGr-t3-eps5 (epsilon protects one packet, not one capture); MGs-eps0.5 (epsilon protects one packet, not one capture); MGs-eps1 (epsilon protects one packet, not one capture); MGs-eps10 (epsilon protects one packet, not one capture); MGs-eps2 (epsilon protects one packet, not one capture); MGs-eps20 (epsilon 20 > 10, epsilon protects one packet, not one capture); MGs-eps5 (epsilon protects one packet, not one capture); MGs-nodp (no DP); MGs-strm1-eps1 (epsilon protects one stream, not one capture); MGs-strm1-eps5 (epsilon protects one stream, not one capture); MGs-strm2-eps10 (epsilon protects one stream, not one capture); MGs-t2-eps1 (epsilon protects one packet, not one capture); MGs-t2-eps10 (epsilon protects one packet, not one capture); MGs-t2-eps5 (epsilon protects one packet, not one capture); MGs-t3-eps1 (epsilon protects one packet, not one capture); MGs-t3-eps10 (epsilon protects one packet, not one capture); MGs-t3-eps5 (epsilon protects one packet, not one capture).
+Excluded:
+
+- **the server sees the client updates in the clear; no DP:** B3, MGp-nodp
+- **epsilon protects one packet, not one capture:** M1-eps1, M1-eps5, M1-eps10, M3-eps5, M1o-eps5, M1o-eps5 (plain), M1o-eps10, M1o-eps10 (plain), M1o-eps1, M1o-eps1 (plain), M3o-eps5, M3o-eps5 (plain), M3o-eps10, M3o-eps10 (plain), M3o-eps1, M3o-eps1 (plain), MGb-eps5, MGd-eps0.5, MGd-eps1, MGd-eps10, MGd-eps2, MGd-eps5, MGl-eps0.5, MGl-eps1, MGl-eps10, MGl-eps2, MGl-eps5, MGr-eps2, MGr-eps5, MGr-t2-eps5, MGr-t3-eps5, MGs-eps0.5, MGs-eps1, MGs-eps10, MGs-eps2, MGs-eps5, MGs-t2-eps1, MGs-t2-eps10, MGs-t2-eps5, MGs-t3-eps1, MGs-t3-eps10, MGs-t3-eps5
+- **no DP:** M2, MGs-nodp
+- **epsilon > 10; epsilon protects one packet, not one capture:** MGd-eps20 (20), MGl-eps20 (20), MGs-eps20 (20)
+- **epsilon protects one stream, not one capture:** MGr-strm1-eps5, MGs-strm1-eps1, MGs-strm1-eps5, MGs-strm2-eps10
 

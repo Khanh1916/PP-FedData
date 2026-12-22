@@ -8,10 +8,13 @@ khi cần hiểu hoặc sửa mã. Các tên như B3, M1, MGs, TSTR được gi�
 
 ## 1. Hệ thống làm gì
 
-Mỗi gateway IoT / MQTT chỉ thấy một phần lưu lượng mạng. Các gateway muốn có chung một hệ phát hiện xâm nhập (IDS) nhưng không được gộp
-gói tin thô. PP-FedData cho phép chúng **cùng tạo một tập dữ liệu sinh**: mỗi gateway chỉ đóng góp thống kê đã cộng nhiễu và đã gộp, IDS
-được huấn luyện trên dữ liệu lấy mẫu từ các thống kê đó. Repo gồm khung sinh dữ liệu, toàn bộ nghiên cứu thực nghiệm đánh giá nó, và các
-công cụ biến nghiên cứu thành báo cáo, hướng dẫn chọn cấu hình và demo.
+Mỗi gateway IoT / MQTT chỉ thấy một phần lưu lượng mạng. Các gateway muốn có chung một hệ phát hiện xâm nhập (IDS) nhưng không được gộp gói tin thô.
+
+PP-FedData cho phép chúng **cùng tạo một tập dữ liệu sinh**: mỗi gateway chỉ đóng góp thống kê đã cộng nhiễu và đã gộp, IDS được huấn luyện trên dữ
+liệu lấy mẫu từ các thống kê đó.
+
+Repo gồm khung sinh dữ liệu, toàn bộ nghiên cứu thực nghiệm đánh giá nó, và các công cụ biến nghiên cứu thành báo cáo, hướng dẫn chọn cấu hình và
+demo.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
@@ -31,10 +34,13 @@ flowchart LR
   ids --> op["người vận hành / phân tích"]
 ```
 
-**Mô hình đe dọa.** Máy chủ làm đúng giao thức nhưng có thể xem mọi thứ nó nhận. Tổng hợp bảo mật (secure aggregation) che phần đóng góp
-của từng gateway; quyền riêng tư vi sai (DP) giới hạn những gì kết quả công bố (bảng, dữ liệu sinh, mô hình) để lộ về một bản ghi. Mặc
-định mọi gateway đều thêm phần nhiễu của mình; ε khi chỉ h gateway làm vậy được báo cáo, và nhiễu có thể hiệu chỉnh cho số gateway trung
-thực tối thiểu t.
+**Mô hình đe dọa.**
+
+- Máy chủ làm đúng giao thức nhưng có thể xem mọi thứ nó nhận.
+- Tổng hợp bảo mật (secure aggregation) che phần đóng góp của từng gateway; quyền riêng tư vi sai (DP) giới hạn những gì kết quả công bố (bảng, dữ
+  liệu sinh, mô hình) để lộ về một bản ghi.
+- Mặc định mọi gateway đều thêm phần nhiễu của mình; ε khi chỉ h gateway làm vậy được báo cáo, và nhiễu có thể hiệu chỉnh cho số gateway trung thực
+  tối thiểu t.
 
 ## 2. Hai hướng sinh dữ liệu
 
@@ -71,10 +77,11 @@ sequenceDiagram
   end
 ```
 
-Ngân sách quyền riêng tư được chia cho ba lần công bố (`split` trong `configs/best_marginal.yaml`). Kế toán: zCDP cho nhiễu Gaussian, Rényi
-DP cho nhiễu Skellam (Agarwal, Kairouz, Liu 2021), đổi sang (ε, δ) với δ = 1e-5. Hậu xử lý bảng đã công bố không tốn ε. Tuỳ chọn mức nhóm
-(`group_dp.py`): một TCP stream hoặc một capture là đơn vị bảo vệ, do một client giữ và tối đa m dòng, nên độ nhạy tăng theo m. Tuỳ chọn
-ngưỡng: mỗi client thêm 1/t phương sai, nên ε đúng khi có bất kỳ t client trung thực.
+Ngân sách quyền riêng tư được chia cho ba lần công bố (`split` trong `configs/best_marginal.yaml`). Kế toán: zCDP cho nhiễu Gaussian, Rényi DP cho
+nhiễu Skellam (Agarwal, Kairouz, Liu 2021), đổi sang (ε, δ) với δ = 1e-5. Hậu xử lý bảng đã công bố không tốn ε.
+
+Tuỳ chọn mức nhóm (`group_dp.py`): một TCP stream hoặc một capture là đơn vị bảo vệ, do một client giữ và tối đa m dòng, nên độ nhạy tăng theo m. Tuỳ
+chọn ngưỡng: mỗi client thêm 1/t phương sai, nên ε đúng khi có bất kỳ t client trung thực.
 
 ## 3. Đường ống, từng bước
 
@@ -112,13 +119,14 @@ flowchart TB
 
 - **Nguồn:** bộ dữ liệu DoS-DDoS-MQTT-IoT (39,0 triệu dòng gói tin được dùng, khoảng 12 GB CSV), không có trong repo. Đường dẫn đặt trong
   `configs/local.yaml` hoặc biến `PPFEDDATA_RAW_ROOT`.
-- **Nguồn gốc:** dòng tấn công là CSV của tác giả trong bản phát hành trên Kaggle, dùng nguyên như bản phát hành; bản phát hành chỉ có
-  lưu lượng Normal dạng PCAP, nên `extract-normal` (`data/normal_extract.py`) xuất nó bằng script `tools/extract_normal_pcap.py` với hai
-  thiết lập tác giả dùng khi xuất (phân tích hai lượt, bộ lọc hiển thị giữ gói gửi tới broker) vào cùng 33 cột. `check-extraction`
-  (`data/extraction_check.py`) kiểm các tệp so với bản phát hành, quy trình so với CSV của tác giả trên PCAP tấn công (với hai thiết lập
-  này: trùng khung ở 48/48 capture) và bản Normal so với bản trích đầy đủ của cùng PCAP. Nghiên cứu thứ nhất dùng bản trích một lượt,
-  giữ mọi gói; vòng R chạy lại nghiên cứu trên bản mới. Chi tiết và số liệu: `results/reports/data_provenance.md`, mục "Nguồn gốc dữ liệu"
-  của README.
+- **Nguồn gốc:**
+  - dòng tấn công là CSV của tác giả trong bản phát hành trên Kaggle, dùng nguyên như bản phát hành; bản phát hành chỉ có lưu lượng Normal dạng PCAP,
+    nên `extract-normal` (`data/normal_extract.py`) xuất nó bằng script `tools/extract_normal_pcap.py` với hai thiết lập tác giả dùng khi xuất (phân
+    tích hai lượt, bộ lọc hiển thị giữ gói gửi tới broker) vào cùng 33 cột.
+  - `check-extraction` (`data/extraction_check.py`) kiểm các tệp so với bản phát hành, quy trình so với CSV của tác giả trên PCAP tấn công (với hai
+    thiết lập này: trùng khung ở 48/48 capture) và bản Normal so với bản trích đầy đủ của cùng PCAP.
+  - Nghiên cứu thứ nhất dùng bản trích một lượt, giữ mọi gói; vòng R chạy lại nghiên cứu trên bản mới.
+  - Chi tiết và số liệu: `results/reports/data_provenance.md`, mục "Nguồn gốc dữ liệu" của README.
 - **Đơn vị:** một dòng = một gói tin; 6 lớp (NORMAL, BCF, DELAYED, SYN, INVALID, WILL); chế độ 11 lớp tách DoS và DDoS.
 - **Chia tập:** train / val / test theo **nhóm capture**, nên nhóm của test không bao giờ xuất hiện khi huấn luyện; có hạn mức theo lớp;
   tập test chỉ dùng cho số cuối, mọi lựa chọn đều làm trên val.
@@ -165,10 +173,12 @@ flowchart LR
 - **Bảng điểm và khuyến nghị:** `scorecard.py` đặt mọi cấu hình lên cùng các chỉ số và tìm mặt Pareto; `recommend.py` lọc theo yêu cầu
   triển khai (có tin máy chủ không, số client trung thực, ngân sách ε, băng thông, đơn vị bảo vệ, ưu tiên) rồi chọn trên mặt đó. Các kịch
   bản IoT mẫu nằm trong `results/reports/recommend.md`.
-- **Trang tương tác:** `explorer.py` đọc các lần chạy đã ghi, giữ số đếm, tỷ lệ và điểm số trong `results/explorer.json`, rồi đưa chúng vào
-  mẫu `explorer_page.html`; kết quả là `docs/index.html`, một file không cần server, không cần mạng.
-  `aggregate` kết thúc bằng bước này: nếu mã băm của các file chạy và điểm số đứng sau trang đã đổi, trang được dựng lại.
-  `explorer_svg.py` vẽ hai hình của README (`docs/how_it_works.svg`, `docs/pipeline.svg`, và `.vi.svg`) từ cùng JSON, cùng lúc đó.
+- **Trang tương tác:**
+  - `explorer.py` đọc các lần chạy đã ghi, giữ số đếm, tỷ lệ và điểm số trong `results/explorer.json`, rồi đưa chúng vào mẫu `explorer_page.html`; kết
+    quả là `docs/index.html`, một file không cần server, không cần mạng.
+  - `aggregate` kết thúc bằng bước này: nếu mã băm của các file chạy và điểm số đứng sau trang đã đổi, trang được dựng lại.
+  - `explorer_svg.py` vẽ hai hình của README (`docs/how_it_works.svg`, `docs/pipeline.svg`, và `.vi.svg`) từ cùng JSON, cùng lúc
+    đó.
 - **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`); `package.py` ghi
   `results/repro/` (pip freeze, cấu hình, môi trường, SHA-256 của kết quả).
 
@@ -210,6 +220,7 @@ src/ppfeddata/
   mia_model.py, mia_marginal.py         tấn công suy luận thành viên lên mô hình công bố
   aggregate.py, interpret.py, interpret_report.py, limitations.py   kết quả -> báo cáo
   scorecard.py, recommend.py            bảng điểm và hướng dẫn theo yêu cầu
+  md_layout.py           cách trình bày mọi báo cáo tự sinh (đoạn ngắn, gạch đầu dòng, giá trị trong bảng không gãy)
   readme_gen.py, demo_lib.py, acceptance.py, package.py             bàn giao
   explorer.py, explorer_page.html       trang tương tác docs/index.html, dựng từ các lần chạy đã ghi (C.19)
   explorer_svg.py                       hai hình của README, từ cùng dữ liệu (C.19)

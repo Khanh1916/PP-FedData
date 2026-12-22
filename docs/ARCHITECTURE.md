@@ -8,10 +8,13 @@ here to understand or change the code. Names such as B3, M1, MGs, TSTR are expla
 
 ## 1. What the system does
 
-IoT / MQTT gateways each see part of the network traffic. They want a shared intrusion-detection system (IDS), but they cannot pool
-their raw packets. PP-FedData lets them build a **synthetic dataset together** instead: every gateway contributes only noisy, aggregated
-statistics, and the IDS is trained on data sampled from those statistics. The repository contains the framework, the full experimental
-study that evaluates it, and the tools that turn the study into a report, a configuration guide and a demo.
+IoT / MQTT gateways each see part of the network traffic. They want a shared intrusion-detection system (IDS), but they cannot pool their raw packets.
+
+PP-FedData lets them build a **synthetic dataset together** instead: every gateway contributes only noisy, aggregated statistics, and the IDS is
+trained on data sampled from those statistics.
+
+The repository contains the framework, the full experimental study that evaluates it, and the tools that turn the study into a report, a configuration
+guide and a demo.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"fontSize": "16px", "primaryColor": "#50295c", "primaryTextColor": "#fdf6fb", "primaryBorderColor": "#50295c", "lineColor": "#a076ab", "clusterBkg": "#2b1432", "clusterBorder": "#2b1432", "titleColor": "#fdf6fb", "edgeLabelBackground": "#1b0a20", "textColor": "#fdf6fb", "useGradient": false, "dropShadow": "none"}}}%%
@@ -31,10 +34,13 @@ flowchart LR
   ids --> op["operator / analyst"]
 ```
 
-**Threat model.** The server follows the protocol but may look at everything it receives. Secure aggregation hides each gateway's
-contribution from it; differential privacy (DP) bounds what the released result (tables, synthetic data, model) reveals about any one
-record. By default every gateway is assumed to add its share of the noise; the epsilon that holds when only h gateways do is reported, and
-the noise can be calibrated for a minimum number t of honest gateways.
+**Threat model.**
+
+- The server follows the protocol but may look at everything it receives.
+- Secure aggregation hides each gateway's contribution from it; differential privacy (DP) bounds what the released result (tables, synthetic data,
+  model) reveals about any one record.
+- By default every gateway is assumed to add its share of the noise; the epsilon that holds when only h gateways do is reported, and the noise can be
+  calibrated for a minimum number t of honest gateways.
 
 ## 2. Two generator routes
 
@@ -71,10 +77,11 @@ sequenceDiagram
   end
 ```
 
-The privacy budget is split over the three releases (`split` in `configs/best_marginal.yaml`). Accounting: zCDP for Gaussian noise,
-Rényi DP for Skellam noise (Agarwal, Kairouz, Liu 2021), converted to (ε, δ) with δ = 1e-5. Post-processing of released tables costs no ε.
-Group-level options (`group_dp.py`): a TCP stream or a capture is the protected unit, held by one client and capped at m rows, so the
-sensitivity grows by m. Threshold option: each client adds 1/t of the variance, so ε holds with any t honest clients.
+The privacy budget is split over the three releases (`split` in `configs/best_marginal.yaml`). Accounting: zCDP for Gaussian noise, Rényi DP for
+Skellam noise (Agarwal, Kairouz, Liu 2021), converted to (ε, δ) with δ = 1e-5. Post-processing of released tables costs no ε.
+
+Group-level options (`group_dp.py`): a TCP stream or a capture is the protected unit, held by one client and capped at m rows, so the sensitivity
+grows by m. Threshold option: each client adds 1/t of the variance, so ε holds with any t honest clients.
 
 ## 3. Pipeline, stage by stage
 
@@ -112,13 +119,14 @@ flowchart TB
 
 - **Source:** the DoS-DDoS-MQTT-IoT dataset (39.0 million packet rows in use, about 12 GB of CSV), not in the repository. Its path is
   set in `configs/local.yaml` or `PPFEDDATA_RAW_ROOT`.
-- **Provenance:** the attack rows are the authors' CSV from the Kaggle release, used as published; the release has the Normal traffic only
-  as PCAP, so `extract-normal` (`data/normal_extract.py`) exports it with the script `tools/extract_normal_pcap.py` and the two settings of
-  the authors' export (two-pass dissection, a display filter on the packets sent to the broker) into the same 33 columns.
-  `check-extraction` (`data/extraction_check.py`) checks the files against the release, the procedure against the authors' CSV on the
-  attack PCAP (with these settings: the same frames in 48 of 48 captures) and the Normal extraction against a full extraction of the same
-  PCAP. The first study used a one-pass extraction of every packet; round R re-ran the study on the new one. Details and numbers:
-  `results/reports/data_provenance.md`, README section "Where the data come from".
+- **Provenance:**
+  - the attack rows are the authors' CSV from the Kaggle release, used as published; the release has the Normal traffic only as PCAP, so
+    `extract-normal` (`data/normal_extract.py`) exports it with the script `tools/extract_normal_pcap.py` and the two settings of the authors' export
+    (two-pass dissection, a display filter on the packets sent to the broker) into the same 33 columns.
+  - `check-extraction` (`data/extraction_check.py`) checks the files against the release, the procedure against the authors' CSV on the attack PCAP
+    (with these settings: the same frames in 48 of 48 captures) and the Normal extraction against a full extraction of the same PCAP.
+  - The first study used a one-pass extraction of every packet; round R re-ran the study on the new one.
+  - Details and numbers: `results/reports/data_provenance.md`, README section "Where the data come from".
 - **Unit:** one row = one packet; 6 classes (NORMAL, BCF, DELAYED, SYN, INVALID, WILL); an 11-class mode separates DoS and DDoS.
 - **Split:** train / val / test by **capture group**, so test groups are never seen in training; quotas per class; the test split is used
   only for final numbers, every choice is made on validation.
@@ -165,10 +173,12 @@ flowchart LR
 - **Scorecard and recommendation:** `scorecard.py` puts every configuration on the same metrics and finds the Pareto front;
   `recommend.py` filters it by a deployment requirement (server trusted or not, honest clients, ε budget, bandwidth, privacy unit,
   priority) and picks from the front. The example IoT scenarios are listed in `results/reports/recommend.md`.
-- **Interactive page:** `explorer.py` reads the recorded runs, keeps counts, shares and scores in `results/explorer.json`, and puts them into the
-  template `explorer_page.html`; the result, `docs/index.html`, is one file that needs no server and no network.
-  `aggregate` ends with this step: if a hash of the run files and scores behind the page changed, the page is built again.
-  `explorer_svg.py` draws the two pictures of the READMEs (`docs/how_it_works.svg`, `docs/pipeline.svg`, and `.vi.svg`) from the same JSON at the same time.
+- **Interactive page:**
+  - `explorer.py` reads the recorded runs, keeps counts, shares and scores in `results/explorer.json`, and puts them into the template
+    `explorer_page.html`; the result, `docs/index.html`, is one file that needs no server and no network.
+  - `aggregate` ends with this step: if a hash of the run files and scores behind the page changed, the page is built again.
+  - `explorer_svg.py` draws the two pictures of the READMEs (`docs/how_it_works.svg`, `docs/pipeline.svg`, and `.vi.svg`) from the same JSON at the
+    same time.
 - **Acceptance and reproducibility:** `acceptance.py` checks the spec's Definition of Done against the files (`dod_checklist.md`);
   `package.py` writes `results/repro/` (pip freeze, configs, environment, SHA-256 of the results).
 
@@ -210,6 +220,7 @@ src/ppfeddata/
   mia_model.py, mia_marginal.py         membership attacks on released models
   aggregate.py, interpret.py, interpret_report.py, limitations.py   results -> report
   scorecard.py, recommend.py            scorecard and per-requirement guide
+  md_layout.py           layout of every generated report (short paragraphs, lists, whole table values)
   readme_gen.py, demo_lib.py, acceptance.py, package.py             delivery
   explorer.py, explorer_page.html       interactive page docs/index.html, built from recorded runs (C.19)
   explorer_svg.py                       the two pictures of the READMEs, from the same data (C.19)

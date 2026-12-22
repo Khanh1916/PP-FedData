@@ -20,6 +20,7 @@ from ppfeddata.eval.runs import RunLedger, artifacts_dir, load_predictions, run_
 from ppfeddata.eval.stats import paired_bootstrap_diff
 from ppfeddata.fl import core
 from ppfeddata.fl.run import run_fl
+from ppfeddata.md_layout import save_report
 from ppfeddata.models.b2 import PROTOCOLS, evaluate_generator, method_name
 from ppfeddata.models.cvae import build_layout
 from ppfeddata.partition import label_table, load_partition, partition_path, plot_heatmap
@@ -294,7 +295,7 @@ def write_b3_report(cfg: dict[str, Any], out: str | Path | None = None,
         L += [f"![convergence]({(Path('../figures') / fig.name).as_posix()})", ""]          # forward slashes: GitHub does not read ..\figures
     L += ["## Gate Phase 8 checks", ""] + [f"- {k}: {'OK' if v else 'FAIL'}" for k, v in gate.items()] + [""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return gate
 
 

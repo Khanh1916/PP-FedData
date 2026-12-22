@@ -345,8 +345,10 @@ def _answer(R: dict[str, Any] | None, cfg: dict[str, Any], head: str) -> str | N
     if not R:
         return None
     from ppfeddata.interpret_report import answers
+    from ppfeddata.md_layout import split_text
 
-    return next((a for a in answers(R, cfg) if a.startswith(head)), None)
+    a = next((a for a in answers(R, cfg) if a.startswith(head)), None)
+    return "\n".join(split_text(a)) if a else None
 
 
 def why_cvae_note(R: dict[str, Any] | None, cfg: dict[str, Any]) -> str | None:

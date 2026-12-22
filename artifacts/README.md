@@ -19,7 +19,7 @@ One directory per run, named by its run id (`eval/runs.py`, `run_id`): the confi
 | Kind of run | Examples | Files |
 |---|---|---|
 | CVAE trained centrally (B2) | `B2_0` | `model.pt`, `synthetic.npz` (the synthetic set that was evaluated), `fidelity_privacy.json` |
-| CVAE trained by Flower (B3, M1, M2, M3 and their tuned variants, A1, O1 search trials) | `B3_0`, `M1d-t18-eps5_0`, `O1-eps5-t12_0` | `spec.json` (settings of the run), `fl.log`, `rounds.jsonl` (one line per round: training loss, seconds per round and per client, bytes, peak memory, optimiser steps per client; validation loss), `ckpt/` (the two newest checkpoints and `latest.json`, used to resume), `final_state.pt`; generators that were evaluated add `synthetic.npz` and `fidelity_privacy.json`; DP runs add `dp_stats.json` (the residual statistics); SecAgg+ runs add `secagg_rounds.jsonl` and `clip_check_c<k>.jsonl` (one per client) |
+| CVAE trained by Flower (B3, M1, M2, M3 and their tuned variants, A1, O1 search trials) | `B3_0`, `M1d-t18-eps5_0`, `O1-eps5-t12_0` | `spec.json` (settings of the run), `fl.log`, `rounds.jsonl` (one line per round: training loss, seconds per round and per client, bytes, peak memory, optimiser steps per client; validation loss), `ckpt/` (the two newest checkpoints and `latest.json`, used to resume), `final_state.pt`;<br><br>generators that were evaluated add `synthetic.npz` and `fidelity_privacy.json`; DP runs add `dp_stats.json` (the residual statistics); SecAgg+ runs add `secagg_rounds.jsonl` and `clip_check_c<k>.jsonl` (one per client) |
 | FedDP-Marginal through Flower (MGs, MGr with SecAgg+; MGp without) | `MGs-eps5_0`, `MGp-nodp_0` | `spec.json`, `fl.log`, `mg_rounds.jsonl` (bytes and seconds of each release, check of the aggregate), `mg_model.pkl`, `client<k>_<stage>.npy` (each client's vector, written off-protocol only to check that the aggregate equals their exact sum), `synthetic.npz`, `fidelity_privacy.json` |
 | FedDP-Marginal simulated in process (MGd, MGl, MGb) | `MGd-eps5_0` | `synthetic.npz`, `fidelity_privacy.json` |
 | Classifier runs (TSTR, TAug, TAugR, B0, B1, the federated classifiers) | `B3-TSTR-rf_0`, `B0-rf_0`, `FedMLPcwT-mlp_0` | `meta.json`, `preds/test.npz` and `preds/val.npz` (predicted class and probabilities), which the paired bootstrap of the report reads |
@@ -51,7 +51,8 @@ One directory per run, named by its run id (`eval/runs.py`, `run_id`): the confi
 
 ## Resuming and running again
 
-The commands resume: a run already in `results/runs.csv` is skipped, an interrupted Flower run continues from `ckpt/latest.json`, and
-the Optuna studies continue from their `.db`. To run something again, use `--no-resume` where the command has it (`baseline`, `b2`,
-`b3`, `m1`, `m2`, `m3`, `secagg-check`, `run`). Deleting this folder loses the models and predictions but not the committed results;
-`aggregate` then needs the experiments to be run again.
+The commands resume: a run already in `results/runs.csv` is skipped, an interrupted Flower run continues from `ckpt/latest.json`, and the Optuna
+studies continue from their `.db`. To run something again, use `--no-resume` where the command has it (`baseline`, `b2`, `b3`, `m1`, `m2`, `m3`,
+`secagg-check`, `run`).
+
+Deleting this folder loses the models and predictions but not the committed results; `aggregate` then needs the experiments to be run again.

@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from ppfeddata import limitations as lim
+from ppfeddata.md_layout import save_report
 
 ROOT = Path(__file__).resolve().parents[2]
 PHASE_TESTS = {0: ["test_seed.py", "test_config.py"], 1: ["test_inventory.py"], 2: ["test_harmonize.py"], 3: ["test_split_sample.py"], 4: ["test_preprocess.py"], 5: ["test_leakage.py"],
@@ -306,5 +307,5 @@ def write_report(cfg: dict[str, Any], regenerate: bool = True, out: str | Path |
     items = run_all(cfg, regenerate, root)
     p = Path(out) if out else Path(cfg["compute"]["runs_csv"]).parent / "reports" / "dod_checklist.md"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(render(items, cfg), encoding="utf-8")
+    save_report(p, render(items, cfg))
     return p, items

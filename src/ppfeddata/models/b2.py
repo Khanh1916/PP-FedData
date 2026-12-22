@@ -24,6 +24,7 @@ from ppfeddata.eval.privacy import positive_control, privacy_report
 from ppfeddata.eval.runs import RunLedger, artifacts_dir, load_predictions, run_id, runs_csv_path, save_predictions
 from ppfeddata.eval.stats import paired_bootstrap_diff
 from ppfeddata.eval.utility import build_train_set, compute_metrics, full_proba, make_classifier
+from ppfeddata.md_layout import save_report
 from ppfeddata.models.cvae import build_layout
 from ppfeddata.models.generate import gen_stats_from_cfg, generate
 from ppfeddata.models.train import train_cvae
@@ -290,6 +291,6 @@ def write_b2_report(cfg: dict[str, Any], out: str | Path = "./results/reports/b2
           f"- DCR ratio > {th['dcr_ratio_min']}: " + ", ".join(f"seed {s} {'OK' if v else 'FAIL'}" for s, v in gate["dcr_ok"].items()),
           f"- all seeds present ({cfg['seeds']}): " + ("OK" if seeds == sorted(cfg["seeds"]) else "FAIL"), ""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     gate["positive_control_ok"] = pc_ok
     return gate

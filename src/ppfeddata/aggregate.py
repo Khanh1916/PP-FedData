@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from ppfeddata.eval.runs import RunLedger, artifacts_dir, run_id, runs_csv_path
+from ppfeddata.md_layout import turned, save_report
 
 logger = logging.getLogger("ppfeddata.aggregate")
 
@@ -583,6 +584,7 @@ def write_final_report(cfg: dict[str, Any], summ: pd.DataFrame, df: pd.DataFrame
         n = e["cfgs"].get(("TRTR", "rf") if e["color"] == "baseline" else ("TAug", "rf"))
         if n:
             rows.append({"configuration": e["label"], **{c: ms(summ, n, f"recall_{c}", 3) for c in classes}})
+    rows = [{k: v for k, v in r.items() if any(x[k] != "n/a" for x in rows)} for r in rows]      # the ledger also has the columns of the 11-class side runs: empty here
     L += ["All classes:", "", _table(rows), ""]
 
     # ---- privacy
@@ -671,7 +673,7 @@ def write_final_report(cfg: dict[str, Any], summ: pd.DataFrame, df: pd.DataFrame
               "the same hyper-parameters, no DP, no SecAgg). Every seed draws its own partition, so the spread over seeds includes the partition draw. "
               "Macro-F1 on the real test split.", "", _table(rows), "",
               "Generator and training side of the same runs. alpha changes more than the label mix: with a skewed split the clients also differ in size, and a larger client "
-              "takes more optimiser steps and carries more FedAvg weight (SPEC_DEVIATIONS 8.6), so the effective number of steps per round differs between rows.", "", _table(rows2), ""]
+              "takes more optimiser steps and carries more FedAvg weight (SPEC_DEVIATIONS 8.6), so the effective number of steps per round differs between the columns.", "", _table(turned(rows2)), ""]
 
     sens = (interp or {}).get("sensitivity")
     if sens and sens.get("worlds"):
@@ -696,7 +698,7 @@ def write_final_report(cfg: dict[str, Any], summ: pd.DataFrame, df: pd.DataFrame
           "`results/runs.csv` (ledger), `results/summary.csv`, `results/interpretation.json` (section 9), `artifacts/<run>/preds/test.npz` (test predictions), `artifacts/<run>/rounds.jsonl` (round logs), `results/manifests/split_manifest_<mode>.json` and `feature_schema.json` (section 10), `configs/default.yaml`, `configs/best_cvae.yaml`, `configs/best_cvae_dp.yaml`, "
           "the phase reports in `results/reports/` (g3_baseline, b2_cvae, b3_fl, m1_dp, m1_dp_tuned, m2_m3_secagg, g4_trial), for section 9.13, `results/compare_published.json` and `configs/published_results.yaml`, and, for section 9.14, `results/split_check.json`.", ""]
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return out
 
 

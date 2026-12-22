@@ -9,6 +9,7 @@ import math
 from typing import Any
 
 from ppfeddata.interpret import CLFS, MIA_CHANCE_BAND, PRIMARY, PROTOS
+from ppfeddata.md_layout import turned
 
 WORD = {"better": "better", "worse": "worse", "none": "no effect"}
 SHORT = {"better": "better", "worse": "worse", "none": "="}
@@ -704,7 +705,7 @@ def _fed_distributed(R: dict[str, Any]) -> list[str]:
          "MLP gets the noise split too: DP-FedSGD, one gradient step per round, every client clips the gradient of each sampled row, sums them and adds its share 1/K of the Gaussian "
          "noise; SecAgg+ returns only the sum (emulated in process with its quantisation), which is the noise of central DP-SGD (accounting: RDP of the subsampled Gaussian, delta "
          f"{D['delta']:g}). As for FedDP-Marginal, the setting is chosen on validation at every epsilon, seed 0 ({grid}; {'/'.join(map(str, n_trials)) or '?'} trials per epsilon, "
-         f"{tun.get('epochs')} passes over the data; the cosine schedule decays the learning rate to 0). Each row is compared with TSTR-MLP of FedDP-Marginal at the same epsilon (the "
+         f"{tun.get('epochs')} passes over the data; the cosine schedule decays the learning rate to 0). Each epsilon is compared with TSTR-MLP of FedDP-Marginal at the same epsilon (the "
          "framework configuration; MGd, its Gaussian noise split simulated in process, the same mechanism family as here) and with the direct classifier with DP at each client "
          "(tuned at epsilon 5 only, so that column mixes the noise split with the tuning).", ""]
     rows = []
@@ -720,7 +721,7 @@ def _fed_distributed(R: dict[str, Any]) -> list[str]:
             row[head] = f"{r['macro_f1_mean']:.3f}" if r else "-"
             row[f"direct minus {role} [95% CI]"] = f"{x['macro_f1']['delta']:+.3f} [{x['macro_f1']['lo']:+.3f}, {x['macro_f1']['hi']:+.3f}] {WORD[x['macro_f1']['effect']]}" if x else "-"
         rows.append(row)
-    L += [_table(rows), ""]
+    L += [_table(turned(rows)), ""]
     fw, mgd, loc = _dist_counts(D, "framework"), _dist_counts(D, "MGd"), _dist_counts(D, "local DP")
     mg_bytes = [r["bytes_total"] for lab, c in cmpx.items() if (r := refs.get((c.get("framework") or {}).get("against"))) and r.get("bytes_total")]
     rounds = sorted({cl[lab]["dp"]["rounds"] for lab in cmpx})

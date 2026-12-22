@@ -29,6 +29,7 @@ import pandas as pd
 import yaml
 
 from ppfeddata.eval.runs import RunLedger, artifacts_dir, run_id, runs_csv_path
+from ppfeddata.md_layout import save_report
 from ppfeddata.models.b2 import PROTOCOLS, method_name
 
 logger = logging.getLogger("ppfeddata.run_experiment")
@@ -448,5 +449,5 @@ def write_trial_report(cfg: dict[str, Any], session: dict[str, Any], exps: list[
           "and have no runner yet; their cost has not been measured.",
           "3. **Compute budget** (`compute.budget_hours` is not set): the orchestrator runs extensions last and prints the estimate before starting.", ""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return {"n_rows_compared": int(len(cmp_)), "n_identical": int(cmp_["identical"].sum()) if len(cmp_) and "identical" in cmp_ else 0, "n_failed": len(bad)}

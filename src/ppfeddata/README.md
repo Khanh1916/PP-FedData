@@ -80,7 +80,7 @@ together: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). The modules are li
 | `tune_marginal.py` | settings of FedDP-Marginal chosen on validation (3 seeds), final runs, options and post-processing (`tune-marginal`); `framework_name`: the framework's configuration at each epsilon |
 | `privacy_units.py` | group-level DP and honest-client threshold (`privacy-units`) |
 | `mg_nodp.py` | FedDP-Marginal without DP, through SecAgg+ and in plain Flower rounds (`mg-nodp`, round Q1) |
-| `mg_select.py` | selection experiment (SPEC_DEVIATIONS C.2-C.13, `mg-select`): every number of FedDP-Marginal chosen on validation by a coordinate search with the one-standard-error rule, central or on noisy federated confusion matrices, or by the rule computed from Release 1 alone, in the pooled and the phase-0 encoding; the grid of epsilon, the hypotheses H1-H7, the checks, the plan and its counts; `test` and `report` on the points run when `select` has not built the grid (C.10), every test verdict also with the bootstrap over whole TCP streams; the report keeps the path of every search and draws validation macro-F1 against the bins (`results/figures/mg_select_bins.png`) |
+| `mg_select.py` | selection experiment (SPEC_DEVIATIONS C.2-C.13, `mg-select`): every number of FedDP-Marginal chosen on validation by a coordinate search with the one-standard-error rule, central or on noisy federated confusion matrices, or by the rule computed from Release 1 alone, in the pooled and the phase-0 encoding;<br><br>the grid of epsilon, the hypotheses H1-H7, the checks, the plan and its counts; `test` and `report` on the points run when `select` has not built the grid (C.10), every test verdict also with the bootstrap over whole TCP streams;<br><br>the report keeps the path of every search and draws validation macro-F1 against the bins (`results/figures/mg_select_bins.png`) |
 | `compare_published.py` | section 9.13: published results on this dataset, binary scores from saved predictions, effect of the split and of the identifier columns (`compare-published`) |
 | `split_check.py` | section 9.14: the real-data IDS with NORMAL and BCF redrawn by whole capture or by block of the same capture (`split-check`) |
 | `noise_signal.py` | SPEC_DEVIATIONS C.15: noise against signal of the two generator routes, from the run specifications, the partitions, the ledger and the pooled training split; trains nothing (`noise-signal`) |
@@ -101,6 +101,7 @@ together: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). The modules are li
 | `limitations.py` | the list of limitations shared by the report, the READMEs and the demo |
 | `scorecard.py` | every configuration on every metric, Pareto front (`scorecard`) |
 | `recommend.py` | configurations that meet a deployment requirement, example IoT scenarios (`recommend`) |
+| `md_layout.py` | the layout of every generated report: long paragraphs and lists split into short ones, table values kept on one line (`save_report`) |
 | `readme_gen.py` | the generated blocks of README.md and README.vi.md |
 
 ## Delivery and plumbing

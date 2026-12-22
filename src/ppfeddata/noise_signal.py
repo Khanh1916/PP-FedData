@@ -36,6 +36,8 @@ from typing import Any, Sequence
 import numpy as np
 import pandas as pd
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.noise_signal")
 
 # CVAE routes: the fixed route M1 at the three budgets, and the routes that the report compares at each budget (chosen on validation).
@@ -314,4 +316,4 @@ def write_report(path: Path, out: dict[str, Any]) -> None:
         L.append("")
     L += ["## Approximations", ""] + [f"- {a}" for a in out["approximations"]] + [""]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(L), encoding="utf-8")
+    save_report(path, "\n".join(L))

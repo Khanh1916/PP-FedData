@@ -35,11 +35,13 @@ python -m pytest -q tests/test_marginal.py   # one file
 - Python 3.10 or newer; the runs used Python 3.13 on Windows. If the packages sit in the user site-packages (no virtual
   environment), do not run Python with `-I`: isolated mode hides them and `import numpy` fails.
 - Some tests start real Flower simulations with Ray. On Windows a Ray worker can hang (progress stops, CPU idle): stop and rerun.
-- `python -m ppfeddata.cli aggregate` takes about 75 s and is deterministic. It rewrites `results/summary.csv`, the figures,
-  `results/reports/final_report.md`, `results/interpretation.json` and the generated blocks of both READMEs. If the data behind the
-  interactive page changed, it also rebuilds `results/explorer.json` and `docs/index.html` (about 20 s more). Never edit `docs/index.html`:
-  its template is `src/ppfeddata/explorer_page.html`, and `explorer --render-only` puts the data into it. The same step draws the
-  pictures of the READMEs, `docs/how_it_works.svg`, `docs/pipeline.svg` and their `.vi.svg` (code: `src/ppfeddata/explorer_svg.py`); do not edit these by hand either.
+- `python -m ppfeddata.cli aggregate` takes about 75 s and is deterministic.
+  - It rewrites `results/summary.csv`, the figures, `results/reports/final_report.md`, `results/interpretation.json` and the generated blocks of both
+    READMEs.
+  - If the data behind the interactive page changed, it also rebuilds `results/explorer.json` and `docs/index.html` (about 20 s more).
+  - Never edit `docs/index.html`: its template is `src/ppfeddata/explorer_page.html`, and `explorer --render-only` puts the data into it.
+  - The same step draws the pictures of the READMEs, `docs/how_it_works.svg`, `docs/pipeline.svg` and their `.vi.svg` (code:
+    `src/ppfeddata/explorer_svg.py`); do not edit these by hand either.
 - `python -m ppfeddata.cli accept` checks the Definition of Done against the files (exit 1 if a row fails).
 - Experiment runs, searches and the full test suite are long: start them in the background from the beginning, do not move a
   foreground job to the background (that killed the Ray workers once), and do not run other heavy work during timed runs.
@@ -48,9 +50,10 @@ python -m pytest -q tests/test_marginal.py   # one file
 ## Data: never commit it
 
 - `.githooks/pre-commit` refuses data, run outputs, data or model file types, files over 5 MB and the local working folders.
-  Turn it on once per clone with `git config core.hooksPath .githooks`. Never bypass it with `git commit --no-verify` unless a
-  person has looked at the refused file and said so. `tests/test_repo_hygiene.py` runs the same hook on every tracked file, so
-  `python -m pytest` catches a forbidden file even on a clone where the hook is off. Change the rules in the hook only.
+  - Turn it on once per clone with `git config core.hooksPath .githooks`.
+  - Never bypass it with `git commit --no-verify` unless a person has looked at the refused file and said so.
+  - `tests/test_repo_hygiene.py` runs the same hook on every tracked file, so `python -m pytest` catches a forbidden file even on a clone where the
+    hook is off. Change the rules in the hook only.
 - The raw data (about 12 GB of CSV) are not in the repository and must never be. The path goes in `configs/local.yaml`
   (git-ignored) or in the environment variable `PPFEDDATA_RAW_ROOT`.
 - `data/`, `artifacts/`, `data_v1/`, `artifacts_v1/`, `results/runs.csv` and the CSV/JSON intermediates are git-ignored on purpose.
@@ -69,16 +72,21 @@ python -m pytest -q tests/test_marginal.py   # one file
 
 ## Documentation rules
 
-- Bilingual pairs mirror each other line by line (same headings, same table rows, same row codes): `README.md` /
-  `README.vi.md`, `docs/ARCHITECTURE.md` / `.vi.md`, the spec / `.vi.md`, `docs/SPEC_DEVIATIONS.md` / `.vi.md`. A change to one
-  goes into the other in the same edit. Status words map as: ĐÃ DUYỆT = APPROVED, TỰ QUYẾT = OWN CHOICE, ĐÃ GHI = RECORDED,
-  ĐÃ SỬA = FIXED, ĐÃ XỬ LÝ = HANDLED, ĐÃ ĐÓNG = CLOSED, ĐÃ QUYẾT = DECIDED, MỞ = OPEN.
+- Bilingual pairs mirror each other line by line (same headings, same table rows, same row codes): `README.md` / `README.vi.md`,
+  `docs/ARCHITECTURE.md` / `.vi.md`, the spec / `.vi.md`, `docs/SPEC_DEVIATIONS.md` / `.vi.md`.
+  - A change to one goes into the other in the same edit.
+  - Status words map as: ĐÃ DUYỆT = APPROVED, TỰ QUYẾT = OWN CHOICE, ĐÃ GHI = RECORDED, ĐÃ SỬA = FIXED, ĐÃ XỬ LÝ = HANDLED, ĐÃ ĐÓNG = CLOSED, ĐÃ
+    QUYẾT = DECIDED, MỞ = OPEN.
 - Every change of method, report fix or user decision gets a new row in BOTH deviation logs, same code, same position: at the
   end of the last phase section, or in a new phase section after it. The spec holds rules only, never results.
 - Code and reports cite the log by name and row code ("SPEC_DEVIATIONS R.13"), not by path.
 - This repository stands on its own: nothing in it points into the paper's repository (its paths, chapters, sections,
   scripts or files). The paper cites this repository, never the reverse; the ignore rules for its local folder are the
   only mention of it.
+- Write for easy reading: paragraphs of two or three sentences, one statement per bullet, no block of text over about four lines.
+  - A long decision in the deviation logs keeps its first sentence in the table (with a link) and has its full text, with the evidence, in a section
+    `#### <row code>` under that table, in both languages.
+  - Generated reports get this layout from `md_layout.py`: write them with `save_report`, never with `write_text`.
 - The folder READMEs must list every module, configuration file, test file and committed result; `tests/test_docs.py`
   fails otherwise. Add the line when you add a file.
 
@@ -88,11 +96,11 @@ python -m pytest -q tests/test_marginal.py   # one file
   If something blocks a stage, write `BLOCKERS.md` and stop.
 - Choices (hyper-parameters, configurations, routes) are made on validation, never on test.
 - Report limitations as they are (for example C2ST near 1.0, membership attacks at chance, tuning on non-private data).
-  Do not claim that synthetic data improve the IDS, that the attacks show a measured privacy benefit, or that the method is
-  novel. A claim about the literature needs sources that were actually read, and is bounded by the search behind it. Call
-  a search systematic only when its protocol, strings, run dates, criteria and counts per stage are recorded (searches A, B
-  and C of 2026-12-10 and 2026-12-11 are in `literature_search/`), and state what it did not reach
-  (sources not searched, full texts not read). A claim from any other search must say the search was not systematic.
+  - Do not claim that synthetic data improve the IDS, that the attacks show a measured privacy benefit, or that the method is novel.
+  - A claim about the literature needs sources that were actually read, and is bounded by the search behind it.
+  - Call a search systematic only when its protocol, strings, run dates, criteria and counts per stage are recorded (searches A, B and C of 2026-12-10
+    and 2026-12-11 are in `literature_search/`), and state what it did not reach (sources not searched, full texts not read). A claim from any other
+    search must say the search was not systematic.
 - When writing about the data, say the Normal PCAP was extracted with the authors' export settings; do not say the group
   "filtered" the data.
 
@@ -105,12 +113,13 @@ python -m pytest -q tests/test_marginal.py   # one file
   For Claude Code, `.claude/settings.json` enforces part of this (it asks before `git push` and before `--no-verify`, and
   turns off the commit attribution); personal settings go in `.claude/settings.local.json` and `CLAUDE.local.md`, which are
   git-ignored.
-- After a committed change to code or results, the reproducibility package follows the change: run
-  `python -m ppfeddata.cli package --no-update-lock` from a clean tree and commit `results/repro/` on its own. Always pass
-  `--no-update-lock`: without it the lock gets the versions installed now, which may differ from those of the runs (idna,
-  click and pillow already do, SPEC_DEVIATIONS R.14, C.22). Drop it only when the libraries were changed on purpose and the study was run
-  again with them. If `environment.json` records `git_dirty: true` (the command rewrites `pip_freeze.txt` first when the
-  installed libraries changed), commit that and run the command once more.
+- After a committed change to code or results, the reproducibility package follows the change: run `python -m ppfeddata.cli package --no-update-lock`
+  from a clean tree and commit `results/repro/` on its own.
+  - Always pass `--no-update-lock`: without it the lock gets the versions installed now, which may differ from those of the runs (idna, click and
+    pillow already do, SPEC_DEVIATIONS R.14, C.22).
+  - Drop it only when the libraries were changed on purpose and the study was run again with them.
+  - If `environment.json` records `git_dirty: true` (the command rewrites `pip_freeze.txt` first when the installed libraries changed), commit that
+    and run the command once more.
 - The maintainers write in Vietnamese: answer them in Vietnamese unless they ask otherwise. Repository files stay in the
   language of their pair (English `.md`, Vietnamese `.vi.md`).
 

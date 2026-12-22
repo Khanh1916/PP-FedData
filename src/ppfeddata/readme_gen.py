@@ -15,6 +15,7 @@ import pandas as pd
 
 from ppfeddata import limitations as lim
 from ppfeddata.interpret import PRIMARY
+from ppfeddata.md_layout import split_long
 
 README = Path(__file__).resolve().parents[2] / "README.md"
 README_VI = Path(__file__).resolve().parents[2] / "README.vi.md"
@@ -268,7 +269,7 @@ def results_block(R: dict[str, Any], cfg: dict[str, Any], lang: str = "en") -> s
         if parts:
             L += ["", T["refs"].format(parts="; ".join(parts))]
         L += ["", "</details>"]
-    return "\n".join(L)
+    return split_long("\n".join(L))
 
 
 def hardware(cfg: dict[str, Any]) -> str | None:
@@ -315,8 +316,8 @@ def libraries_block() -> str:
 
 
 def limitations_block(items: list[dict[str, str]]) -> str:
-    return "\n".join([f"<details><summary>{len(items)} limitations (the list of section 10 of the final report and of page 5 of the demo)</summary>", ""]
-                     + lim.render_md(items) + ["", "</details>"])
+    return split_long("\n".join([f"<details><summary>{len(items)} limitations (the list of section 10 of the final report and of page 5 of the demo)</summary>", ""]
+                                + lim.render_md(items) + ["", "</details>"]))
 
 
 def replace_block(text: str, name: str, body: str) -> str:

@@ -26,6 +26,8 @@ from typing import Any
 
 import numpy as np
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.ids_followup")
 
 def generators(cfg: dict[str, Any]) -> dict[str, str]:
@@ -172,7 +174,7 @@ def run(cfg: dict[str, Any], items: tuple[str, ...] = ("5", "6")) -> dict[str, A
     for item in items:                                                   # saved after each item
         out[f"item{item}"] = {"5": item5, "6": item6}[item](cfg)
         p.write_text(json.dumps(to_jsonable(out), indent=1), encoding="utf-8")
-        (res / "reports" / "ids_followup.md").write_text(render(out), encoding="utf-8")
+        save_report(res / "reports" / "ids_followup.md", render(out))
     return out
 
 

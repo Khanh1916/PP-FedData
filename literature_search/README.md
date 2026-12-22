@@ -8,10 +8,11 @@ The three searches behind the study's statements about prior work, each with its
 - **C:** published studies that train or test a detector on the DoS/DDoS-MQTT-IoT dataset (the works citing the dataset
   paper).
 
-All three follow one protocol, written before any record was screened. The searches ran on 2026-12-10 and 2026-12-11,
-screening and full-text reading followed on 2026-12-11, and the full texts obtained later by the team were read on
-2026-12-12. One reviewer screened and extracted every record. `flow_counts.md` gives the count at every stage, with the
-records whose full text could not be read; `protocol.md` logs the sources that could not be searched.
+All three follow one protocol, written before any record was screened. The searches ran on 2026-12-10 and 2026-12-11, screening and full-text reading
+followed on 2026-12-11, and the full texts obtained later by the team were read on 2026-12-12. One reviewer screened and extracted every record.
+
+`flow_counts.md` gives the count at every stage, with the records whose full text could not be read; `protocol.md` logs the sources that could not be
+searched.
 
 | File | What it holds |
 |---|---|

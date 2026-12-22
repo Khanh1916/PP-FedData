@@ -94,13 +94,13 @@ Logged in the order they were made. Counts are in `flow_counts.md`.
 3. Records without an abstract whose title alone shows a review, a dataset record or another field were excluded at the
    title stage (A and C), a deviation from step 3 of the common procedure.
 4. SpringerLink offers no abstract field in its advanced search: the strings of A were applied to the title field only.
-5. IEEE Xplore: on 2026-12-10 it refused scripted access (HTTP 420) and its search page returned an error in the
-   browser, so at first only the IEEE records indexed by OpenAlex were screened. On 2026-12-11 the search ran in the
-   team's Chrome browser, driven by the reviewer with the team's permission: all metadata, years 2022-2026, 560 results,
-   exported as RIS with abstracts in six files of at most 100 records (`ieee_ris/`, converted to `A_ieee.json`). The
-   records were added to `A_merged.json` without renumbering: 94 matched existing records by DOI, 466 are new
-   (A359-A824). Two IEEE book index pages share a title but not a DOI and were kept apart. No full text could be read on
-   IEEE Xplore: the browser has no subscription access, and OpenAlex lists all 15 IEEE papers sought as closed.
+5. IEEE Xplore: on 2026-12-10 it refused scripted access (HTTP 420) and its search page returned an error in the browser, so at first only the IEEE
+   records indexed by OpenAlex were screened.
+   - On 2026-12-11 the search ran in the team's Chrome browser, driven by the reviewer with the team's permission: all metadata, years 2022-2026, 560
+     results, exported as RIS with abstracts in six files of at most 100 records (`ieee_ris/`, converted to `A_ieee.json`).
+   - The records were added to `A_merged.json` without renumbering: 94 matched existing records by DOI, 466 are new (A359-A824).
+   - Two IEEE book index pages share a title but not a DOI and were kept apart.
+   - No full text could be read on IEEE Xplore: the browser has no subscription access, and OpenAlex lists all 15 IEEE papers sought as closed.
 6. ACM Digital Library was not searched for B (automated access refused); ACM records come from OpenAlex.
 7. Semantic Scholar was not used for C (constant HTTP 429): C uses OpenAlex only.
 8. Other sources: the study of Salim (2025) in A, cited by the earlier review and missed by OpenAlex, arXiv and SpringerLink because it
@@ -114,24 +114,27 @@ Logged in the order they were made. Counts are in `flow_counts.md`.
 10. A full text behind a CAPTCHA, a login page or a closed access is counted as not read; no CAPTCHA was solved.
 11. Full texts read earlier by the team (first author and year: Yao 2024, He 2023, Jiao 2025, Hamouda 2024, Salim 2025, Maddock 2024,
     Pentyala 2024, Zhang 2026, Parra 2026) were not re-read; their extraction comes from that reading.
-12. Title and abstract screening of the 466 new IEEE Xplore records (2026-12-11, `A_screen_ta_ieee.json`): IEEE Xplore
-    also searches its index terms, so 462 of them lack one of the concepts F, I or G in title and abstract. Keyword rules
-    sorted them (field `bucket`): the 180 records with no abstract, a review-like title or abstract, all three concepts,
-    or a near term (collaborative or distributed learning; generate, autoencoder, SMOTE, LLM, transformer, GAN or VAE
-    inside a name; intrusion, attack, anomaly or threat detection, malware, DoS) were read; the other 286 got the code of
-    the first criterion that their title and abstract do not show (R2 no federated learning, R3 no generative model,
-    R4 no intrusion or attack detection, R1 book index pages without abstract). Five rule codes were changed after the
-    titles and abstracts were checked (A508, A612, A618, A643, A775). A retraction notice (A391) is excluded with R1.
+12. Title and abstract screening of the 466 new IEEE Xplore records (2026-12-11, `A_screen_ta_ieee.json`): IEEE Xplore also searches its index terms,
+    so 462 of them lack one of the concepts F, I or G in title and abstract.
+    - Keyword rules sorted them (field `bucket`):
+      - the 180 records with no abstract,
+      - a review-like title or abstract,
+      - all three concepts,
+      - or a near term (collaborative or distributed learning; generate, autoencoder, SMOTE, LLM, transformer, GAN or VAE inside a name; intrusion,
+        attack, anomaly or threat detection, malware, DoS) were read; the other 286 got the code of the first criterion that their title and abstract
+        do not show (R2 no federated learning, R3 no generative model, R4 no intrusion or attack detection, R1 book index pages without abstract).
+    - Five rule codes were changed after the titles and abstracts were checked (A508, A612, A618, A643, A775). A retraction notice (A391) is excluded
+      with R1.
 13. A158 is open access (OpenAlex: gold), but ScienceDirect showed a CAPTCHA again on 2026-12-11; it was not solved and
     the full text stays not read. The scripts that produced the merged list, the screening codes and the extraction
     table are in `scripts/`.
-14. Full texts supplied by the team (2026-12-12): the team obtained 38 PDFs of records whose full text had not been
-    read (folder outside this repository, not committed) and they were read in full with pdftotext. A: A007, A010,
-    A038, A075, A111, A123, A128, A158 and A382; A128 and A158 are excluded with R3 at full text, because neither paper
-    says that the clients train the generator (the same reading as A114). B: B003 (the authors' preprint of the TDSC
-    paper, same authors and title), B019 and B032; B032 is excluded with RB2 (it releases contingency tables by
-    randomised response for independence tests and generates no synthetic records). The file supplied for B007 is
-    another paper with the same title (IJPREMS 2025, doi 10.58257/IJPREMS42857), so B007 stays not read. C: 25 records;
-    11 use the dataset, 14 name it only in related work, a table or the reference list, or cite the dataset paper for
-    another dataset (C010 for MQTTset, C054 for a Kaggle MQTT dataset, C061 for MQTT-IoT-IDS2020); these are excluded
-    with RC2. C066 reports the same scores as C022 (same three authors).
+14. Full texts supplied by the team (2026-12-12): the team obtained 38 PDFs of records whose full text had not been read (folder outside this
+    repository, not committed) and they were read in full with pdftotext.
+    - A: A007, A010, A038, A075, A111, A123, A128, A158 and A382; A128 and A158 are excluded with R3 at full text, because neither paper says that the
+      clients train the generator (the same reading as A114).
+    - B: B003 (the authors' preprint of the TDSC paper, same authors and title), B019 and B032; B032 is excluded with RB2 (it releases contingency
+      tables by randomised response for independence tests and generates no synthetic records).
+    - The file supplied for B007 is another paper with the same title (IJPREMS 2025, doi 10.58257/IJPREMS42857), so B007 stays not read.
+    - C: 25 records; 11 use the dataset, 14 name it only in related work, a table or the reference list, or cite the dataset paper for another dataset
+      (C010 for MQTTset, C054 for a Kaggle MQTT dataset, C061 for MQTT-IoT-IDS2020); these are excluded with RC2. C066 reports the same scores as C022
+      (same three authors).

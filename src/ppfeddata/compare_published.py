@@ -19,6 +19,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.compare_published")
 
 PUBLISHED = Path("./configs/published_results.yaml")
@@ -227,4 +229,4 @@ def write_report(cfg: dict[str, Any], out: dict[str, Any], pub: dict[str, Any]) 
           f"{se['excluded_full_text']} at full text, and {se['unresolved']} remain undecided because their full texts could not be read. The decision on each record, with its reason, is in "
           "`literature_search/C_screen_ta.txt` (title and abstract) and `literature_search/C_fulltext.csv` (full text); `literature_search/flow_counts.md` gives the counts per stage."]
     res = Path(cfg["compute"]["runs_csv"]).parent
-    (res / "reports" / "compare_published.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    save_report(res / "reports" / "compare_published.md", "\n".join(L) + "\n")

@@ -19,6 +19,8 @@ from typing import Any
 import numpy as np
 import yaml
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.privacy_units")
 
 CAPS = {"stream": [1, 2, 4], "capture": [25, 50, 100]}
@@ -154,7 +156,7 @@ def report(cfg: dict[str, Any]) -> dict[str, Any]:
                 out["thresholds"].append({**r, "t": t, "eps_all_honest": float(g["dp_eps_all_honest"].mean())})
     res = Path(cfg["compute"]["runs_csv"]).parent
     (res / "privacy_units.json").write_text(json.dumps(to_jsonable(out), indent=1), encoding="utf-8")
-    (res / "reports" / "privacy_units.md").write_text(render(out), encoding="utf-8")
+    save_report(res / "reports" / "privacy_units.md", render(out))
     return out
 
 

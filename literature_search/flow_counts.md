@@ -1,10 +1,11 @@
 # Flow counts of the literature search
 
-Protocol: `protocol.md` (written before screening, changes logged at its end). One reviewer screened and extracted.
-Searches run on 2026-12-10 (UTC; 2026-12-11 local time), IEEE Xplore on 2026-12-11; screening and full-text reading
-on 2026-12-11; full texts supplied by the team read on 2026-12-12 (protocol change 14).
-Every count below is computed from the files of this folder (`*_merged.json`, `*_screen_ta*`, `*_extraction.csv`,
-`C_fulltext.csv`), by the scripts in `scripts/`.
+Protocol: `protocol.md` (written before screening, changes logged at its end). One reviewer screened and extracted. Searches run on 2026-12-10 (UTC;
+2026-12-11 local time), IEEE Xplore on 2026-12-11; screening and full-text reading on 2026-12-11; full texts supplied by the team read on 2026-12-12
+(protocol change 14).
+
+Every count below is computed from the files of this folder (`*_merged.json`, `*_screen_ta*`, `*_extraction.csv`, `C_fulltext.csv`), by the scripts in
+`scripts/`.
 
 ## Search A: federated generative models for intrusion detection (2022-2026)
 
@@ -33,19 +34,23 @@ Every count below is computed from the files of this folder (`*_merged.json`, `*
 | of which coded from the abstract only | 78 | |
 | Unresolved (criterion still unclear, full text not sought or read) | 59 | A367 among them: DP named, full text closed |
 
-Coding of the 98 included studies (full text where read, abstract otherwise, `A_extraction.csv`):
-DP named 19, with a numeric budget 7: A007 eps 1 (local DP on the classifier updates), A010 eps 4 (discriminator
-gradients), A075 eps 0.1, 1 and 10 (diffusion-model weights; overall accuracy and FID per eps), A081 eps 3.4 (abstract
-only), A123 eps 6 (discriminator and classifier gradients), A127 eps 1.0 (downstream classifier), A153 eps 1.92 (all
-updates of a detector). A158 (eps 0.5 on the federated CNN) is excluded at full text.
-A cryptographic or ledger mechanism named 9. In the 14 read in full, one study applies a cryptographic protocol to
-generator updates: A382 (malware images) encrypts the local gradient updates of its WGAN-GP at each node with additive
-homomorphic encryption, without naming the scheme or the key holder, and reports a "FedGAN + DP" variant without a
-budget. A111 masks the detector gradients only (its GAN stays at each client and is not shared); A007 names secure
-aggregation only in a figure caption; A192 shares only downlink synthetic data; A099 and A058 use the word for
-integrity or a ledger; A017 encrypts V2X messages; A153 names encrypted updates without a scheme. A612 (not read) names
-AEAD encryption of UAV messages, not of model updates. None of the 14 splits DP noise across clients under secure
-aggregation. Generators: GAN family, VAE, diffusion, or not named; none is a marginal or graphical-model synthesizer.
+Coding of the 98 included studies (full text where read, abstract otherwise, `A_extraction.csv`): DP named 19, with a numeric budget 7: A007 eps 1
+(local DP on the classifier updates), A010 eps 4 (discriminator gradients), A075 eps 0.1, 1 and 10 (diffusion-model weights; overall accuracy and FID
+per eps), A081 eps 3.4 (abstract only), A123 eps 6 (discriminator and classifier gradients), A127 eps 1.0 (downstream classifier), A153 eps 1.92 (all
+updates of a detector).
+
+A158 (eps 0.5 on the federated CNN) is excluded at full text. A cryptographic or ledger mechanism named 9.
+
+In the 14 read in full, one study applies a cryptographic protocol to generator updates: A382 (malware images) encrypts the local gradient updates of
+its WGAN-GP at each node with additive homomorphic encryption, without naming the scheme or the key holder, and reports a "FedGAN + DP" variant
+without a budget.
+
+A111 masks the detector gradients only (its GAN stays at each client and is not shared); A007 names secure aggregation only in a figure caption; A192
+shares only downlink synthetic data; A099 and A058 use the word for integrity or a ledger; A017 encrypts V2X messages; A153 names encrypted updates
+without a scheme.
+
+A612 (not read) names AEAD encryption of UAV messages, not of model updates. None of the 14 splits DP noise across clients under secure aggregation.
+Generators: GAN family, VAE, diffusion, or not named; none is a marginal or graphical-model synthesizer.
 
 ## Search B: DP marginal synthesis on distributed data (2019-2026)
 

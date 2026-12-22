@@ -23,7 +23,8 @@ Order as run on 2026-12-10 and 2026-12-11; `protocol.md` logs every change, `flo
 `python -I scripts/ieee_buckets.py A_merged.json ieee_buckets.json` then
 `python -I scripts/ieee_screen.py A_merged.json ieee_buckets.json A_screen_ta_ieee.json`.
 
-`ieee_ris/`, `A_ieee.json` and `A_merged.json` hold the IEEE Xplore abstracts. IEEE terms do not allow redistributing
-them, so they stay on the team machine and are left out of the repository (`.gitignore` of this folder). The screening
-files (`A_screen_ta_final.json`, `A_screen_ta_ieee.json`) and `A_extraction.csv` keep the id, title, DOI and decision of
-every record of search A; `a_extract.py`, `ieee_merge.py`, `ieee_buckets.py` and `ieee_screen.py` need `A_merged.json` to run.
+`ieee_ris/`, `A_ieee.json` and `A_merged.json` hold the IEEE Xplore abstracts. IEEE terms do not allow redistributing them, so they stay on the team
+machine and are left out of the repository (`.gitignore` of this folder).
+
+The screening files (`A_screen_ta_final.json`, `A_screen_ta_ieee.json`) and `A_extraction.csv` keep the id, title, DOI and decision of every record of
+search A; `a_extract.py`, `ieee_merge.py`, `ieee_buckets.py` and `ieee_screen.py` need `A_merged.json` to run.

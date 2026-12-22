@@ -109,8 +109,12 @@ One run of this guide (2026-11-27) printed:
 custom: MGd-eps5 (tstr_f1 0.426, epsilon 5); front ['MGd-eps5', 'MGs-t3-eps5', 'MGs-eps2', 'MGr-eps2', 'MGs-t3-eps1', 'MGs-eps1', 'MGs-eps0.5']; command: python -m ppfeddata.cli tune-marginal --final --eps 5
 ```
 
-Read it as: the best configuration (TSTR macro-F1 on the real test split, mean over seeds), the Pareto front under the requirement, and the command that reproduces it. MGd is the simulated form of the distributed noise (Gaussian, summed in one process); MGs and MGr send the same releases through Flower SecAgg+ (README glossary).
-Without options, `recommend` runs the 11 example deployments and rewrites `results/recommend.json`, `results/reports/recommend.md` and `results/reports/recommend.html`; from the same scorecard they come out unchanged. Demo page 3 applies the same rules.
+Read it as: the best configuration (TSTR macro-F1 on the real test split, mean over seeds), the Pareto front under the requirement, and the command
+that reproduces it. MGd is the simulated form of the distributed noise (Gaussian, summed in one process); MGs and MGr send the same releases through
+Flower SecAgg+ (README glossary).
+
+Without options, `recommend` runs the 11 example deployments and rewrites `results/recommend.json`, `results/reports/recommend.md` and
+`results/reports/recommend.html`; from the same scorecard they come out unchanged. Demo page 3 applies the same rules.
 
 ## 6. Path D: generate synthetic packets with FedDP-Marginal
 
@@ -135,8 +139,13 @@ python -m ppfeddata.cli check                      # recommended: leakage checks
 python -m ppfeddata.cli tune-marginal --final --eps 5 --seeds 0
 ```
 
-With the committed settings this trains, for seed 0, the variants the study kept at ε = 5: MGs-eps5 (Skellam noise split over the 5 gateways, three releases through Flower SecAgg+), MGr-eps5 (MGs plus the post-processing chosen on validation: the framework's configuration at ε = 5), MGd-eps5 and MGl-eps5 (distributed Gaussian noise and local DP, simulated in one process) and MGb-eps5 (the Bayesian-network option chosen at ε = 5).
-Each is evaluated like every generator (TSTR, TAug, fidelity, privacy) and gets its rows in `results/runs.csv`. The three Flower releases took 20 s in total per run (final report, table of 9.6); the evaluation comes on top. Without `--seeds 0` the three seeds of the study run; `--eps 1 5 10` gives the three budgets.
+With the committed settings this trains, for seed 0, the variants the study kept at ε = 5: MGs-eps5 (Skellam noise split over the 5 gateways, three
+releases through Flower SecAgg+), MGr-eps5 (MGs plus the post-processing chosen on validation: the framework's configuration at ε = 5), MGd-eps5 and
+MGl-eps5 (distributed Gaussian noise and local DP, simulated in one process) and MGb-eps5 (the Bayesian-network option chosen at ε = 5).
+
+Each is evaluated like every generator (TSTR, TAug, fidelity, privacy) and gets its rows in `results/runs.csv`. The three Flower releases took 20 s in
+total per run (final report, table of 9.6); the evaluation comes on top. Without `--seeds 0` the three seeds of the study run; `--eps 1 5 10` gives
+the three budgets.
 
 Each run leaves a folder in `artifacts/`, for example `MGr-eps5_0`: `mg_model.pkl` (the released noisy tables), `synthetic.npz` (the synthetic set that was evaluated, encoded), `fidelity_privacy.json`, `mg_rounds.jsonl` (bytes and seconds of each release).
 
@@ -178,7 +187,12 @@ Runs are keyed by their name and seed: a finished run is skipped when a command 
 
 ## 8. Change settings
 
-Every parameter is in `configs/default.yaml`; `configs/local.yaml` (not committed) is merged on top, and `PPFEDDATA_RAW_ROOT` overrides the raw path. To try other values without mixing them with the study's runs, copy `configs/default.yaml` to a new file, change what you need, point `compute.runs_csv` and `compute.artifacts_dir` (and `paths.work_dir` when the data preparation changes) to new places, and give the file with `--config`, before the command:
+Every parameter is in `configs/default.yaml`; `configs/local.yaml` (not committed) is merged on top, and `PPFEDDATA_RAW_ROOT` overrides the raw
+path.
+
+To try other values without mixing them with the study's runs, copy `configs/default.yaml` to a new file, change what you need, point
+`compute.runs_csv` and `compute.artifacts_dir` (and `paths.work_dir` when the data preparation changes) to new places, and give the file with
+`--config`, before the command:
 
 ```bash
 python -m ppfeddata.cli --config configs/my_run.yaml tune-marginal --final --eps 5 --seeds 0

@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from ppfeddata.md_layout import save_report
 from ppfeddata.utils import load_config
 
 logger = logging.getLogger("ppfeddata.data.harmonize")
@@ -769,7 +770,7 @@ def write_g1_report(decisions: dict, presence_df: pd.DataFrame, cfg: dict[str, A
     L.append("")
     L.append("Thresholds used are heuristics in `configs/default.yaml -> harmonize` (spec mark: needs verification).")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+    save_report(path, "\n".join(L) + "\n")
 
 
 def run_harmonize(cfg: dict[str, Any], recompute: bool = False,

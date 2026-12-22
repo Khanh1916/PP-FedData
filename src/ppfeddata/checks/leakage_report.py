@@ -6,6 +6,8 @@ from typing import Any
 
 import pandas as pd
 
+from ppfeddata.md_layout import save_report
+
 
 def _pm(x) -> str:
     return f"{x[0]:.4f} ± {x[1]:.4f}"
@@ -161,8 +163,8 @@ def write_report(cfg, res, c1, c3, c3b, c5, schema, out: Path) -> Path:
     L += ["## Flags raised", "", *(f"- {x}" for x in flagged), "" if flagged else "- none", ""]
 
     path = out / "leakage_report.md"
-    path.write_text("\n".join(L), encoding="utf-8")
+    save_report(path, "\n".join(L))
     rep_dir = Path(cfg.get("leakage", {}).get("report_path", "./results/reports/leakage_report.md"))
     rep_dir.parent.mkdir(parents=True, exist_ok=True)
-    rep_dir.write_text("\n".join(L), encoding="utf-8")
+    save_report(rep_dir, "\n".join(L))
     return rep_dir

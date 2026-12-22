@@ -23,6 +23,7 @@ from ppfeddata.fl import core, secagg
 from ppfeddata.fl.b3 import fl_extra, load_fl_model
 from ppfeddata.fl.m1 import _all_done, _rounds_seconds, dp_extra, m1_name, tuned_setup
 from ppfeddata.fl.run import run_fl
+from ppfeddata.md_layout import save_report
 from ppfeddata.models.b2 import PROTOCOLS, evaluate_generator, method_name
 
 logger = logging.getLogger("ppfeddata.fl.m2")
@@ -477,7 +478,7 @@ def write_secagg_report(cfg: dict[str, Any], out: str | Path = "./results/report
           "- Overhead is measured with 5 simulated clients on one machine (10 CPU threads shared by the server and 5 client workers); absolute times are specific to this machine.", ""]
     L += ["## Gate Phase 10 checks", ""] + [f"- {k}: {'OK' if v else 'FAIL'}" for k, v in gate.items()] + [""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return gate
 
 

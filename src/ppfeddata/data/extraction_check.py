@@ -38,6 +38,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.extraction_check")
 
 KAGGLE_DATASET = "alaaalatram/dosddos-mqtt-iot"
@@ -568,7 +570,7 @@ def run(cfg: dict[str, Any], extractor_path: str | Path, stages: tuple[str, ...]
             from ppfeddata.data.normal_extract import OUT_DIR
             out["normal_authors"] = check_normal_authors(root, decisions, broker, OUT_DIR)
     p.write_text(json.dumps(to_jsonable(out), indent=1), encoding="utf-8")
-    (res_dir / "reports" / "data_provenance.md").write_text(render(out), encoding="utf-8")
+    save_report(res_dir / "reports" / "data_provenance.md", render(out))
     return out
 
 

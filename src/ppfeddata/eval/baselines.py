@@ -19,6 +19,7 @@ from ppfeddata.eval.runs import RunLedger, load_predictions, run_id, runs_csv_pa
 from ppfeddata.eval.stats import bootstrap_macro_f1, paired_bootstrap_diff
 from ppfeddata.eval.utility import (build_train_set, compute_metrics, full_proba, make_classifier,
                                     smote_oversample)
+from ppfeddata.md_layout import save_report
 from ppfeddata.utils import config_hash, git_commit
 
 logger = logging.getLogger("ppfeddata.eval.baselines")
@@ -200,7 +201,7 @@ def write_g3_report(cfg: dict[str, Any], out: str | Path = "./results/reports/g3
           f"- std of macro-F1 over seeds < {thr} (and all seeds present): " + ", ".join(f"{n} {'OK' if v else 'FAIL'}" for n, v in gate["std_ok"].items()),
           "- B0 macro-F1 not ~1.000 (all runs < 0.99): " + ", ".join(f"{n} {'OK' if v else 'FAIL'}" for n, v in gate["b0_not_perfect"].items()), ""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return gate
 
 

@@ -24,6 +24,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.split_check")
 
 SPLITS = ("train", "val", "test")
@@ -238,4 +240,4 @@ def write_report(cfg: dict[str, Any], out: dict[str, Any]) -> None:
     L += [f"| {arm} | {r['seed']} | {r['macro_f1']:.4f} | " + " | ".join(f"{r['f1'][c]:.4f}" for c in out["classes"]) + " | " + " | ".join(f"{r['recall'][c]:.4f}" for c in out["group_classes"]) + " |"
           for arm in ARMS for r in out["arms"][arm]["runs"]]
     res = Path(cfg["compute"]["runs_csv"]).parent
-    (res / "reports" / "split_check.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    save_report(res / "reports" / "split_check.md", "\n".join(L) + "\n")

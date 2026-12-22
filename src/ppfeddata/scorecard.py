@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 
 from ppfeddata import aggregate as ag
+from ppfeddata.md_layout import save_report
 
 logger = logging.getLogger("ppfeddata.scorecard")
 
@@ -400,6 +401,6 @@ def run(cfg: dict[str, Any], freeze_baseline: bool = False, out_dir: str | Path 
     if freeze_baseline:
         base_p.write_text(text, encoding="utf-8")
     (res / "reports").mkdir(parents=True, exist_ok=True)
-    (res / "reports" / "scorecard.md").write_text(render(sc), encoding="utf-8")
+    save_report(res / "reports" / "scorecard.md", render(sc))
     logger.info("scorecard: %d rows, front %s", len(sc["rows"]), sc["front"])
     return sc

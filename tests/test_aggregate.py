@@ -152,7 +152,7 @@ def test_aggregate_writes_summary_six_figures_and_the_report(tmp_path):
               "## 5. Fidelity", "## 6. Cost", "## 8. Reference rows", "## 9. Interpretation (Phase 12)", "## 10. Limitations"):
         assert h in text, h
     x = df[df["config"] == "M2-TAug-rf"]["macro_f1"].to_numpy()
-    assert f"{x.mean():.4f} ± {x.std():.4f}" in text                                           # a number of the table is the one of the ledger
+    assert f"{x.mean():.4f}\u00a0±\u00a0{x.std():.4f}" in text                                           # a number of the table is the one of the ledger
     for hh in ("h0", "h1", "h2"):
         assert hh in text                                                                       # all three config hashes are listed in the provenance
     assert "M1-eps5" in text and "M3-eps5" in text and "not applied yet" in text and out["rows"] == df["config"].nunique()
@@ -179,9 +179,10 @@ def test_report_has_the_a1_section_with_utility_and_partition_columns(tmp_path):
     sec = text.split("## 8b.")[1].split("## 9.")[0]
     assert sec.index("| 0.1 |") < sec.index("| 0.5 (B3) |") < sec.index("| 10 |")                      # alphas in increasing order, B3 is the alpha of the config
     x = df[df["config"] == "A1-a0.1-TSTR-rf"]["macro_f1"].to_numpy()
-    assert f"{x.mean():.4f} ± {x.std():.4f}" in sec
+    assert f"{x.mean():.4f}\u00a0±\u00a0{x.std():.4f}" in sec
     assert "917 - 41,000" in sec and "14,000 - 14,000" in sec and "2,000 - 30,000" in sec                  # client rows, min - max over the seeds (from spec.json)
     assert "| 60 |" in sec and "| 28 |" in sec and "| 42 |" in sec                                          # effective optimiser steps / round: sum_i n_i/N * ceil(n_i/1000) * 2
+    assert "| Dirichlet alpha | 0.1 | 0.5 (B3) | 10 |" in sec                                                # the wide table has the alphas as columns (C.24)
     assert "TSTR-rf recall, mean over DELAYED/SYN/INVALID/WILL" in sec and "FL final val loss" in sec and "SPEC_DEVIATIONS 8.6" in sec
     assert out["rows"] == df["config"].nunique()
 

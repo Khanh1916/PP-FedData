@@ -4,10 +4,11 @@
 python -m pytest -q
 ```
 
-The whole suite takes about 15 minutes on a laptop CPU and needs no raw data: the tests build small synthetic datasets with the real
-column layout, and a few read the committed results (`results/*.json`) to check that the reports and READMEs match them. Some tests start
-real Flower simulations with Ray; on Windows a Ray worker can occasionally hang (the progress stops and the CPU stays idle): stop the run
-and start it again. Run one file with `python -m pytest -q tests/test_marginal.py`.
+The whole suite takes about 15 minutes on a laptop CPU and needs no raw data: the tests build small synthetic datasets with the real column layout,
+and a few read the committed results (`results/*.json`) to check that the reports and READMEs match them.
+
+Some tests start real Flower simulations with Ray; on Windows a Ray worker can occasionally hang (the progress stops and the CPU stays idle): stop the
+run and start it again. Run one file with `python -m pytest -q tests/test_marginal.py`.
 
 | File | Covers |
 |---|---|
@@ -39,6 +40,7 @@ and start it again. Run one file with `python -m pytest -q tests/test_marginal.p
 | `test_noise_signal.py` | SPEC_DEVIATIONS C.15: the DP-SGD ratios, the records in cells below one noise standard deviation, the class tables count every record once per table, the report |
 | `test_mg_nodp.py` | round Q1: FedDP-Marginal without DP (exact sums, no epsilon), the plain Flower releases, the grid tap, the round report |
 | `test_phase0.py` | selection experiment, phase 0: the attribute rule gives the 25 columns in CSV order (the later copy of a field exported twice), the public ranges from the field widths, integer fine bins without empty bins, the 66 columns of M, the codes-to-M round trip, the parsing of units and of values outside the specification |
-| `test_mg_select.py` | selection experiment `mg-select`: the secure sum and its noise do not depend on the number of gateways, the grid of RDP orders against every integer order, the delta curve, T_recon, the constants of the sampler leave the releases unchanged, the one-standard-error rule and its tie order, R1, the stratified bootstrap, the delta method against finite differences, the federated scoring and its noise calibration, the rule of H7 composing to the target, the maximin split, the coordinate search with its range check, refinement and guard, the counts of the plan, the forest fitted in chunks of trees against the forest fitted at once (labels and out-of-bag score bit for bit), the out-of-bag score over the rows with a vote, the chunk of trees set by the memory budget, the points run without the grid of `select` and the test stage refusing without one, the scope line and the stop references of the report, the bootstrap over whole streams and the mark of a verdict it changes, the resamples drawn in blocks with the numbers of one draw, kept in memory or drawn again from saved generator states, the last sweep of a coordinate read from the search path, the search paths in the report and the figure of the bins |
+| `test_mg_select.py` | selection experiment `mg-select`: the secure sum and its noise do not depend on the number of gateways, the grid of RDP orders against every integer order, the delta curve, T_recon, the constants of the sampler leave the releases unchanged, the one-standard-error rule and its tie order, R1, the stratified bootstrap, the delta method against finite differences, the federated scoring and its noise calibration,<br><br>the rule of H7 composing to the target, the maximin split, the coordinate search with its range check, refinement and guard, the counts of the plan, the forest fitted in chunks of trees against the forest fitted at once (labels and out-of-bag score bit for bit), the out-of-bag score over the rows with a vote, the chunk of trees set by the memory budget,<br><br>the points run without the grid of `select` and the test stage refusing without one, the scope line and the stop references of the report, the bootstrap over whole streams and the mark of a verdict it changes, the resamples drawn in blocks with the numbers of one draw, kept in memory or drawn again from saved generator states, the last sweep of a coordinate read from the search path,<br><br>the search paths in the report and the figure of the bins |
 | `test_docs.py` | the folder READMEs, the architecture documents and `AGENTS.md` name only modules, files and commands that exist |
+| `test_md_layout.py` | the layout of the reports: long paragraphs, lists and lettered parts are split, table values stay whole, no text is lost, the committed reports have the layout |
 | `test_repo_hygiene.py` | no tracked file breaks the rules of `.githooks/pre-commit` (the hook itself is run on every tracked file), and the hook refuses data, run outputs, local files and files over 5 MB |

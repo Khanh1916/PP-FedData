@@ -109,8 +109,12 @@ Một lần chạy khi viết hướng dẫn này (2026-11-27) in ra:
 custom: MGd-eps5 (tstr_f1 0.426, epsilon 5); front ['MGd-eps5', 'MGs-t3-eps5', 'MGs-eps2', 'MGr-eps2', 'MGs-t3-eps1', 'MGs-eps1', 'MGs-eps0.5']; command: python -m ppfeddata.cli tune-marginal --final --eps 5
 ```
 
-Đọc như sau: cấu hình tốt nhất (macro-F1 TSTR trên tập test thật, trung bình các seed), mặt Pareto dưới yêu cầu đó, và lệnh tạo lại nó. MGd là dạng mô phỏng của nhiễu phân tán (Gauss, cộng trong một tiến trình); MGs và MGr gửi cùng các lần phát hành đó qua Flower SecAgg+ (bảng thuật ngữ trong README).
-Không có tùy chọn thì `recommend` chạy 11 triển khai mẫu và ghi lại `results/recommend.json`, `results/reports/recommend.md` và `results/reports/recommend.html`; cùng một scorecard thì các file này không đổi. Trang 3 của demo dùng cùng luật.
+Đọc như sau: cấu hình tốt nhất (macro-F1 TSTR trên tập test thật, trung bình các seed), mặt Pareto dưới yêu cầu đó, và lệnh tạo lại nó. MGd là dạng mô
+phỏng của nhiễu phân tán (Gauss, cộng trong một tiến trình); MGs và MGr gửi cùng các lần phát hành đó qua Flower SecAgg+ (bảng thuật ngữ trong
+README).
+
+Không có tùy chọn thì `recommend` chạy 11 triển khai mẫu và ghi lại `results/recommend.json`, `results/reports/recommend.md` và
+`results/reports/recommend.html`; cùng một scorecard thì các file này không đổi. Trang 3 của demo dùng cùng luật.
 
 ## 6. Lối D: sinh gói tin tổng hợp bằng FedDP-Marginal
 
@@ -135,8 +139,13 @@ python -m ppfeddata.cli check                      # nên chạy: kiểm tra rò
 python -m ppfeddata.cli tune-marginal --final --eps 5 --seeds 0
 ```
 
-Với thiết lập đã commit, lệnh này huấn luyện cho seed 0 các biến thể mà nghiên cứu giữ ở ε = 5: MGs-eps5 (nhiễu Skellam chia cho 5 gateway, ba lần phát hành qua Flower SecAgg+), MGr-eps5 (MGs cộng hậu xử lý chọn trên validation: cấu hình của khung ở ε = 5), MGd-eps5 và MGl-eps5 (nhiễu Gauss phân tán và DP cục bộ, mô phỏng trong một tiến trình) và MGb-eps5 (tùy chọn mạng Bayes được chọn ở ε = 5).
-Mỗi biến thể được đánh giá như mọi bộ sinh (TSTR, TAug, độ trung thực, quyền riêng tư) và có các dòng trong `results/runs.csv`. Ba lần phát hành qua Flower mất tổng cộng 20 giây mỗi lần chạy (báo cáo cuối, bảng của 9.6); phần đánh giá tính thêm. Bỏ `--seeds 0` thì chạy đủ ba seed của nghiên cứu; `--eps 1 5 10` cho cả ba ngân sách.
+Với thiết lập đã commit, lệnh này huấn luyện cho seed 0 các biến thể mà nghiên cứu giữ ở ε = 5: MGs-eps5 (nhiễu Skellam chia cho 5 gateway, ba lần
+phát hành qua Flower SecAgg+), MGr-eps5 (MGs cộng hậu xử lý chọn trên validation: cấu hình của khung ở ε = 5), MGd-eps5 và MGl-eps5 (nhiễu Gauss phân
+tán và DP cục bộ, mô phỏng trong một tiến trình) và MGb-eps5 (tùy chọn mạng Bayes được chọn ở ε = 5).
+
+Mỗi biến thể được đánh giá như mọi bộ sinh (TSTR, TAug, độ trung thực, quyền riêng tư) và có các dòng trong `results/runs.csv`. Ba lần phát hành qua
+Flower mất tổng cộng 20 giây mỗi lần chạy (báo cáo cuối, bảng của 9.6); phần đánh giá tính thêm. Bỏ `--seeds 0` thì chạy đủ ba seed của nghiên cứu;
+`--eps 1 5 10` cho cả ba ngân sách.
 
 Mỗi lần chạy để lại một thư mục trong `artifacts/`, ví dụ `MGr-eps5_0`: `mg_model.pkl` (các bảng có nhiễu đã phát hành), `synthetic.npz` (tập dữ liệu sinh đã được đánh giá, ở dạng mã hoá), `fidelity_privacy.json`, `mg_rounds.jsonl` (số byte và số giây của từng lần phát hành).
 
@@ -178,7 +187,12 @@ Mỗi lần chạy được nhận diện bằng tên và seed: lần chạy đ�
 
 ## 8. Đổi thiết lập
 
-Mọi tham số nằm trong `configs/default.yaml`; `configs/local.yaml` (không commit) được trộn đè lên, và `PPFEDDATA_RAW_ROOT` thay đường dẫn dữ liệu thô. Để thử giá trị khác mà không lẫn với các lần chạy của nghiên cứu, chép `configs/default.yaml` sang một file mới, đổi những gì cần, trỏ `compute.runs_csv` và `compute.artifacts_dir` (và `paths.work_dir` khi bước chuẩn bị dữ liệu thay đổi) tới chỗ mới, rồi đưa file đó vào bằng `--config`, đặt trước tên lệnh:
+Mọi tham số nằm trong `configs/default.yaml`; `configs/local.yaml` (không commit) được trộn đè lên, và `PPFEDDATA_RAW_ROOT` thay đường dẫn dữ liệu
+thô.
+
+Để thử giá trị khác mà không lẫn với các lần chạy của nghiên cứu, chép `configs/default.yaml` sang một file mới, đổi những gì cần, trỏ
+`compute.runs_csv` và `compute.artifacts_dir` (và `paths.work_dir` khi bước chuẩn bị dữ liệu thay đổi) tới chỗ mới, rồi đưa file đó vào bằng
+`--config`, đặt trước tên lệnh:
 
 ```bash
 python -m ppfeddata.cli --config configs/my_run.yaml tune-marginal --final --eps 5 --seeds 0

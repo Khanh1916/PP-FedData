@@ -19,6 +19,8 @@ from typing import Any
 
 import numpy as np
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.models.benchmark")
 
 N_CLIENT = 18000
@@ -296,7 +298,7 @@ def write_report(cfg: dict[str, Any], raw: dict[str, Any], out: str | Path = REP
           _table([{"extension": n, "approx. cost": _h(t)} for n, t in ex["extensions"]]),
           "", f"All extensions together: {_h(ex['extensions_total_s'])}. Never cut: seeds of B0-B3, M1-eps5, M2, M3.", ""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
 
 
 def main(argv: list[str] | None = None) -> None:

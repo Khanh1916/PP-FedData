@@ -4,12 +4,16 @@
 python -m ppfeddata.cli demo
 ```
 
-`app.py` is a Streamlit app (interface in English, like the report it quotes; SPEC_DEVIATIONS R.16) that presents the study to someone who will not read the code. FedDP-Marginal, the framework's generator, comes first on every page;
-the CVAE routes of the spec are shown as the baseline (SPEC_DEVIATIONS R.15). It only **reads**
-what the experiments wrote in `results/` and `artifacts/`; the one computation it does is sampling new rows from a trained generator
-through the same code path as the evaluation. Its logic lives in `src/ppfeddata/demo_lib.py` and `src/ppfeddata/limitations.py`, where it
-is tested (`tests/test_demo.py`); `app.py` only lays it out. It looks like the interactive page `docs/index.html`: the theme is in `.streamlit/config.toml`, the
-rest in `style.css` (SPEC_DEVIATIONS C.20). Pictures: [.streamlit/README.md](../.streamlit/README.md).
+`app.py` is a Streamlit app (interface in English, like the report it quotes; SPEC_DEVIATIONS R.16) that presents the study to someone who will not
+read the code. FedDP-Marginal, the framework's generator, comes first on every page; the CVAE routes of the spec are shown as the baseline
+(SPEC_DEVIATIONS R.15).
+
+It only **reads** what the experiments wrote in `results/` and `artifacts/`; the one computation it does is sampling new rows from a trained generator
+through the same code path as the evaluation.
+
+Its logic lives in `src/ppfeddata/demo_lib.py` and `src/ppfeddata/limitations.py`, where it is tested (`tests/test_demo.py`); `app.py` only lays it
+out. It looks like the interactive page `docs/index.html`: the theme is in `.streamlit/config.toml`, the rest in `style.css` (SPEC_DEVIATIONS C.20).
+Pictures: [.streamlit/README.md](../.streamlit/README.md).
 
 | Page | Shows | Reads |
 |---|---|---|
@@ -31,7 +35,11 @@ python demo/live_demo.py --wait 10             # no Enter: 10 s between the step
 python demo/live_demo.py --only mg             # FedDP-Marginal only; `--only cvae` for the other one
 ```
 
-`live_demo.py` is a light way to see the framework work without running the study. It trains for real and shows the progress: the data, the split over the clients, the CVAE route M3 (FedAvg, DP-SGD at epsilon 5 and SecAgg+) round by
-round, the three releases of FedDP-Marginal with DP and secure aggregation, and after each training synthetic packets from the model just trained. It calls the training
-code of the study with seed 0 and writes only to `artifacts/_live_demo/`. It does not evaluate the new models: the scores of the last step are the
-recorded ones of `results/summary.csv` and are labelled so. It needs the processed data (`data/processed/`). Tests: `tests/test_live_demo.py`.
+`live_demo.py` is a light way to see the framework work without running the study.
+
+It trains for real and shows the progress: the data, the split over the clients, the CVAE route M3 (FedAvg, DP-SGD at epsilon 5 and SecAgg+) round by
+round, the three releases of FedDP-Marginal with DP and secure aggregation, and after each training synthetic packets from the model just trained.
+
+It calls the training code of the study with seed 0 and writes only to `artifacts/_live_demo/`. It does not evaluate the new models: the scores of the
+last step are the recorded ones of `results/summary.csv` and are labelled so. It needs the processed data (`data/processed/`). Tests:
+`tests/test_live_demo.py`.

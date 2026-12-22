@@ -41,6 +41,7 @@ from typing import Any, Callable, Iterable, Sequence
 import numpy as np
 
 from ppfeddata.data import phase0 as p0
+from ppfeddata.md_layout import save_report
 from ppfeddata.models import marginal as mg
 
 logger = logging.getLogger("ppfeddata.mg_select")
@@ -2455,7 +2456,7 @@ def report(cfg: dict[str, Any], runner: Runner) -> dict[str, Any]:
     res = Path(cfg["compute"]["runs_csv"]).parent
     (res / "mg_select.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
     md = report_md(out)
-    (res / "reports" / "mg_select.md").write_text(md, encoding="utf-8")
+    save_report(res / "reports" / "mg_select.md", md)
     figs = _fig_search(out, res / "figures")
     out["paths"] = [str(res / "mg_select.json"), str(res / "reports" / "mg_select.md")] + [str(f_) for f_ in figs]
     return out

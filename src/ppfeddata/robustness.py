@@ -24,6 +24,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.robustness")
 
 FED = {"a0.1": (0.1, 5), "a10": (10.0, 5), "k10": (0.5, 10), "k20": (0.5, 20)}
@@ -107,7 +109,7 @@ def report(cfg: dict[str, Any]) -> dict[str, Any]:
     res = Path(cfg["compute"]["runs_csv"]).parent
     (res / "robustness.json").write_text(json.dumps(to_jsonable(out), indent=1), encoding="utf-8")
     (res / "reports").mkdir(parents=True, exist_ok=True)
-    (res / "reports" / "robustness.md").write_text(render(out), encoding="utf-8")
+    save_report(res / "reports" / "robustness.md", render(out))
     return out
 
 

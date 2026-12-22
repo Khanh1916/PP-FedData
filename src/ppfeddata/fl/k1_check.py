@@ -37,6 +37,7 @@ from ppfeddata.eval.baselines import _table, load_data
 from ppfeddata.eval.runs import artifacts_dir, run_id
 from ppfeddata.fl import core
 from ppfeddata.fl.b3 import mode_suffix
+from ppfeddata.md_layout import save_report
 from ppfeddata.models.cvae import beta_at, build_layout, numpy_to_tensor
 from ppfeddata.models.train import eval_loss, fit_epoch, seed_torch, train_cvae
 
@@ -275,5 +276,5 @@ def write_report(d: dict[str, Any], out: str | Path | None = None) -> Path:
               "pair of values is compared with a gate of the same order. In the first study the same check gave a difference of the opposite "
               "sign (SPEC_DEVIATIONS 8.5).", ""]
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return out

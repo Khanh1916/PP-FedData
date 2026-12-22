@@ -1,11 +1,12 @@
 # Selection experiment: how the numbers of FedDP-Marginal are chosen (SPEC_DEVIATIONS C.2-C.10)
 
 Seeds: 18. Points run: 1. The grid of C.3 (a) was not built: the scope was cut to epsilon 1 (SPEC_DEVIATIONS C.10), so the other points of the grid, H1, H2, H4 to H6 and the checks of C.4 (g), (h) did not run, and nothing below is claimed for another epsilon. Every number below comes from `results/mg_select.json`.
+
 Memory budget of the rows' and the trees' upper limits (recorded at the first stage, C.8 (d)): 7.77 GB; a choice at a limit is listed with its cause and read as "at least".
 
 ## Chosen configuration of each arm, and the current configuration with the study's rows and with the rule's rows (C.8 (g))
 
-| epsilon | arm | configuration | val macro-F1 (SE) | test macro-F1 (seed std) | released cells | synthetic rows per class (seed range) |
+| epsilon | arm | configuration | val macro-⁠F1 (SE) | test macro-⁠F1 (seed std) | released cells | synthetic rows per class (seed range) |
 |---|---|---|---|---|---|---|
 | 1 | P0-central | `P0-eps1-Bf32-Bc12-w(0.334,0.168,0.498)-tree-fuse-a1-n390` | 0.3835 (0.0059) | 0.3749 (0.0210) | 16928 | 390 |
 | 1 | P0-fed | `P0-eps1-Bf128-Bc16-w(0.667,0.100,0.233)-tree-fuse-a10-n4149` | 0.3783 (0.0066) | 0.3703 (0.0213) | 27989 | 4149 |
@@ -18,57 +19,57 @@ Memory budget of the rows' and the trees' upper limits (recorded at the first st
 
 ## Comparisons on test (R1 of spec v1.3)
 
-| comparison | difference | 95 % interval (rows) | seed std | effect | effect at 1 % / 10 % | power for the measured effect | resamples | 95 % interval and effect, bootstrap over whole streams |
+| comparison | difference | 95 % interval (rows) | seed std | effect | effect at 1 % / 10 % | power for the measured effect | resamples | 95 % interval and effect, bootstrap over whole streams |
 |---|---|---|---|---|---|---|---|---|
-| P0-central vs PO-central @1 | -0.0074 | [-0.0106, -0.0045] | 0.0210 | none | none / none | 0.264 | 2000 | [-0.0106, -0.0041], none |
-| P0-fed vs PO-fed @1 | -0.0130 | [-0.0170, -0.0093] | 0.0213 | none | none / none | 0.507 | 2000 | [-0.0167, -0.0088], none |
-| P0-rule vs PO-rule @1 | +0.0331 | [+0.0316, +0.0345] | 0.0265 | better | better / better | 0.995 | 8000 | [+0.0315, +0.0346], better |
-| PO-fed vs PO-central @1 | +0.0010 | [-0.0020, +0.0038] | 0.0177 | none | none / none | 0.053 | 2000 | [-0.0020, +0.0038], none |
-| P0-fed vs P0-central @1 | -0.0046 | [-0.0076, -0.0015] | 0.0213 | none | none / none | 0.079 | 2000 | [-0.0076, -0.0017], none |
-| PO-rule vs PO-central @1 | -0.1435 | [-0.1476, -0.1396] | 0.0159 | worse | worse / worse | 1.000 | 4000 | [-0.1479, -0.1389], worse |
-| P0-rule vs P0-central @1 | -0.1030 | [-0.1060, -0.1001] | 0.0265 | worse | worse / worse | 1.000 | 2000 | [-0.1064, -0.0997], worse |
-| PO-central-pickbest vs PO-central @1 | +0.0045 | [+0.0033, +0.0058] | 0.0159 | none | none / none | 0.240 | 2000 | [+0.0024, +0.0069], none |
-| P0-central-pickbest vs P0-central @1 | +0.0033 | [+0.0021, +0.0045] | 0.0210 | none | none / none | 0.103 | 2000 | [+0.0021, +0.0044], none |
-| PO-fed-pickbest vs PO-fed @1 | +0.0000 | [+0.0000, +0.0000] | 0.0177 | none | none / none | 1.000 | 2000 | [+0.0000, +0.0000], none |
-| P0-fed-pickbest vs P0-fed @1 | +0.0203 | [+0.0181, +0.0226] | 0.0213 | none | none / none | 0.890 | 2000 | [+0.0179, +0.0224], none |
-| current-rulerows vs current @1 | +0.0006 | [-0.0001, +0.0013] | 0.0180 | none | none / none | 0.055 | 8000 | [-0.0001, +0.0013], none |
-| PO-central vs current @1 | +0.0104 | [+0.0070, +0.0137] | 0.0180 | none | none / none | 0.733 | 2000 | [+0.0069, +0.0140], none |
-| P0-central vs current @1 | +0.0030 | [-0.0004, +0.0063] | 0.0210 | none | none / none | 0.074 | 4000 | [-0.0003, +0.0065], none |
-| PO-fed vs current @1 | +0.0114 | [+0.0097, +0.0130] | 0.0180 | none | none / none | 0.501 | 256000 (guard) | [+0.0097, +0.0131], none |
-| P0-fed vs current @1 | -0.0016 | [-0.0059, +0.0025] | 0.0213 | none | none / none | 0.055 | 2000 | [-0.0055, +0.0028], none |
-| PO-rule vs current @1 | -0.1331 | [-0.1369, -0.1294] | 0.0180 | worse | worse / worse | 1.000 | 2000 | [-0.1373, -0.1283], worse |
-| P0-rule vs current @1 | -0.1001 | [-0.1035, -0.0968] | 0.0265 | worse | worse / worse | 1.000 | 2000 | [-0.1038, -0.0961], worse |
-| PO-central vs current-rulerows @1 | +0.0098 | [+0.0065, +0.0132] | 0.0162 | none | none / none | 0.610 | 2000 | [+0.0064, +0.0132], none |
-| P0-central vs current-rulerows @1 | +0.0024 | [-0.0009, +0.0056] | 0.0210 | none | none / none | 0.066 | 2000 | [-0.0008, +0.0060], none |
-| PO-fed vs current-rulerows @1 | +0.0108 | [+0.0092, +0.0124] | 0.0177 | none | none / none | 0.586 | 4000 | [+0.0090, +0.0125], none |
-| P0-fed vs current-rulerows @1 | -0.0022 | [-0.0065, +0.0017] | 0.0213 | none | none / none | 0.061 | 2000 | [-0.0061, +0.0022], none |
-| PO-rule vs current-rulerows @1 | -0.1337 | [-0.1375, -0.1300] | 0.0162 | worse | worse / worse | 1.000 | 4000 | [-0.1379, -0.1291], worse |
-| P0-rule vs current-rulerows @1 | -0.1007 | [-0.1040, -0.0974] | 0.0265 | worse | worse / worse | 1.000 | 2000 | [-0.1042, -0.0966], worse |
-| PO-central vs PO-central-nodp @1 | -0.0278 | [-0.0293, -0.0263] | 0.0159 | worse | worse / worse | 1.000 | 16000 | [-0.0306, -0.0252], worse |
-| PO-central vs PO-central-perm @1 | +0.2257 | [+0.2210, +0.2305] | 0.0200 | better | better / better | 1.000 | 16000 | [+0.2081, +0.2446], better |
-| PO-fed vs PO-fed-nodp @1 | -0.0472 | [-0.0499, -0.0444] | 0.0177 | worse | worse / worse | 1.000 | 4000 | [-0.0529, -0.0419], worse |
-| PO-fed vs PO-fed-perm @1 | +0.2223 | [+0.2178, +0.2267] | 0.0177 | better | better / better | 1.000 | 2000 | [+0.2072, +0.2385], better |
-| PO-rule vs PO-rule-nodp @1 | -0.2408 | [-0.2451, -0.2364] | 0.0147 | worse | worse / worse | 1.000 | 2000 | [-0.2483, -0.2332], worse |
-| PO-rule vs PO-rule-perm @1 | +0.0691 | [+0.0659, +0.0722] | 0.0147 | better | better / better | 1.000 | 2000 | [+0.0576, +0.0828], better |
-| P0-central vs P0-central-nodp @1 | -0.0446 | [-0.0463, -0.0431] | 0.0210 | worse | worse / worse | 1.000 | 2000 | [-0.0464, -0.0426], worse |
-| P0-central vs P0-central-perm @1 | +0.2179 | [+0.2135, +0.2223] | 0.0336 | better | better / better | 1.000 | 2000 | [+0.2014, +0.2366], better |
-| P0-fed vs P0-fed-nodp @1 | -0.0527 | [-0.0553, -0.0501] | 0.0213 | worse | worse / worse | 1.000 | 2000 | [-0.0553, -0.0499], worse |
-| P0-fed vs P0-fed-perm @1 | +0.2111 | [+0.2067, +0.2155] | 0.0268 | better | better / better | 1.000 | 4000 | [+0.1966, +0.2270], better |
-| P0-rule vs P0-rule-nodp @1 | -0.2335 | [-0.2376, -0.2294] | 0.0265 | worse | worse / worse | 1.000 | 4000 | [-0.2389, -0.2276], worse |
-| P0-rule vs P0-rule-perm @1 | +0.1163 | [+0.1131, +0.1198] | 0.0265 | better | better / better | 1.000 | 2000 | [+0.1025, +0.1324], better |
-| current vs current-nodp @1 | -0.0732 | [-0.0767, -0.0696] | 0.0180 | worse | worse / worse | 1.000 | 8000 | [-0.0812, -0.0654], worse |
-| current vs current-perm @1 | +0.2178 | [+0.2133, +0.2223] | 0.0194 | better | better / better | 1.000 | 2000 | [+0.2028, +0.2344], better |
+| P0-central vs PO-central @1 | -0.0074 | [-0.0106, -0.0045] | 0.0210 | none | none / none | 0.264 | 2000 | [-0.0106, -0.0041], none |
+| P0-fed vs PO-fed @1 | -0.0130 | [-0.0170, -0.0093] | 0.0213 | none | none / none | 0.507 | 2000 | [-0.0167, -0.0088], none |
+| P0-rule vs PO-rule @1 | +0.0331 | [+0.0316, +0.0345] | 0.0265 | better | better / better | 0.995 | 8000 | [+0.0315, +0.0346], better |
+| PO-fed vs PO-central @1 | +0.0010 | [-0.0020, +0.0038] | 0.0177 | none | none / none | 0.053 | 2000 | [-0.0020, +0.0038], none |
+| P0-fed vs P0-central @1 | -0.0046 | [-0.0076, -0.0015] | 0.0213 | none | none / none | 0.079 | 2000 | [-0.0076, -0.0017], none |
+| PO-rule vs PO-central @1 | -0.1435 | [-0.1476, -0.1396] | 0.0159 | worse | worse / worse | 1.000 | 4000 | [-0.1479, -0.1389], worse |
+| P0-rule vs P0-central @1 | -0.1030 | [-0.1060, -0.1001] | 0.0265 | worse | worse / worse | 1.000 | 2000 | [-0.1064, -0.0997], worse |
+| PO-central-pickbest vs PO-central @1 | +0.0045 | [+0.0033, +0.0058] | 0.0159 | none | none / none | 0.240 | 2000 | [+0.0024, +0.0069], none |
+| P0-central-pickbest vs P0-central @1 | +0.0033 | [+0.0021, +0.0045] | 0.0210 | none | none / none | 0.103 | 2000 | [+0.0021, +0.0044], none |
+| PO-fed-pickbest vs PO-fed @1 | +0.0000 | [+0.0000, +0.0000] | 0.0177 | none | none / none | 1.000 | 2000 | [+0.0000, +0.0000], none |
+| P0-fed-pickbest vs P0-fed @1 | +0.0203 | [+0.0181, +0.0226] | 0.0213 | none | none / none | 0.890 | 2000 | [+0.0179, +0.0224], none |
+| current-rulerows vs current @1 | +0.0006 | [-0.0001, +0.0013] | 0.0180 | none | none / none | 0.055 | 8000 | [-0.0001, +0.0013], none |
+| PO-central vs current @1 | +0.0104 | [+0.0070, +0.0137] | 0.0180 | none | none / none | 0.733 | 2000 | [+0.0069, +0.0140], none |
+| P0-central vs current @1 | +0.0030 | [-0.0004, +0.0063] | 0.0210 | none | none / none | 0.074 | 4000 | [-0.0003, +0.0065], none |
+| PO-fed vs current @1 | +0.0114 | [+0.0097, +0.0130] | 0.0180 | none | none / none | 0.501 | 256000 (guard) | [+0.0097, +0.0131], none |
+| P0-fed vs current @1 | -0.0016 | [-0.0059, +0.0025] | 0.0213 | none | none / none | 0.055 | 2000 | [-0.0055, +0.0028], none |
+| PO-rule vs current @1 | -0.1331 | [-0.1369, -0.1294] | 0.0180 | worse | worse / worse | 1.000 | 2000 | [-0.1373, -0.1283], worse |
+| P0-rule vs current @1 | -0.1001 | [-0.1035, -0.0968] | 0.0265 | worse | worse / worse | 1.000 | 2000 | [-0.1038, -0.0961], worse |
+| PO-central vs current-rulerows @1 | +0.0098 | [+0.0065, +0.0132] | 0.0162 | none | none / none | 0.610 | 2000 | [+0.0064, +0.0132], none |
+| P0-central vs current-rulerows @1 | +0.0024 | [-0.0009, +0.0056] | 0.0210 | none | none / none | 0.066 | 2000 | [-0.0008, +0.0060], none |
+| PO-fed vs current-rulerows @1 | +0.0108 | [+0.0092, +0.0124] | 0.0177 | none | none / none | 0.586 | 4000 | [+0.0090, +0.0125], none |
+| P0-fed vs current-rulerows @1 | -0.0022 | [-0.0065, +0.0017] | 0.0213 | none | none / none | 0.061 | 2000 | [-0.0061, +0.0022], none |
+| PO-rule vs current-rulerows @1 | -0.1337 | [-0.1375, -0.1300] | 0.0162 | worse | worse / worse | 1.000 | 4000 | [-0.1379, -0.1291], worse |
+| P0-rule vs current-rulerows @1 | -0.1007 | [-0.1040, -0.0974] | 0.0265 | worse | worse / worse | 1.000 | 2000 | [-0.1042, -0.0966], worse |
+| PO-central vs PO-central-nodp @1 | -0.0278 | [-0.0293, -0.0263] | 0.0159 | worse | worse / worse | 1.000 | 16000 | [-0.0306, -0.0252], worse |
+| PO-central vs PO-central-perm @1 | +0.2257 | [+0.2210, +0.2305] | 0.0200 | better | better / better | 1.000 | 16000 | [+0.2081, +0.2446], better |
+| PO-fed vs PO-fed-nodp @1 | -0.0472 | [-0.0499, -0.0444] | 0.0177 | worse | worse / worse | 1.000 | 4000 | [-0.0529, -0.0419], worse |
+| PO-fed vs PO-fed-perm @1 | +0.2223 | [+0.2178, +0.2267] | 0.0177 | better | better / better | 1.000 | 2000 | [+0.2072, +0.2385], better |
+| PO-rule vs PO-rule-nodp @1 | -0.2408 | [-0.2451, -0.2364] | 0.0147 | worse | worse / worse | 1.000 | 2000 | [-0.2483, -0.2332], worse |
+| PO-rule vs PO-rule-perm @1 | +0.0691 | [+0.0659, +0.0722] | 0.0147 | better | better / better | 1.000 | 2000 | [+0.0576, +0.0828], better |
+| P0-central vs P0-central-nodp @1 | -0.0446 | [-0.0463, -0.0431] | 0.0210 | worse | worse / worse | 1.000 | 2000 | [-0.0464, -0.0426], worse |
+| P0-central vs P0-central-perm @1 | +0.2179 | [+0.2135, +0.2223] | 0.0336 | better | better / better | 1.000 | 2000 | [+0.2014, +0.2366], better |
+| P0-fed vs P0-fed-nodp @1 | -0.0527 | [-0.0553, -0.0501] | 0.0213 | worse | worse / worse | 1.000 | 2000 | [-0.0553, -0.0499], worse |
+| P0-fed vs P0-fed-perm @1 | +0.2111 | [+0.2067, +0.2155] | 0.0268 | better | better / better | 1.000 | 4000 | [+0.1966, +0.2270], better |
+| P0-rule vs P0-rule-nodp @1 | -0.2335 | [-0.2376, -0.2294] | 0.0265 | worse | worse / worse | 1.000 | 4000 | [-0.2389, -0.2276], worse |
+| P0-rule vs P0-rule-perm @1 | +0.1163 | [+0.1131, +0.1198] | 0.0265 | better | better / better | 1.000 | 2000 | [+0.1025, +0.1324], better |
+| current vs current-nodp @1 | -0.0732 | [-0.0767, -0.0696] | 0.0180 | worse | worse / worse | 1.000 | 8000 | [-0.0812, -0.0654], worse |
+| current vs current-perm @1 | +0.2178 | [+0.2133, +0.2223] | 0.0194 | better | better / better | 1.000 | 2000 | [+0.2028, +0.2344], better |
 
 ## Stop references on validation (C.3 (a)): each arm against its noise-free release and against permuted labels
 
 | epsilon | arm | minus noise-free: difference [95 % interval], effect | minus permuted labels: difference [95 % interval], effect | upper stop | lower stop |
 |---|---|---|---|---|---|
-| 1 | P0-central | -0.0301 [-0.0329, -0.0273], worse | +0.2372 [+0.2300, +0.2443], better | False | False |
-| 1 | P0-fed | -0.0611 [-0.0654, -0.0565], worse | +0.2228 [+0.2158, +0.2299], better | False | False |
-| 1 | P0-rule | -0.2357 [-0.2424, -0.2288], worse | +0.1201 [+0.1144, +0.1254], better | False | False |
-| 1 | PO-central | -0.0236 [-0.0259, -0.0211], worse | +0.2375 [+0.2301, +0.2447], better | False | False |
-| 1 | PO-fed | -0.0385 [-0.0428, -0.0340], worse | +0.2263 [+0.2188, +0.2336], better | False | False |
-| 1 | PO-rule | -0.2336 [-0.2404, -0.2268], worse | +0.0799 [+0.0749, +0.0846], better | False | False |
+| 1 | P0-central | -0.0301 [-0.0329, -0.0273], worse | +0.2372 [+0.2300, +0.2443], better | False | False |
+| 1 | P0-fed | -0.0611 [-0.0654, -0.0565], worse | +0.2228 [+0.2158, +0.2299], better | False | False |
+| 1 | P0-rule | -0.2357 [-0.2424, -0.2288], worse | +0.1201 [+0.1144, +0.1254], better | False | False |
+| 1 | PO-central | -0.0236 [-0.0259, -0.0211], worse | +0.2375 [+0.2301, +0.2447], better | False | False |
+| 1 | PO-fed | -0.0385 [-0.0428, -0.0340], worse | +0.2263 [+0.2188, +0.2336], better | False | False |
+| 1 | PO-rule | -0.2336 [-0.2404, -0.2268], worse | +0.0799 [+0.0749, +0.0846], better | False | False |
 
 ## Search paths (C.4): last sweep of every coordinate, the value chosen by the one-standard-error rule and the best mean
 
@@ -148,7 +149,7 @@ Seeds: 18; power of the paired t-test for an effect of one seed std (standardise
 
 ## Privacy of the selection
 
-| encoding @ epsilon | mu of the federated selection | epsilon of the validation rows (federated) | epsilon of the training rows over the central search, all seeds / one seed | over the federated search, all seeds / one seed |
+| encoding @ epsilon | mu of the federated selection | epsilon of the validation rows (federated) | epsilon of the training rows over the central search, all seeds / one seed | over the federated search, all seeds / one seed |
 |---|---|---|---|---|
 | P0@1 | 3.89e+03 | 5.53 | 18 / 3.15 | 14.7 / 2.68 |
 | PO@1 | 2.65e+03 | 4.12 | 48.7 / 7.37 | 42 / 6.63 |

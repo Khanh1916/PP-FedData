@@ -29,6 +29,8 @@ from typing import Any
 import numpy as np
 import yaml
 
+from ppfeddata.md_layout import save_report
+
 logger = logging.getLogger("ppfeddata.mg_nodp")
 
 BINS = [4, 8, 16, 32, 64]                 # 64 = the fine bins: no coarsening at all
@@ -257,7 +259,7 @@ def report(cfg: dict[str, Any]) -> dict[str, Any]:
                       "dp": {r["config"]: r["mia_auc"] for r in out["matrix"]["dp_secagg"] if r.get("mia_auc") is not None},
                       "threshold": float(cfg["thresholds"]["mia_auc_max"])}
     (res / "mg_nodp.json").write_text(json.dumps(to_jsonable(out), indent=1), encoding="utf-8")
-    (res / "reports" / "mg_nodp.md").write_text(render(out), encoding="utf-8")
+    save_report(res / "reports" / "mg_nodp.md", render(out))
     return out
 
 

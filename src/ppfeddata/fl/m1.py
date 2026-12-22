@@ -23,6 +23,7 @@ from ppfeddata.eval.stats import paired_bootstrap_diff
 from ppfeddata.fl import core
 from ppfeddata.fl.b3 import fl_extra, load_fl_model
 from ppfeddata.fl.run import run_fl
+from ppfeddata.md_layout import save_report
 from ppfeddata.models.b2 import PROTOCOLS, evaluate_generator, method_name
 
 logger = logging.getLogger("ppfeddata.fl.m1")
@@ -406,7 +407,7 @@ def write_m1_report(cfg: dict[str, Any], out: str | Path | None = None, fig_dir:
         L += [f"![utility-privacy]({(Path('../figures') / fig.name).as_posix()})", ""]      # forward slashes: GitHub does not read ..\figures
     L += ["## Gate Phase 9 checks", ""] + [f"- {k}: {'OK' if v else 'FAIL'}" for k, v in gate.items()] + [""]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text("\n".join(L), encoding="utf-8")
+    save_report(out, "\n".join(L))
     return gate
 
 
