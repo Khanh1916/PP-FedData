@@ -452,6 +452,7 @@ def test_results_block_reports_the_numbers_of_the_json(tmp_path):
     for c in r6["candidates"]:
         assert re.search(rf"\| {re.escape(c['label'])} \| {c['taug_f1']:.4f} \| {c['tstr_f1']:.4f} \|", b)
     assert f"{R['meta']['n_runs']} runs" in b
+    assert re.search(r"\| no&nbsp;DP \| \*\*0\.\d{3}\*\* \(\d+&nbsp;%\) \|", b)                  # short cells do not break over two lines (C.23)
     assert "### Main result" in b and "### Short answers" in b and b.count("<details>") == 2 and b.count("</details>") == 2
     vi = rg.results_block(R, cfg, "vi")
     assert "### Kết quả chính" in vi and f"{R['meta']['n_runs']} lần chạy" in vi and f"{R['why']['b0']['rf']:.3f}".replace(".", ",") in vi

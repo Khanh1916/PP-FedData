@@ -66,12 +66,12 @@ python -m ppfeddata.cli demo                       # mở http://localhost:8501
 python -m ppfeddata.cli demo --port 8700 --headless
 ```
 
-| Trang | Trên bản clone mới | Cần |
+| Trang | Trên&nbsp;bản&nbsp;clone&nbsp;mới | Cần |
 |---|---|---|
 | 1. Data | chạy được | `results/manifests/` (đã commit) |
-| 2. Results | báo cần chạy gì | `results/summary.csv`, do `aggregate` ghi sau các lần chạy (không commit) |
+| 2. Results | báo&nbsp;cần&nbsp;chạy&nbsp;gì | `results/summary.csv`, do `aggregate` ghi sau các lần chạy (không commit) |
 | 3. Trade-offs and recommendation | chạy được | `results/interpretation.json`, `results/scorecard.json`, báo cáo (đã commit) |
-| 4. Generate samples | báo cần chạy gì | bộ sinh đã huấn luyện trong `artifacts/` và dữ liệu đã xử lý trong `data/processed/` (lối D hoặc E) |
+| 4. Generate samples | báo&nbsp;cần&nbsp;chạy&nbsp;gì | bộ sinh đã huấn luyện trong `artifacts/` và dữ liệu đã xử lý trong `data/processed/` (lối D hoặc E) |
 | 5. Threat model and limitations | chạy được | các file đã commit |
 
 Demo không gửi thống kê sử dụng (`.streamlit/config.toml`). Dừng bằng Ctrl+C.
@@ -220,7 +220,7 @@ Các lần tìm kiếm ghi vào `configs/best_marginal.yaml` (và `configs/best_
 
 | Bước | Gắn với DoS-DDoS-MQTT-IoT? |
 |---|---|
-| `inventory` (Phase 1) | có: đọc `<raw_root>/<scenario folder>/<attack type>/CSV Files/*.csv` và các file Normal `Pcap_Files__NormalData<n>_part<k>.csv` dưới `paths.normal_csv_dir`; thư mục, lớp và số dòng mong đợi lấy từ `configs/label_map.yaml`, và ghi log "VERIFICATION FAILED" khi số dòng lệch |
+| `inventory`&nbsp;(Phase&nbsp;1) | có: đọc `<raw_root>/<scenario folder>/<attack type>/CSV Files/*.csv` và các file Normal `Pcap_Files__NormalData<n>_part<k>.csv` dưới `paths.normal_csv_dir`; thư mục, lớp và số dòng mong đợi lấy từ `configs/label_map.yaml`, và ghi log "VERIFICATION FAILED" khi số dòng lệch |
 | `harmonize`, `sample`, `preprocess` (Phase 2-4) | có: danh sách cột của bản xuất TShark (`SHARED_COLUMNS` trong `data/harmonize.py`), bộ lọc dòng TCP / MQTT và các quyết định của Gate G1 (`configs/feature_decisions.yaml`, `harmonize.user_overrides` trong `configs/default.yaml`) |
 | bộ sinh, đánh giá, báo cáo (từ Phase 6) | không: chỉ đọc `data/processed/<mode>/` và cấu hình |
 

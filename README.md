@@ -24,9 +24,9 @@ Every cell of every table is added up like this. The server then samples a synth
 | **Data** | DoS/DDoS-MQTT-IoT ([Alatram et al., 2023](https://doi.org/10.1016/j.comnet.2023.109809)): 39.0 M MQTT packet rows in use, six classes; the data are not redistributed here ([Data](#data)). |
 | **Approach** | **FedDP-Marginal**: every gateway (FL client) counts its own packets into per-class tables and adds its share of DP noise; the tables are summed by secure aggregation (Flower SecAgg+), so the server sees only a noisy total. A synthetic dataset is sampled from it and trains the IDS (Random Forest, MLP). |
 | **Baseline** | The design the spec started from: a label-conditional CVAE trained by FL with DP-SGD and/or SecAgg+ (M1, M2, M3). |
-| **Main result** | An IDS trained on the synthetic data only reaches test macro-F1 0.37 / 0.43 / 0.43 at ε 1 / 5 / 10, against 0.18-0.28 for the CVAE with DP and 0.41 for the CVAE without DP, in 3 rounds and under 1 MB of traffic (report section 9.9b). Without DP FedDP-Marginal itself reaches 0.46, so DP costs it about 0.1 at ε 1 and up to 0.03 at ε 5 and 10 (section 9.12). |
-| **Threat model** | Honest-but-curious aggregation server. ε protects one packet by default; options make it cover a whole TCP stream, or hold with a minimum number t of honest gateways (section 9.11). |
-| **What you get** | The framework and its CLI, a full evaluation (utility, fidelity, membership attacks, cost), a configuration guide per deployment requirement (`recommend`), a generated report and a Streamlit demo. |
+| **Main&nbsp;result** | An IDS trained on the synthetic data only reaches test macro-F1 0.37 / 0.43 / 0.43 at ε 1 / 5 / 10, against 0.18-0.28 for the CVAE with DP and 0.41 for the CVAE without DP, in 3 rounds and under 1 MB of traffic (report section 9.9b). Without DP FedDP-Marginal itself reaches 0.46, so DP costs it about 0.1 at ε 1 and up to 0.03 at ε 5 and 10 (section 9.12). |
+| **Threat&nbsp;model** | Honest-but-curious aggregation server. ε protects one packet by default; options make it cover a whole TCP stream, or hold with a minimum number t of honest gateways (section 9.11). |
+| **What&nbsp;you&nbsp;get** | The framework and its CLI, a full evaluation (utility, fidelity, membership attacks, cost), a configuration guide per deployment requirement (`recommend`), a generated report and a Streamlit demo. |
 | **Novelty** | Marginal-based DP synthesis is not new (MST, AIM, FLAIM). This work adds exact distributed DP through a real secure-aggregation implementation, a comparison with a CVAE under the same FL / DP / SecAgg for MQTT intrusion detection, and the requirement-driven guide. |
 
 Section numbers (9.x) point to the [final report](results/reports/final_report.md); Phases, rounds (O, P, Q1, R) and gates (G1-G4) are stages of the study's spec, listed in the [Glossary](#glossary).
@@ -67,17 +67,17 @@ The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagram
 | **B0, B1a, B1b** | references trained on real data: real only, with class weights, with SMOTE |
 | **B2, B3** | CVAE trained centrally (B2) or by FedAvg over the non-IID clients (B3); no DP, no SecAgg |
 | **M1, M2, M3** | B3 + DP-SGD at each client (M1), + SecAgg+ (M2), + both (M3). M1o / M3o: re-tuned at full scale; M3f: DP-FedSGD |
-| **FedDP-Marginal (MG)** | the framework's generator. MGs: Skellam noise split over the clients, summed by Flower SecAgg+. MGr: MGs + post-processing. MGd: Gaussian noise split (simulated). MGl: local DP, every client adds the full noise. MGb: Bayesian-network option |
-| **MG-eps1 / 5 / 10** | the framework's main configurations: MGs, or MGr where the search on validation kept the post-processing (round R: MGs-eps1, MGr-eps5, MGs-eps10) |
-| **MGs-nodp, MGp-nodp** | FedDP-Marginal without DP (round Q1): the same three releases through Flower SecAgg+ (MGs-nodp, the counterpart of M2) or in plain Flower rounds (MGp-nodp, of B3); they release the same data at different costs |
+| **FedDP-&#8288;Marginal&nbsp;(MG)** | the framework's generator. MGs: Skellam noise split over the clients, summed by Flower SecAgg+. MGr: MGs + post-processing. MGd: Gaussian noise split (simulated). MGl: local DP, every client adds the full noise. MGb: Bayesian-network option |
+| **MG-&#8288;eps1&nbsp;/&nbsp;5&nbsp;/&nbsp;10** | the framework's main configurations: MGs, or MGr where the search on validation kept the post-processing (round R: MGs-eps1, MGr-eps5, MGs-eps10) |
+| **MGs-&#8288;nodp, MGp-&#8288;nodp** | FedDP-Marginal without DP (round Q1): the same three releases through Flower SecAgg+ (MGs-nodp, the counterpart of M2) or in plain Flower rounds (MGp-nodp, of B3); they release the same data at different costs |
 | <code>-&#8288;eps&lt;e&gt;</code>, **ε, δ** | DP budget per record, ε ∈ {1, 5, 10} (FedDP-Marginal also 0.5, 2, 20), δ = 1e-5 |
 | <code>-&#8288;strm&lt;m&gt;</code><br><code>-&#8288;cap&lt;m&gt;</code><br><code>-&#8288;t&lt;t&gt;</code> | ε covers a whole TCP stream / capture (at most m rows per unit); noise calibrated for t honest clients |
 | **TRTR, TSTR, TAug, TAugR** | train real; train synthetic; train real + synthetic; real + synthetic for the rare classes only. Always tested on the **real** test split |
-| **macro-F1, binary F1, rare recall** | mean F1 over the 6 classes (main metric); attack vs normal; mean recall of DELAYED, SYN, INVALID, WILL |
+| **macro-&#8288;F1, binary&nbsp;F1, rare&nbsp;recall** | mean F1 over the 6 classes (main metric); attack vs normal; mean recall of DELAYED, SYN, INVALID, WILL |
 | **MIA, C2ST** | membership-inference attack AUC (0.5 = the attacker learns nothing); classifier test real vs synthetic (0.5 = indistinguishable) |
 | **SecAgg+** | Flower's secure aggregation: the server obtains only the sum of the clients' vectors |
 | **K, α, h, t** | number of clients (5); Dirichlet non-IID parameter (0.5); number of honest clients; number of honest clients the noise is calibrated for |
-| **Phases 0-13, O0-O5, P1-P2, Q1, R, G1-G4** | stages of the spec, the optimisation round, the follow-up round, FedDP-Marginal without DP (Q1), the re-extraction of the Normal traffic and full re-run (R), the user's approval gates |
+| **Phases&nbsp;0-13, O0-&#8288;O5, P1-&#8288;P2, Q1, R, G1-&#8288;G4** | stages of the spec, the optimisation round, the follow-up round, FedDP-Marginal without DP (Q1), the re-extraction of the Normal traffic and full re-run (R), the user's approval gates |
 
 </details>
 
@@ -113,14 +113,14 @@ method are in the [final report](results/reports/final_report.md), section 9; wh
 
 ### Main result
 
-An IDS trained **only on synthetic data** (TSTR), the raw packets never leaving the gateways:
+An IDS trained **only on synthetic data** (TSTR), the raw packets never leaving the gateways. In brackets: the share of the real-data reference (0.448).
 
-| ε | FedDP-Marginal (the framework) | best CVAE with DP | share of the real-data reference 0.448 (MG · CVAE) |
-|---|---|---|---|
-| 1 | **0.366** | 0.176 | 82 % · 39 % |
-| 5 | **0.425** | 0.254 | 95 % · 57 % |
-| 10 | **0.433** | 0.275 | 97 % · 61 % |
-| no DP | **0.459** | 0.413 (B3) | 102 % · 92 % |
+| ε | FedDP-Marginal (the framework) | best CVAE with DP |
+|---|---|---|
+| 1 | **0.366** (82&nbsp;%) | 0.176 (39&nbsp;%) |
+| 5 | **0.425** (95&nbsp;%) | 0.254 (57&nbsp;%) |
+| 10 | **0.433** (97&nbsp;%) | 0.275 (61&nbsp;%) |
+| no&nbsp;DP | **0.459** (102&nbsp;%) | 0.413 (92&nbsp;%, B3) |
 
 FedDP-Marginal: 3 rounds, 0.16-0.18 MB per round. CVAE: 15-50 rounds, 14-126 MB in total.
 
@@ -130,10 +130,10 @@ FedDP-Marginal: 3 rounds, 0.16-0.18 MB per round. CVAE: 15-50 rounds, 14-126 MB 
 |---|---|---|
 | **R1** Do synthetic rows added to real data help the IDS? | Hardly. RF: 2 of 13 generators help, by at most +0.001 (SMOTE +0.057). MLP: 9 of 13 generators help, by at most +0.038 (SMOTE +0.134). | 9.1 |
 | **R2** Is the CVAE better than simple class balancing? | No. Worse than class weights and SMOTE in 6 of 6 comparisons (−0.118 to −0.047). | 9.2 |
-| **R3** What does non-IID federated training cost? | 6.1 % of TSTR macro-F1 (RF), centralised B2 against federated B3. | 9.3 |
-| **R4** What does DP cost, and what does it bring? | CVAE: TSTR down by up to 0.232, and the membership attacks see nothing even without DP. FedDP-Marginal: −0.122 to −0.076 at ε 1, −0.033 to +0.012 at ε 5-10; the attack detects its tables without DP (AUC 0.573) and less with DP (0.515-0.539). | 9.4, 9.12 |
-| **R5** What does secure aggregation cost? | No loss in utility (0 of 8 comparisons worse). CVAE: 1.12x time, 1.52x bytes per parameter. FedDP-Marginal: 1.06x time, 1.39x bytes. | 9.5, 9.12 |
-| **R6** Which configuration? | Not decided by utility: every candidate's TAug macro-F1 lies in 0.4465-0.4489; the spec's rule picks M3-eps5 by a tie-break. Choose by deployment requirement with `recommend`. | 9.6, 9.10b |
+| **R3** What does non-&#8288;IID federated training cost? | 6.1 % of TSTR macro-F1 (RF), centralised B2 against federated B3. | 9.3 |
+| **R4** What does DP cost, and what does it bring? | CVAE: TSTR down by up to 0.232, and the membership attacks see nothing even without DP. FedDP-Marginal: −0.122 to −0.076 at ε 1, −0.033 to +0.012 at ε 5-10; the attack detects its tables without DP (AUC 0.573) and less with DP (0.515-0.539). | 9.4,&nbsp;9.12 |
+| **R5** What does secure aggregation cost? | No loss in utility (0 of 8 comparisons worse). CVAE: 1.12x time, 1.52x bytes per parameter. FedDP-Marginal: 1.06x time, 1.39x bytes. | 9.5,&nbsp;9.12 |
+| **R6** Which configuration? | Not decided by utility: every candidate's TAug macro-F1 lies in 0.4465-0.4489; the spec's rule picks M3-eps5 by a tie-break. Choose by deployment requirement with `recommend`. | 9.6,&nbsp;9.10b |
 
 ### How to read it
 
@@ -165,7 +165,7 @@ FedDP-Marginal: 3 rounds, 0.16-0.18 MB per round. CVAE: 15-50 rounds, 14-126 MB 
 
 Macro-F1 of the RF classifier, mean over seeds:
 
-| configuration | TAug macro-F1 | TSTR macro-F1 | MIA AUC | epsilon (max) | time per round vs B3 | eligible |
+| configuration | TAug<br>macro-F1 | TSTR<br>macro-F1 | MIA<br>AUC | epsilon<br>(max) | time per round<br>vs B3 | eligible |
 |---|---|---|---|---|---|---|
 | B2 | 0.4489 | 0.4232 | 0.493 | - | - | no |
 | B3 | 0.4488 | 0.3975 | 0.493 | - | 1.00 | yes |
@@ -331,57 +331,57 @@ Not committed: `data/`, `artifacts/`, `results/*.csv`, `configs/local.yaml`.
 Every command runs from the root of the repository. Every long process writes checkpoints and can be resumed (a finished run is skipped); `--no-resume` forces a re-run. There are two label modes: `6class`
 (the default, used by every experiment) and `11class` (`--label-mode 11class`: data preparation only, no run of the matrix uses it).
 
-| Phase | Job | Command | Main output |
-|---|---|---|---|
-| 0 | check the environment | `python -m pytest -q` |  |
-| 1 | provenance of the raw data: the files against the Kaggle release, the Normal CSV against its PCAP, the extraction against the authors' CSV (needs TShark; about 1.5 h) | `python -m ppfeddata.cli check-extraction` | `results/data_provenance.json`, `results/reports/data_provenance.md` |
-| 1 | round R: extract the Normal PCAP with the authors' export settings (two-pass, display filter on the packets sent to the broker; needs TShark; about 30 min) | `python -m ppfeddata.cli extract-normal` | `NormalData/CSV_Authors_Settings/` under `paths.raw_root` |
-| 1 | inventory of the raw data | `python -m ppfeddata.cli inventory` | `data/inventory/*.csv` |
-| 2 | harmonise the schema, audit the formats (Gate G1) | `python -m ppfeddata.cli harmonize` | `configs/feature_decisions.yaml`, `results/reports/g1_feature_review.md` |
-| 3 | split by group, streaming sampling | `python -m ppfeddata.cli sample` | `data/interim/<mode>/`, `results/manifests/split_manifest_<mode>.json` |
-| 4 | preprocessing | `python -m ppfeddata.cli preprocess` | `data/processed/<mode>/` (`train/val/test.npz`, `feature_schema.json`, `preprocessor.joblib`) |
-| 5 | leakage checks (Gate G2) | `python -m ppfeddata.cli check` | `results/reports/leakage_report.md` |
-| 6 | baselines B0, B1a, B1b (Gate G3) | `python -m ppfeddata.cli baseline` | `results/runs.csv`, `results/reports/g3_baseline.md` |
-| 7 | tune the CVAE hyper-parameters (Optuna, resumable) | `python -m ppfeddata.cli tune` | `configs/best_cvae.yaml` |
-| 7 | B2: centralised CVAE | `python -m ppfeddata.cli b2` | `results/reports/b2_cvae.md` |
-| 7 | resource benchmark | `python -m ppfeddata.cli benchmark` | `results/reports/compute_budget.md` |
-| 8 | B3: CVAE + non-IID FedAvg | `python -m ppfeddata.cli b3` | `results/reports/b3_fl.md` (with `--label-mode 11class`: `b3_fl_11class.md`) |
-| 9 | M1: + DP-SGD at the client | `python -m ppfeddata.cli m1` | `results/reports/m1_dp.md` |
-| 9 | hyper-parameter search specific to DP | `python -m ppfeddata.cli tune-dp` | `artifacts/optuna_dp_eps5_<mode>.db` |
-| 9 | run real FL for the best trials and pick the winner on validation | `python -m ppfeddata.cli verify-dp --trials <number of trials of tune-dp>` | `configs/best_cvae_dp.yaml` |
-| 9 | M1 with the DP-specific hyper-parameters | `python -m ppfeddata.cli m1 --tuned` | `results/reports/m1_dp_tuned.md` |
-| 10 | M2: + SecAgg+ | `python -m ppfeddata.cli m2` | `results/runs.csv` |
-| 10 | M3: DP + SecAgg+ | `python -m ppfeddata.cli m3` | `results/runs.csv` |
-| 10 | SecAgg checks on real data (T-SA1, T-SA2, T-SA3) | `python -m ppfeddata.cli secagg-check` | `artifacts/secagg_checks_<mode>.json` |
-| 10 | SecAgg report | `python -m ppfeddata.cli secagg-report` | `results/reports/m2_m3_secagg.md` |
-| 11 | one-seed trial of the whole matrix (Gate G4) | `python -m ppfeddata.cli run --stage trial` | `results/reports/g4_trial.md` |
-| 11 | the full three seeds, only after reading `g4_trial.md` | `python -m ppfeddata.cli run --stage full --approve-g4` | `results/runs.csv` |
-| 11-12 | aggregate and interpret | `python -m ppfeddata.cli aggregate` | `results/summary.csv`, `results/figures/*.png`, `results/reports/final_report.md`, `results/interpretation.json`, the generated blocks of the READMEs, the interactive page if its data changed |
-| 13 | demo | `python -m ppfeddata.cli demo` |  |
-| 13 | reproducibility bundle | `python -m ppfeddata.cli package` | `results/repro/`, `results/manifests/feature_schema_<mode>.json`, `requirements-lock.txt` |
-| 13 | acceptance: check every item of the Definition of Done against the files | `python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
-| 13+ | the IDS classifier itself trained by FedAvg on the same clients (the alternative to the CVAE route); run `aggregate` after it (with `--protected`: tune it and add SecAgg numerics and DP at each client; with `--distributed`: DP with the noise split over the clients) | `python -m ppfeddata.cli fed-baseline` (then `python -m ppfeddata.cli fed-baseline --protected`, `python -m ppfeddata.cli fed-baseline --distributed`) | `results/fed_classifier.json` |
-| 13+ | extensions A4 (other test groups) and A5 (cap on packets per stream): re-run Phase 3-4, B0, B3 (and M1-eps5) in separate worlds | `python -m ppfeddata.cli sensitivity` | `results/sensitivity.json`, `results/reports/sensitivity.md` |
-| 13+ | membership inference with access to the released model, with positive controls (B3 and M1 on random halves of the train pool; hours of CPU) | `python -m ppfeddata.cli mia` | `results/mia_model.json` |
-| O0 | optimisation round: scorecard of B3, M1, M2, M3 on every metric (macro-F1, binary F1, rare-class recall, TAug gain, epsilon, SecAgg, MIA, cost) and their Pareto front; `--freeze-baseline` once, as the reference of the later stages | `python -m ppfeddata.cli scorecard` | `results/scorecard.json`, `results/reports/scorecard.md` |
-| O1 | optimisation round: DP search at full scale (real FL runs, seed 0), one study per epsilon, also over rounds, local epochs, class weights and the DP residual statistics; validation only. With `--final`: the best trial of each epsilon with every seed as `M1o-...` and `M3o-...` | `python -m ppfeddata.cli tune-dp-full` (then `python -m ppfeddata.cli tune-dp-full --final`) | `configs/best_cvae_dp_full.yaml`, `results/runs.csv` |
-| O1 | optimisation round: TAugR = all real rows + synthetic rows for the rare classes only (ratio × their real count, chosen on validation with seed 0), from the saved synthetic sets of the scorecard generators; no generator is trained again | `python -m ppfeddata.cli taug-rare` | `results/runs.csv` (`<prefix>-TAugR-<clf>`), column "TAugR gain" of the scorecard |
-| O2 | optimisation round: M3-distributed = DP-FedSGD (one gradient step per round, each client adds 1/K of the Gaussian noise, the sum comes from secure aggregation; in-process simulation with the SecAgg+ quantisation), search per epsilon on validation; with `--final`: the best trial of each epsilon with every seed as `M3f-...`; epsilon also reported for a single honest client | `python -m ppfeddata.cli tune-fedsgd` (then `python -m ppfeddata.cli tune-fedsgd --final`) | `configs/best_cvae_fedsgd.yaml`, `results/runs.csv` (not run in the study, so neither holds its results: SPEC_DEVIATIONS O2.1) |
-| O2 | optimisation round (bandwidth): M2 with the SecAgg+ masked vectors sent as uint32 (`c32`, modulus 2^32, same aggregate as M2) or uint16 (`c16`, modulus 2^16, 2^13 quantisation levels) instead of Flower's int64; `--m3-eps 5` also runs the O1 winner with SecAgg+ at that level | `python -m ppfeddata.cli secagg-bits` | `results/runs.csv` (`M2-c32`, `M2-c16`, `M3o-...-c16`) |
-| O3 | optimisation round: second generator = federated DP marginals with a Chow-Liu tree (three releases of count tables summed by secure aggregation, Gaussian noise split over the clients or local); grid of coarse bins x budget split per epsilon on validation, then every seed as `MGd-eps<e>` (distributed) and `MGl-eps<e>` (local) | `python -m ppfeddata.cli tune-marginal` (then `python -m ppfeddata.cli tune-marginal --final`) | `configs/best_marginal.yaml`, `results/runs.csv` |
-| O3 | optimisation round: FedDP-Marginal options (per-class Bayesian network: degree 2, structure per class, bins per class, fine bins, budget split), each alone and the winning combinations, scored by the mean of 3 seeds on validation; kept only when they beat the tree by more than the seed std | `python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |
-| O3 | optimisation round: membership inference with access to the released FedDP-Marginal tables (log-likelihood, calibrated by a reference model fitted on disjoint rows), with positive controls without noise | `python -m ppfeddata.cli mia-marginal` | `results/mia_marginal.json` (MIA column of the scorecard) |
-| O3 | selection of the FedDP-Marginal settings: how the numbers of FedDP-Marginal are chosen, with the pooled and the phase-0 encodings, on validation and once on test; `--stage plan` counts the runs and runs nothing, `measure` times the configurations at the corners of the grids, the training stages (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) need `--approve`, `report` writes the outputs (no ledger row) | `python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`, `results/reports/mg_select.md` |
-| O4 | optimisation round: FedDP-Marginal under other federations (Dirichlet α 0.1 / 10 and 10 / 20 clients, ε 5; distributed variant one seed since the released sums do not depend on the partition, local variant 3 seeds) and with 11 classes (B0, MGs, MGr, 3 seeds) | `python -m ppfeddata.cli robustness` | `results/robustness.json`, `results/reports/robustness.md` |
-| P1 | follow-up round: group-level DP of FedDP-Marginal (a TCP stream or a capture is the protected unit: whole units per client, capped at m records, m chosen on validation with 3 seeds) and the honest-client threshold t (each client adds 1/t of the noise); 3 seeds through Flower SecAgg+ | `python -m ppfeddata.cli privacy-units` | `configs/best_group_dp.yaml`, `results/reports/privacy_units.md` |
-| P2 | follow-up round: IDS-side options on the synthetic data (all 20,000 rows per class, class-probability weights chosen on validation; every generator) and local augmentation at each client (own real rows + synthetic rows of the federation for the classes it lacks) | `python -m ppfeddata.cli ids-followup` | `results/ids_followup.json`, `results/reports/ids_followup.md` |
-| Q1 | round Q1: FedDP-Marginal without DP, the same three releases through Flower SecAgg+ (`MGs-nodp`) and in plain Flower rounds (`MGp-nodp`); coarse bins chosen on validation with 3 seeds, 3 seeds each, membership attack on the released tables | `python -m ppfeddata.cli mg-nodp` | `configs/best_marginal_nodp.yaml`, `results/mg_nodp.json`, `results/reports/mg_nodp.md` |
-| R | published results on this dataset against the study (section 9.13): the studies that use the dataset, found by search C of the literature search (`literature_search/`) and read in full; the study's saved predictions on the binary tasks of the papers, and the real-data IDS under another split and with the identifier columns (no ledger row) | `python -m ppfeddata.cli compare-published` | `results/compare_published.json`, `results/reports/compare_published.md` |
-| R | how much testing on a block of the same capture moves the score (section 9.14): the real-data IDS with the classes that have several captures redrawn by whole capture or by block (no ledger row) | `python -m ppfeddata.cli split-check` | `results/split_check.json`, `results/reports/split_check.md` |
-| R | noise against signal of the two generator routes (SPEC_DEVIATIONS C.15): the DP-SGD steps of the CVAE routes from their run specifications and partitions, the noise multiplier M1 would need with fewer rounds, and the cells of the FedDP-Marginal releases against the true counts of the pooled training split; trains nothing (no ledger row) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
-| R | why the one-client gate of B3 fails (SPEC_DEVIATIONS C.17): FedAvg with one client (fresh Adam per round), the same with one Adam, and B2 without early stopping, retrained without Flower on seeds 0-2 with the validation loss after every epoch; the recorded runs reproduced; resumable, about 11 minutes, no ledger row | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
-| O4 | optimisation round: which configuration for which deployment requirement (server / clients trusted, epsilon budget, MB per round, MB in total, rounds, priority macro / binary / rare, minimum rare recall); without options the example IoT scenarios; a static page with the same filters | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, under 1 minute; `aggregate` updates the page by itself after new runs; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row); the animated picture at the top of this README is drawn with it | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html`, `docs/how_it_works.svg`, `docs/how_it_works.vi.svg` |
+| Phase | Job and command | Main output |
+|---|---|---|
+| 0 | check the environment<br>`python -m pytest -q` | |
+| 1 | provenance of the raw data: the files against the Kaggle release, the Normal CSV against its PCAP, the extraction against the authors' CSV (needs TShark; about 1.5 h)<br>`python -m ppfeddata.cli check-extraction` | `results/data_provenance.json`<br>`results/reports/data_provenance.md` |
+| 1 | round R: extract the Normal PCAP with the authors' export settings (two-pass, display filter on the packets sent to the broker; needs TShark; about 30 min)<br>`python -m ppfeddata.cli extract-normal` | `NormalData/CSV_Authors_Settings/` under `paths.raw_root` |
+| 1 | inventory of the raw data<br>`python -m ppfeddata.cli inventory` | `data/inventory/*.csv` |
+| 2 | harmonise the schema, audit the formats (Gate G1)<br>`python -m ppfeddata.cli harmonize` | `configs/feature_decisions.yaml`<br>`results/reports/g1_feature_review.md` |
+| 3 | split by group, streaming sampling<br>`python -m ppfeddata.cli sample` | `data/interim/<mode>/`<br>`split_manifest_<mode>.json` in `results/manifests/` |
+| 4 | preprocessing<br>`python -m ppfeddata.cli preprocess` | `data/processed/<mode>/`<br>(`train/val/test.npz`, `feature_schema.json`, `preprocessor.joblib`) |
+| 5 | leakage checks (Gate G2)<br>`python -m ppfeddata.cli check` | `results/reports/leakage_report.md` |
+| 6 | baselines B0, B1a, B1b (Gate G3)<br>`python -m ppfeddata.cli baseline` | `results/runs.csv`<br>`results/reports/g3_baseline.md` |
+| 7 | tune the CVAE hyper-parameters (Optuna, resumable)<br>`python -m ppfeddata.cli tune` | `configs/best_cvae.yaml` |
+| 7 | B2: centralised CVAE<br>`python -m ppfeddata.cli b2` | `results/reports/b2_cvae.md` |
+| 7 | resource benchmark<br>`python -m ppfeddata.cli benchmark` | `results/reports/compute_budget.md` |
+| 8 | B3: CVAE + non-IID FedAvg<br>`python -m ppfeddata.cli b3` | `results/reports/b3_fl.md`<br>(with `--label-mode 11class`: `b3_fl_11class.md`) |
+| 9 | M1: + DP-SGD at the client<br>`python -m ppfeddata.cli m1` | `results/reports/m1_dp.md` |
+| 9 | hyper-parameter search specific to DP<br>`python -m ppfeddata.cli tune-dp` | `artifacts/optuna_dp_eps5_<mode>.db` |
+| 9 | run real FL for the best trials and pick the winner on validation (`<n>`: the number of trials of `tune-dp`)<br>`python -m ppfeddata.cli verify-dp --trials <n>` | `configs/best_cvae_dp.yaml` |
+| 9 | M1 with the DP-specific hyper-parameters<br>`python -m ppfeddata.cli m1 --tuned` | `results/reports/m1_dp_tuned.md` |
+| 10 | M2: + SecAgg+<br>`python -m ppfeddata.cli m2` | `results/runs.csv` |
+| 10 | M3: DP + SecAgg+<br>`python -m ppfeddata.cli m3` | `results/runs.csv` |
+| 10 | SecAgg checks on real data (T-SA1, T-SA2, T-SA3)<br>`python -m ppfeddata.cli secagg-check` | `artifacts/secagg_checks_<mode>.json` |
+| 10 | SecAgg report<br>`python -m ppfeddata.cli secagg-report` | `results/reports/m2_m3_secagg.md` |
+| 11 | one-seed trial of the whole matrix (Gate G4)<br>`python -m ppfeddata.cli run --stage trial` | `results/reports/g4_trial.md` |
+| 11 | the full three seeds, only after reading `g4_trial.md`<br>`python -m ppfeddata.cli run --stage full --approve-g4` | `results/runs.csv` |
+| 11-12 | aggregate and interpret<br>`python -m ppfeddata.cli aggregate` | `results/summary.csv`<br>`results/figures/*.png`<br>`results/reports/final_report.md`<br>`results/interpretation.json`<br>the generated blocks of the READMEs<br>the interactive page if its data changed |
+| 13 | demo<br>`python -m ppfeddata.cli demo` | |
+| 13 | reproducibility bundle<br>`python -m ppfeddata.cli package` | `results/repro/`<br>`feature_schema_<mode>.json` in `results/manifests/`<br>`requirements-lock.txt` |
+| 13 | acceptance: check every item of the Definition of Done against the files<br>`python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
+| 13+ | the IDS classifier itself trained by FedAvg on the same clients (the alternative to the CVAE route); run `aggregate` after it (with `--protected`: tune it and add SecAgg numerics and DP at each client; with `--distributed`: DP with the noise split over the clients)<br>`python -m ppfeddata.cli fed-baseline`<br>then `python -m ppfeddata.cli fed-baseline --protected`<br>and `python -m ppfeddata.cli fed-baseline --distributed` | `results/fed_classifier.json` |
+| 13+ | extensions A4 (other test groups) and A5 (cap on packets per stream): re-run Phase 3-4, B0, B3 (and M1-eps5) in separate worlds<br>`python -m ppfeddata.cli sensitivity` | `results/sensitivity.json`<br>`results/reports/sensitivity.md` |
+| 13+ | membership inference with access to the released model, with positive controls (B3 and M1 on random halves of the train pool; hours of CPU)<br>`python -m ppfeddata.cli mia` | `results/mia_model.json` |
+| O0 | optimisation round: scorecard of B3, M1, M2, M3 on every metric (macro-F1, binary F1, rare-class recall, TAug gain, epsilon, SecAgg, MIA, cost) and their Pareto front; `--freeze-baseline` once, as the reference of the later stages<br>`python -m ppfeddata.cli scorecard` | `results/scorecard.json`<br>`results/reports/scorecard.md` |
+| O1 | optimisation round: DP search at full scale (real FL runs, seed 0), one study per epsilon, also over rounds, local epochs, class weights and the DP residual statistics; validation only. With `--final`: the best trial of each epsilon with every seed as `M1o-...` and `M3o-...`<br>`python -m ppfeddata.cli tune-dp-full`<br>then `python -m ppfeddata.cli tune-dp-full --final` | `configs/best_cvae_dp_full.yaml`<br>`results/runs.csv` |
+| O1 | optimisation round: TAugR = all real rows + synthetic rows for the rare classes only (ratio × their real count, chosen on validation with seed 0), from the saved synthetic sets of the scorecard generators; no generator is trained again<br>`python -m ppfeddata.cli taug-rare` | `results/runs.csv`<br>(`<prefix>-TAugR-<clf>`)<br>column "TAugR gain" of the scorecard |
+| O2 | optimisation round: M3-distributed = DP-FedSGD (one gradient step per round, each client adds 1/K of the Gaussian noise, the sum comes from secure aggregation; in-process simulation with the SecAgg+ quantisation), search per epsilon on validation; with `--final`: the best trial of each epsilon with every seed as `M3f-...`; epsilon also reported for a single honest client (not run in the study, so there is no result: SPEC_DEVIATIONS O2.1)<br>`python -m ppfeddata.cli tune-fedsgd`<br>then `python -m ppfeddata.cli tune-fedsgd --final` | `configs/best_cvae_fedsgd.yaml`<br>`results/runs.csv` |
+| O2 | optimisation round (bandwidth): M2 with the SecAgg+ masked vectors sent as uint32 (`c32`, modulus 2^32, same aggregate as M2) or uint16 (`c16`, modulus 2^16, 2^13 quantisation levels) instead of Flower's int64; `--m3-eps 5` also runs the O1 winner with SecAgg+ at that level<br>`python -m ppfeddata.cli secagg-bits` | `results/runs.csv`<br>(`M2-c32`, `M2-c16`, `M3o-...-c16`) |
+| O3 | optimisation round: second generator = federated DP marginals with a Chow-Liu tree (three releases of count tables summed by secure aggregation, Gaussian noise split over the clients or local); grid of coarse bins x budget split per epsilon on validation, then every seed as `MGd-eps<e>` (distributed) and `MGl-eps<e>` (local)<br>`python -m ppfeddata.cli tune-marginal`<br>then `python -m ppfeddata.cli tune-marginal --final` | `configs/best_marginal.yaml`<br>`results/runs.csv` |
+| O3 | optimisation round: FedDP-Marginal options (per-class Bayesian network: degree 2, structure per class, bins per class, fine bins, budget split), each alone and the winning combinations, scored by the mean of 3 seeds on validation; kept only when they beat the tree by more than the seed std<br>`python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |
+| O3 | optimisation round: membership inference with access to the released FedDP-Marginal tables (log-likelihood, calibrated by a reference model fitted on disjoint rows), with positive controls without noise<br>`python -m ppfeddata.cli mia-marginal` | `results/mia_marginal.json`<br>(MIA column of the scorecard) |
+| O3 | selection of the FedDP-Marginal settings: how the numbers of FedDP-Marginal are chosen, with the pooled and the phase-0 encodings, on validation and once on test; `--stage plan` counts the runs and runs nothing, `measure` times the configurations at the corners of the grids, the training stages (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) need `--approve`, `report` writes the outputs (no ledger row)<br>`python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`<br>`results/reports/mg_select.md` |
+| O4 | optimisation round: FedDP-Marginal under other federations (Dirichlet α 0.1 / 10 and 10 / 20 clients, ε 5; distributed variant one seed since the released sums do not depend on the partition, local variant 3 seeds) and with 11 classes (B0, MGs, MGr, 3 seeds)<br>`python -m ppfeddata.cli robustness` | `results/robustness.json`<br>`results/reports/robustness.md` |
+| P1 | follow-up round: group-level DP of FedDP-Marginal (a TCP stream or a capture is the protected unit: whole units per client, capped at m records, m chosen on validation with 3 seeds) and the honest-client threshold t (each client adds 1/t of the noise); 3 seeds through Flower SecAgg+<br>`python -m ppfeddata.cli privacy-units` | `configs/best_group_dp.yaml`<br>`results/reports/privacy_units.md` |
+| P2 | follow-up round: IDS-side options on the synthetic data (all 20,000 rows per class, class-probability weights chosen on validation; every generator) and local augmentation at each client (own real rows + synthetic rows of the federation for the classes it lacks)<br>`python -m ppfeddata.cli ids-followup` | `results/ids_followup.json`<br>`results/reports/ids_followup.md` |
+| Q1 | round Q1: FedDP-Marginal without DP, the same three releases through Flower SecAgg+ (`MGs-nodp`) and in plain Flower rounds (`MGp-nodp`); coarse bins chosen on validation with 3 seeds, 3 seeds each, membership attack on the released tables<br>`python -m ppfeddata.cli mg-nodp` | `configs/best_marginal_nodp.yaml`<br>`results/mg_nodp.json`<br>`results/reports/mg_nodp.md` |
+| R | published results on this dataset against the study (section 9.13): the studies that use the dataset, found by search C of the literature search (`literature_search/`) and read in full; the study's saved predictions on the binary tasks of the papers, and the real-data IDS under another split and with the identifier columns (no ledger row)<br>`python -m ppfeddata.cli compare-published` | `results/compare_published.json`<br>`results/reports/compare_published.md` |
+| R | how much testing on a block of the same capture moves the score (section 9.14): the real-data IDS with the classes that have several captures redrawn by whole capture or by block (no ledger row)<br>`python -m ppfeddata.cli split-check` | `results/split_check.json`<br>`results/reports/split_check.md` |
+| R | noise against signal of the two generator routes (SPEC_DEVIATIONS C.15): the DP-SGD steps of the CVAE routes from their run specifications and partitions, the noise multiplier M1 would need with fewer rounds, and the cells of the FedDP-Marginal releases against the true counts of the pooled training split; trains nothing (no ledger row)<br>`python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`<br>`results/reports/noise_signal.md` |
+| R | why the one-client gate of B3 fails (SPEC_DEVIATIONS C.17): FedAvg with one client (fresh Adam per round), the same with one Adam, and B2 without early stopping, retrained without Flower on seeds 0-2 with the validation loss after every epoch; the recorded runs reproduced; resumable, about 11 minutes, no ledger row<br>`python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`<br>`results/reports/b3_k1_check.md` |
+| O4 | optimisation round: which configuration for which deployment requirement (server / clients trusted, epsilon budget, MB per round, MB in total, rounds, priority macro / binary / rare, minimum rare recall); without options the example IoT scenarios; a static page with the same filters<br>`python -m ppfeddata.cli recommend` | `results/recommend.json`<br>`results/reports/recommend.md`<br>`results/reports/recommend.html` |
+| 13 | interactive page of the study in one HTML file (SPEC_DEVIATIONS C.19): FedDP-Marginal animated with the counts, noise and tree of the recorded runs, and charts that follow epsilon and the class; aggregates only, trains nothing, under 1 minute; `aggregate` updates the page by itself after new runs; `--render-only` rebuilds the page from the JSON, without run artifacts (no ledger row); the animated picture at the top of this README is drawn with it<br>`python -m ppfeddata.cli explorer` | `results/explorer.json`<br>`docs/index.html`<br>`docs/how_it_works.svg`<br>`docs/how_it_works.vi.svg` |
 
 `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` are committed: you can skip `tune`, `tune-dp` and `verify-dp` and use the selected hyper-parameters directly. The configurations of the matrix are in
 `configs/exp/*.yaml` (`python -m ppfeddata.cli run --stage trial --dry-run` prints the plan without running anything).

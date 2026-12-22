@@ -66,12 +66,12 @@ python -m ppfeddata.cli demo                       # opens http://localhost:8501
 python -m ppfeddata.cli demo --port 8700 --headless
 ```
 
-| Page | On a fresh clone | Needs |
+| Page | On&nbsp;a&nbsp;fresh&nbsp;clone | Needs |
 |---|---|---|
 | 1. Data | works | `results/manifests/` (committed) |
-| 2. Results | shows what to run | `results/summary.csv`, written by `aggregate` after the runs (not committed) |
+| 2. Results | shows&nbsp;what&nbsp;to&nbsp;run | `results/summary.csv`, written by `aggregate` after the runs (not committed) |
 | 3. Trade-offs and recommendation | works | `results/interpretation.json`, `results/scorecard.json`, the report (committed) |
-| 4. Generate samples | shows what to run | trained generators in `artifacts/` and the processed data in `data/processed/` (path D or E) |
+| 4. Generate samples | shows&nbsp;what&nbsp;to&nbsp;run | trained generators in `artifacts/` and the processed data in `data/processed/` (path D or E) |
 | 5. Threat model and limitations | works | committed files |
 
 The demo sends no usage statistics (`.streamlit/config.toml`). Stop it with Ctrl+C.
@@ -220,7 +220,7 @@ The searches write to `configs/best_marginal.yaml` (and `configs/best_marginal_r
 
 | Stage | Tied to DoS-DDoS-MQTT-IoT? |
 |---|---|
-| `inventory` (Phase 1) | yes: it reads `<raw_root>/<scenario folder>/<attack type>/CSV Files/*.csv` and the Normal files `Pcap_Files__NormalData<n>_part<k>.csv` under `paths.normal_csv_dir`; folders, classes and expected row counts come from `configs/label_map.yaml`, and it logs "VERIFICATION FAILED" when the counts differ |
+| `inventory`&nbsp;(Phase&nbsp;1) | yes: it reads `<raw_root>/<scenario folder>/<attack type>/CSV Files/*.csv` and the Normal files `Pcap_Files__NormalData<n>_part<k>.csv` under `paths.normal_csv_dir`; folders, classes and expected row counts come from `configs/label_map.yaml`, and it logs "VERIFICATION FAILED" when the counts differ |
 | `harmonize`, `sample`, `preprocess` (Phases 2-4) | yes: the columns of the TShark export (`SHARED_COLUMNS` in `data/harmonize.py`), the row filter TCP / MQTT and the decisions of Gate G1 (`configs/feature_decisions.yaml`, `harmonize.user_overrides` in `configs/default.yaml`) |
 | generators, evaluation, reports (Phase 6 on) | no: they read only `data/processed/<mode>/` and the config |
 

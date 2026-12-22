@@ -20,14 +20,14 @@ Mọi ô của mọi bảng đều được cộng như vậy. Sau đó server l
 
 | | |
 |---|---|
-| **Bài toán** | IDS cần lưu lượng tấn công có nhãn từ nhiều gateway, nhưng gói tin thô là dữ liệu riêng và mỗi gateway chỉ thấy một số lớp tấn công (dữ liệu non-IID). |
-| **Dữ liệu** | DoS/DDoS-MQTT-IoT ([Alatram và cộng sự, 2023](https://doi.org/10.1016/j.comnet.2023.109809)): 39,0 triệu dòng gói tin MQTT được dùng, sáu lớp; repo không phân phối lại dữ liệu ([Dữ liệu](#dữ-liệu)). |
-| **Cách làm** | **FedDP-Marginal**: mỗi gateway (client FL) đếm gói tin của mình vào các bảng theo lớp và thêm phần nhiễu DP của mình; các bảng được cộng bằng tổng hợp bảo mật (Flower SecAgg+), nên máy chủ chỉ thấy tổng đã có nhiễu. Tập dữ liệu sinh được lấy mẫu từ đó để huấn luyện IDS (Random Forest, MLP). |
-| **Đối chứng** | Thiết kế ban đầu của spec: CVAE có điều kiện nhãn huấn luyện bằng FL với DP-SGD và/hoặc SecAgg+ (M1, M2, M3). |
-| **Kết quả chính** | IDS chỉ học trên dữ liệu sinh đạt macro-F1 trên test 0,37 / 0,43 / 0,43 ở ε 1 / 5 / 10, so với 0,18-0,28 của CVAE có DP và 0,41 của CVAE không DP, trong 3 vòng và dưới 1 MB lưu lượng (mục 9.9b của báo cáo). Không có DP, chính FedDP-Marginal đạt 0,46, tức DP tốn của nó khoảng 0,1 ở ε 1 và tối đa 0,03 ở ε 5 và 10 (mục 9.12). |
-| **Mô hình đe dọa** | Máy chủ tổng hợp honest-but-curious. Mặc định ε bảo vệ một gói tin; có tuỳ chọn để ε bảo vệ cả một TCP stream, hoặc vẫn đúng khi chỉ còn t gateway trung thực (mục 9.11). |
-| **Bạn nhận được** | Khung sinh dữ liệu và CLI, đánh giá đầy đủ (utility, độ trung thực, tấn công suy luận thành viên, chi phí), hướng dẫn chọn cấu hình theo yêu cầu triển khai (`recommend`), báo cáo sinh tự động và demo Streamlit. |
-| **Tính mới** | Sinh dữ liệu DP dựa trên biên không mới (MST, AIM, FLAIM). Nghiên cứu này thêm DP phân tán chính xác qua một cài đặt tổng hợp bảo mật thật, phép so sánh với CVAE dưới cùng FL / DP / SecAgg cho phát hiện tấn công MQTT, và hướng dẫn chọn cấu hình theo yêu cầu. |
+| **Bài&nbsp;toán** | IDS cần lưu lượng tấn công có nhãn từ nhiều gateway, nhưng gói tin thô là dữ liệu riêng và mỗi gateway chỉ thấy một số lớp tấn công (dữ liệu non-IID). |
+| **Dữ&nbsp;liệu** | DoS/DDoS-MQTT-IoT ([Alatram và cộng sự, 2023](https://doi.org/10.1016/j.comnet.2023.109809)): 39,0 triệu dòng gói tin MQTT được dùng, sáu lớp; repo không phân phối lại dữ liệu ([Dữ liệu](#dữ-liệu)). |
+| **Cách&nbsp;làm** | **FedDP-Marginal**: mỗi gateway (client FL) đếm gói tin của mình vào các bảng theo lớp và thêm phần nhiễu DP của mình; các bảng được cộng bằng tổng hợp bảo mật (Flower SecAgg+), nên máy chủ chỉ thấy tổng đã có nhiễu. Tập dữ liệu sinh được lấy mẫu từ đó để huấn luyện IDS (Random Forest, MLP). |
+| **Đối&nbsp;chứng** | Thiết kế ban đầu của spec: CVAE có điều kiện nhãn huấn luyện bằng FL với DP-SGD và/hoặc SecAgg+ (M1, M2, M3). |
+| **Kết&nbsp;quả&nbsp;chính** | IDS chỉ học trên dữ liệu sinh đạt macro-F1 trên test 0,37 / 0,43 / 0,43 ở ε 1 / 5 / 10, so với 0,18-0,28 của CVAE có DP và 0,41 của CVAE không DP, trong 3 vòng và dưới 1 MB lưu lượng (mục 9.9b của báo cáo). Không có DP, chính FedDP-Marginal đạt 0,46, tức DP tốn của nó khoảng 0,1 ở ε 1 và tối đa 0,03 ở ε 5 và 10 (mục 9.12). |
+| **Mô&nbsp;hình&nbsp;đe&nbsp;dọa** | Máy chủ tổng hợp honest-but-curious. Mặc định ε bảo vệ một gói tin; có tuỳ chọn để ε bảo vệ cả một TCP stream, hoặc vẫn đúng khi chỉ còn t gateway trung thực (mục 9.11). |
+| **Bạn&nbsp;nhận&nbsp;được** | Khung sinh dữ liệu và CLI, đánh giá đầy đủ (utility, độ trung thực, tấn công suy luận thành viên, chi phí), hướng dẫn chọn cấu hình theo yêu cầu triển khai (`recommend`), báo cáo sinh tự động và demo Streamlit. |
+| **Tính&nbsp;mới** | Sinh dữ liệu DP dựa trên biên không mới (MST, AIM, FLAIM). Nghiên cứu này thêm DP phân tán chính xác qua một cài đặt tổng hợp bảo mật thật, phép so sánh với CVAE dưới cùng FL / DP / SecAgg cho phát hiện tấn công MQTT, và hướng dẫn chọn cấu hình theo yêu cầu. |
 
 Số mục (9.x) là mục của [báo cáo cuối](results/reports/final_report.md); Phase, các vòng (O, P, Q1, R) và cổng duyệt (G1-G4) là các bước trong spec của nghiên cứu, liệt kê ở [Thuật ngữ](#thuật-ngữ).
 
@@ -67,17 +67,17 @@ Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ
 | **B0, B1a, B1b** | mốc học trên dữ liệu thật: chỉ dữ liệu thật, có trọng số lớp, có SMOTE |
 | **B2, B3** | CVAE huấn luyện tập trung (B2) hoặc bằng FedAvg trên các client non-IID (B3); không DP, không SecAgg |
 | **M1, M2, M3** | B3 + DP-SGD ở mỗi client (M1), + SecAgg+ (M2), + cả hai (M3). M1o / M3o: tune lại ở quy mô đầy đủ; M3f: DP-FedSGD |
-| **FedDP-Marginal (MG)** | bộ sinh của khung. MGs: nhiễu Skellam chia cho các client, cộng qua Flower SecAgg+. MGr: MGs + hậu xử lý. MGd: nhiễu Gaussian chia cho client (mô phỏng). MGl: DP cục bộ, mỗi client thêm đủ nhiễu. MGb: tuỳ chọn mạng Bayes |
-| **MG-eps1 / 5 / 10** | các cấu hình chính của khung: MGs, hoặc MGr ở mức ε mà tìm kiếm trên val giữ hậu xử lý (vòng R: MGs-eps1, MGr-eps5, MGs-eps10) |
-| **MGs-nodp, MGp-nodp** | FedDP-Marginal không DP (vòng Q1): cùng ba lần công bố, qua Flower SecAgg+ (MGs-nodp, tương ứng M2) hoặc qua các vòng Flower thường (MGp-nodp, tương ứng B3); hai cấu hình công bố cùng một dữ liệu, chỉ khác chi phí |
+| **FedDP-&#8288;Marginal&nbsp;(MG)** | bộ sinh của khung. MGs: nhiễu Skellam chia cho các client, cộng qua Flower SecAgg+. MGr: MGs + hậu xử lý. MGd: nhiễu Gaussian chia cho client (mô phỏng). MGl: DP cục bộ, mỗi client thêm đủ nhiễu. MGb: tuỳ chọn mạng Bayes |
+| **MG-&#8288;eps1&nbsp;/&nbsp;5&nbsp;/&nbsp;10** | các cấu hình chính của khung: MGs, hoặc MGr ở mức ε mà tìm kiếm trên val giữ hậu xử lý (vòng R: MGs-eps1, MGr-eps5, MGs-eps10) |
+| **MGs-&#8288;nodp, MGp-&#8288;nodp** | FedDP-Marginal không DP (vòng Q1): cùng ba lần công bố, qua Flower SecAgg+ (MGs-nodp, tương ứng M2) hoặc qua các vòng Flower thường (MGp-nodp, tương ứng B3); hai cấu hình công bố cùng một dữ liệu, chỉ khác chi phí |
 | <code>-&#8288;eps&lt;e&gt;</code>, **ε, δ** | ngân sách DP trên mỗi bản ghi, ε ∈ {1, 5, 10} (FedDP-Marginal thêm 0,5, 2, 20), δ = 1e-5 |
 | <code>-&#8288;strm&lt;m&gt;</code><br><code>-&#8288;cap&lt;m&gt;</code><br><code>-&#8288;t&lt;t&gt;</code> | ε bảo vệ cả một TCP stream / capture (tối đa m dòng mỗi đơn vị); nhiễu hiệu chỉnh cho t client trung thực |
 | **TRTR, TSTR, TAug, TAugR** | học trên thật; học trên dữ liệu sinh; học trên thật + sinh; thật + sinh chỉ cho lớp hiếm. Luôn kiểm trên tập test **thật** |
-| **macro-F1, binary F1, recall lớp hiếm** | F1 trung bình trên 6 lớp (chỉ số chính); tấn công hay bình thường; recall trung bình của DELAYED, SYN, INVALID, WILL |
+| **macro-&#8288;F1, binary&nbsp;F1, recall&nbsp;lớp&nbsp;hiếm** | F1 trung bình trên 6 lớp (chỉ số chính); tấn công hay bình thường; recall trung bình của DELAYED, SYN, INVALID, WILL |
 | **MIA, C2ST** | AUC của tấn công suy luận thành viên (0,5 = kẻ tấn công không biết gì); kiểm định bộ phân loại thật hay sinh (0,5 = không phân biệt được) |
 | **SecAgg+** | tổng hợp bảo mật của Flower: máy chủ chỉ nhận được tổng các vector của client |
 | **K, α, h, t** | số client (5); tham số non-IID Dirichlet (0,5); số client trung thực; số client trung thực mà nhiễu được hiệu chỉnh cho |
-| **Phase 0-13, O0-O5, P1-P2, Q1, R, G1-G4** | các bước của spec, vòng tối ưu, vòng tiếp theo, FedDP-Marginal không DP (Q1), trích lại lưu lượng Normal và chạy lại toàn bộ (R), các cổng duyệt của người dùng |
+| **Phase&nbsp;0-13, O0-&#8288;O5, P1-&#8288;P2, Q1, R, G1-&#8288;G4** | các bước của spec, vòng tối ưu, vòng tiếp theo, FedDP-Marginal không DP (Q1), trích lại lưu lượng Normal và chạy lại toàn bộ (R), các cổng duyệt của người dùng |
 
 </details>
 
@@ -113,27 +113,27 @@ giữ nguyên tiếng Anh của báo cáo. Toàn văn, khoảng tin cậy và ph
 
 ### Kết quả chính
 
-IDS học **chỉ trên dữ liệu sinh** (TSTR), gói tin thô không rời gateway:
+IDS học **chỉ trên dữ liệu sinh** (TSTR), gói tin thô không rời gateway. Trong ngoặc: tỷ lệ so với mốc dữ liệu thật (0,448).
 
-| ε | FedDP-Marginal (khung) | CVAE có DP tốt nhất | so với mốc dữ liệu thật 0,448 (MG · CVAE) |
-|---|---|---|---|
-| 1 | **0,366** | 0,176 | 82 % · 39 % |
-| 5 | **0,425** | 0,254 | 95 % · 57 % |
-| 10 | **0,433** | 0,275 | 97 % · 61 % |
-| không DP | **0,459** | 0,413 (B3) | 102 % · 92 % |
+| ε | FedDP-Marginal (khung) | CVAE có DP tốt nhất |
+|---|---|---|
+| 1 | **0,366** (82&nbsp;%) | 0,176 (39&nbsp;%) |
+| 5 | **0,425** (95&nbsp;%) | 0,254 (57&nbsp;%) |
+| 10 | **0,433** (97&nbsp;%) | 0,275 (61&nbsp;%) |
+| không&nbsp;DP | **0,459** (102&nbsp;%) | 0,413 (92&nbsp;%, B3) |
 
 FedDP-Marginal: 3 vòng, 0,16-0,18 MB mỗi vòng. CVAE: 15-50 vòng, tổng 14-126 MB.
 
 ### Trả lời ngắn
 
-| câu hỏi | trả lời | báo cáo |
+| câu hỏi | trả lời | báo&nbsp;cáo |
 |---|---|---|
 | **R1** Thêm dữ liệu sinh vào dữ liệu thật có giúp IDS? | Hầu như không. RF: 2/13 bộ sinh giúp được, tối đa +0,001 (SMOTE +0,057). MLP: 9/13 bộ sinh giúp được, tối đa +0,038 (SMOTE +0,134). | 9.1 |
 | **R2** CVAE có hơn cách cân bằng lớp đơn giản? | Không. Thua class weights và SMOTE ở 6/6 phép so (−0,118 đến −0,047). | 9.2 |
-| **R3** Học liên kết non-IID tốn bao nhiêu? | 6,1 % TSTR macro-F1 (RF), B2 tập trung so với B3 liên kết. | 9.3 |
-| **R4** DP tốn gì, đem lại gì? | CVAE: TSTR giảm tới 0,232, và tấn công suy luận thành viên không phát hiện gì kể cả khi không DP. FedDP-Marginal: −0,122 đến −0,076 ở ε 1, −0,033 đến +0,012 ở ε 5-10; tấn công phát hiện được bảng công bố không DP (AUC 0,573) và kém hơn khi có DP (0,515-0,539). | 9.4, 9.12 |
-| **R5** SecAgg tốn gì? | Không mất utility (0/8 phép so kém hơn). CVAE: 1,12× thời gian, 1,52× byte mỗi tham số. FedDP-Marginal: 1,06× thời gian, 1,39× byte. | 9.5, 9.12 |
-| **R6** Chọn cấu hình nào? | Utility không quyết định được: TAug macro-F1 của mọi ứng viên nằm trong 0,4465-0,4489; luật của đề cương chọn M3-eps5 nhờ phá hoà. Chọn theo yêu cầu triển khai bằng `recommend`. | 9.6, 9.10b |
+| **R3** Học liên kết non-&#8288;IID tốn bao nhiêu? | 6,1 % TSTR macro-F1 (RF), B2 tập trung so với B3 liên kết. | 9.3 |
+| **R4** DP tốn gì, đem lại gì? | CVAE: TSTR giảm tới 0,232, và tấn công suy luận thành viên không phát hiện gì kể cả khi không DP. FedDP-Marginal: −0,122 đến −0,076 ở ε 1, −0,033 đến +0,012 ở ε 5-10; tấn công phát hiện được bảng công bố không DP (AUC 0,573) và kém hơn khi có DP (0,515-0,539). | 9.4,&nbsp;9.12 |
+| **R5** SecAgg tốn gì? | Không mất utility (0/8 phép so kém hơn). CVAE: 1,12× thời gian, 1,52× byte mỗi tham số. FedDP-Marginal: 1,06× thời gian, 1,39× byte. | 9.5,&nbsp;9.12 |
+| **R6** Chọn cấu hình nào? | Utility không quyết định được: TAug macro-F1 của mọi ứng viên nằm trong 0,4465-0,4489; luật của đề cương chọn M3-eps5 nhờ phá hoà. Chọn theo yêu cầu triển khai bằng `recommend`. | 9.6,&nbsp;9.10b |
 
 ### Cách đọc
 
@@ -165,7 +165,7 @@ FedDP-Marginal: 3 vòng, 0,16-0,18 MB mỗi vòng. CVAE: 15-50 vòng, tổng 14-
 
 Macro-F1 của bộ phân loại RF, trung bình các seed:
 
-| cấu hình | TAug macro-F1 | TSTR macro-F1 | MIA AUC | ε (lớn nhất) | thời gian mỗi vòng so với B3 | đủ điều kiện |
+| cấu hình | TAug<br>macro-F1 | TSTR<br>macro-F1 | MIA<br>AUC | ε<br>(lớn nhất) | thời gian mỗi vòng<br>so với B3 | đủ<br>điều kiện |
 |---|---|---|---|---|---|---|
 | B2 | 0,4489 | 0,4232 | 0,493 | - | - | không |
 | B3 | 0,4488 | 0,3975 | 0,493 | - | 1,00 | có |
@@ -296,7 +296,7 @@ nguồn, và lệnh `python -m ppfeddata.cli check-extraction` kiểm chứng c�
 | Các tệp trên máy có đúng là của bản phát hành? | có: 411/411 tệp trùng đường dẫn và kích thước Kaggle liệt kê (49 CSV tấn công, 313 PCAP tấn công, 49 PCAP Normal) |
 | Quy trình trích có cho đúng giá trị của tác giả? | trên 48 PCAP tấn công, với hai thiết lập: trùng tập khung với CSV của tác giả ở 48/48 capture (bộ lọc `ip.dst==192.168.80.49` ở 47 capture, `ip`, giữ cả hai chiều, ở SYN_DDoS-AD_1), khoảng cách thời gian 100 % số dòng, iRTT 99,99 %; chỉ 0,04 % số dòng còn khác ở một cột mô hình dùng (một nửa là gói TCP truyền lại, Wireshark của tác giả và TShark 4.4.7 giải mã khác nhau) |
 | Bản Normal có đầy đủ? | có: 24.955.877 dòng, mỗi gói bộ lọc giữ một dòng, kiểm ở 49/49 capture so với bản trích đầy đủ của cùng PCAP (giữ mọi gói client gửi tới broker, không có gói nào của broker, khoảng cách thời gian đo tới gói được giữ liền trước ở 100 % số dòng) |
-| Có tái lập được? | có: trích xuất là tất định; trích đầy đủ lại ba capture cho tệp giống từng byte |
+| Có&nbsp;tái&nbsp;lập&nbsp;được? | có: trích xuất là tất định; trích đầy đủ lại ba capture cho tệp giống từng byte |
 
 Nghiên cứu thứ nhất (tới commit `a4c4601`) dùng bản trích một lượt, giữ mọi gói Normal: 44 % dòng Normal là gói do broker gửi, loại gói
 không có trong CSV tấn công. Vòng R trích lại Normal như trên và chạy lại toàn bộ nghiên cứu; kết quả lần đầu vẫn ở lịch sử git
@@ -331,57 +331,57 @@ Không commit: `data/`, `artifacts/`, `results/*.csv`, `configs/local.yaml`.
 Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài ghi checkpoint và chạy tiếp được (một run đã xong thì bị bỏ qua); `--no-resume` buộc chạy lại. Hai chế độ nhãn: `6class` (mặc định, dùng cho mọi thí nghiệm) và `11class`
 (`--label-mode 11class`: chỉ chuẩn bị dữ liệu, không run nào của ma trận dùng chế độ này).
 
-| Phase | Việc | Lệnh | Đầu ra chính |
-|---|---|---|---|
-| 0 | kiểm tra môi trường | `python -m pytest -q` |  |
-| 1 | nguồn gốc dữ liệu thô: các tệp so với bản phát hành trên Kaggle, CSV Normal so với PCAP của nó, cách trích so với CSV của tác giả (cần TShark; khoảng 1,5 giờ) | `python -m ppfeddata.cli check-extraction` | `results/data_provenance.json`, `results/reports/data_provenance.md` |
-| 1 | vòng R: trích PCAP Normal theo thiết lập xuất của tác giả (phân tích hai lượt, bộ lọc hiển thị giữ gói gửi tới broker; cần TShark; khoảng 30 phút) | `python -m ppfeddata.cli extract-normal` | `NormalData/CSV_Authors_Settings/` dưới `paths.raw_root` |
-| 1 | kiểm kê dữ liệu thô | `python -m ppfeddata.cli inventory` | `data/inventory/*.csv` |
-| 2 | hài hoà schema, kiểm toán định dạng (Gate G1) | `python -m ppfeddata.cli harmonize` | `configs/feature_decisions.yaml`, `results/reports/g1_feature_review.md` |
-| 3 | chia theo nhóm, lấy mẫu streaming | `python -m ppfeddata.cli sample` | `data/interim/<mode>/`, `results/manifests/split_manifest_<mode>.json` |
-| 4 | tiền xử lý | `python -m ppfeddata.cli preprocess` | `data/processed/<mode>/` (`train/val/test.npz`, `feature_schema.json`, `preprocessor.joblib`) |
-| 5 | kiểm tra rò rỉ (Gate G2) | `python -m ppfeddata.cli check` | `results/reports/leakage_report.md` |
-| 6 | baseline B0, B1a, B1b (Gate G3) | `python -m ppfeddata.cli baseline` | `results/runs.csv`, `results/reports/g3_baseline.md` |
-| 7 | tune siêu tham số CVAE (Optuna, chạy tiếp được) | `python -m ppfeddata.cli tune` | `configs/best_cvae.yaml` |
-| 7 | B2: CVAE tập trung | `python -m ppfeddata.cli b2` | `results/reports/b2_cvae.md` |
-| 7 | benchmark tài nguyên | `python -m ppfeddata.cli benchmark` | `results/reports/compute_budget.md` |
-| 8 | B3: CVAE + FedAvg non-IID | `python -m ppfeddata.cli b3` | `results/reports/b3_fl.md` (với `--label-mode 11class`: `b3_fl_11class.md`) |
-| 9 | M1: + DP-SGD ở client | `python -m ppfeddata.cli m1` | `results/reports/m1_dp.md` |
-| 9 | tìm siêu tham số riêng cho DP | `python -m ppfeddata.cli tune-dp` | `artifacts/optuna_dp_eps5_<mode>.db` |
-| 9 | chạy FL thật cho các trial tốt nhất và chọn trial thắng trên val | `python -m ppfeddata.cli verify-dp --trials <số trial của tune-dp>` | `configs/best_cvae_dp.yaml` |
-| 9 | M1 với siêu tham số riêng cho DP | `python -m ppfeddata.cli m1 --tuned` | `results/reports/m1_dp_tuned.md` |
-| 10 | M2: + SecAgg+ | `python -m ppfeddata.cli m2` | `results/runs.csv` |
-| 10 | M3: DP + SecAgg+ | `python -m ppfeddata.cli m3` | `results/runs.csv` |
-| 10 | kiểm tra SecAgg trên dữ liệu thật (T-SA1, T-SA2, T-SA3) | `python -m ppfeddata.cli secagg-check` | `artifacts/secagg_checks_<mode>.json` |
-| 10 | báo cáo SecAgg | `python -m ppfeddata.cli secagg-report` | `results/reports/m2_m3_secagg.md` |
-| 11 | chạy thử một seed cho cả ma trận (Gate G4) | `python -m ppfeddata.cli run --stage trial` | `results/reports/g4_trial.md` |
-| 11 | chạy đủ ba seed, chỉ sau khi đã đọc `g4_trial.md` | `python -m ppfeddata.cli run --stage full --approve-g4` | `results/runs.csv` |
-| 11-12 | tổng hợp và diễn giải | `python -m ppfeddata.cli aggregate` | `results/summary.csv`, `results/figures/*.png`, `results/reports/final_report.md`, `results/interpretation.json`, các khối sinh tự động của README, trang tương tác nếu dữ liệu của nó đã đổi |
-| 13 | demo | `python -m ppfeddata.cli demo` |  |
-| 13 | gói tái lập | `python -m ppfeddata.cli package` | `results/repro/`, `results/manifests/feature_schema_<mode>.json`, `requirements-lock.txt` |
-| 13 | nghiệm thu: đối chiếu từng mục của Definition of Done với các file | `python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
-| 13+ | huấn luyện chính bộ phân loại IDS bằng FedAvg trên cùng các client (phương án thay cho route CVAE); chạy `aggregate` sau đó (với `--protected`: tune và thêm SecAgg số học và DP tại từng client; với `--distributed`: DP với nhiễu chia cho các client) | `python -m ppfeddata.cli fed-baseline` (rồi `python -m ppfeddata.cli fed-baseline --protected`, `python -m ppfeddata.cli fed-baseline --distributed`) | `results/fed_classifier.json` |
-| 13+ | mở rộng A4 (nhóm test khác) và A5 (giới hạn packet mỗi stream): chạy lại Phase 3-4, B0, B3 (và M1-eps5) trong các thế giới riêng | `python -m ppfeddata.cli sensitivity` | `results/sensitivity.json`, `results/reports/sensitivity.md` |
-| 13+ | suy luận thành viên có truy cập mô hình đã phát hành, kèm đối chứng dương (B3 và M1 trên hai nửa ngẫu nhiên của train pool; nhiều giờ CPU) | `python -m ppfeddata.cli mia` | `results/mia_model.json` |
-| O0 | vòng tối ưu: bảng điểm B3, M1, M2, M3 trên mọi chỉ số (macro-F1, F1 nhị phân, recall lớp hiếm, mức lợi TAug, epsilon, SecAgg, MIA, chi phí) và mặt Pareto; `--freeze-baseline` một lần, làm mốc cho các giai đoạn sau | `python -m ppfeddata.cli scorecard` | `results/scorecard.json`, `results/reports/scorecard.md` |
-| O1 | vòng tối ưu: tìm siêu tham số DP ở quy mô đầy đủ (chạy FL thật, seed 0), một study cho mỗi epsilon, tìm cả số vòng, số epoch cục bộ, trọng số lớp và thống kê phần dư có DP; chỉ dùng val. Với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M1o-...` và `M3o-...` | `python -m ppfeddata.cli tune-dp-full` (sau đó `python -m ppfeddata.cli tune-dp-full --final`) | `configs/best_cvae_dp_full.yaml`, `results/runs.csv` |
-| O1 | vòng tối ưu: TAugR = toàn bộ dữ liệu thật + dữ liệu sinh chỉ cho các lớp hiếm (tỉ lệ × số dòng thật của lớp, chọn trên val với seed 0), lấy từ các tập sinh đã lưu của các bộ sinh trong bảng điểm; không huấn luyện lại bộ sinh nào | `python -m ppfeddata.cli taug-rare` | `results/runs.csv` (`<prefix>-TAugR-<clf>`), cột "TAugR gain" của bảng điểm |
-| O2 | vòng tối ưu: M3-distributed = DP-FedSGD (mỗi vòng một bước gradient, mỗi client thêm 1/K nhiễu Gauss, tổng lấy qua tổng hợp an toàn; mô phỏng trong tiến trình, có lượng tử hoá của SecAgg+), tìm siêu tham số theo từng epsilon trên val; với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M3f-...`; báo cáo thêm epsilon khi chỉ một client trung thực | `python -m ppfeddata.cli tune-fedsgd` (sau đó `python -m ppfeddata.cli tune-fedsgd --final`) | `configs/best_cvae_fedsgd.yaml`, `results/runs.csv` (nghiên cứu không chạy lệnh này nên cả hai không có kết quả của nó: SPEC_DEVIATIONS O2.1) |
-| O2 | vòng tối ưu (băng thông): M2 với vector đã che của SecAgg+ gửi dạng uint32 (`c32`, modulus 2^32, tổng giống M2) hoặc uint16 (`c16`, modulus 2^16, 2^13 mức lượng tử) thay cho int64 của Flower; `--m3-eps 5` chạy thêm cấu hình thắng của O1 với SecAgg+ ở mức đó | `python -m ppfeddata.cli secagg-bits` | `results/runs.csv` (`M2-c32`, `M2-c16`, `M3o-...-c16`) |
-| O3 | vòng tối ưu: bộ sinh thứ hai = bảng đếm biên có DP theo kiểu liên bang với cây Chow-Liu (ba lần công bố bảng đếm, cộng qua tổng hợp an toàn, nhiễu Gauss chia cho các client hoặc cục bộ); tìm lưới số bin thô × cách chia ngân sách theo từng epsilon trên val, sau đó mọi seed thành `MGd-eps<e>` (phân tán) và `MGl-eps<e>` (cục bộ) | `python -m ppfeddata.cli tune-marginal` (sau đó `python -m ppfeddata.cli tune-marginal --final`) | `configs/best_marginal.yaml`, `results/runs.csv` |
-| O3 | vòng tối ưu: các tuỳ chọn của FedDP-Marginal (mạng Bayes theo lớp: bậc 2, cấu trúc riêng mỗi lớp, bin riêng mỗi lớp, số bin mịn, cách chia ngân sách), thử từng cái rồi ghép các cái thắng, chấm bằng trung bình 3 seed trên val; chỉ giữ khi hơn cây quá độ lệch seed | `python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |
-| O3 | vòng tối ưu: tấn công suy luận thành viên khi có các bảng FedDP-Marginal đã công bố (log-likelihood, hiệu chỉnh bằng mô hình tham chiếu fit trên dòng khác), kèm đối chứng dương không nhiễu | `python -m ppfeddata.cli mia-marginal` | `results/mia_marginal.json` (cột MIA của bảng điểm) |
-| O3 | chọn các thiết lập của FedDP-Marginal: các con số của FedDP-Marginal được chọn thế nào, với mã hoá gộp và mã hoá phase 0, trên validation và một lần trên test; `--stage plan` đếm số lần chạy và không chạy gì, `measure` đo thời gian các cấu hình ở các góc của lưới, các giai đoạn huấn luyện (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) cần `--approve`, `report` ghi các đầu ra (không ghi vào sổ) | `python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`, `results/reports/mg_select.md` |
-| O4 | vòng tối ưu: FedDP-Marginal với các kiểu liên bang khác (Dirichlet α 0,1 / 10 và 10 / 20 client, ε 5; biến thể phân tán 1 seed vì tổng đã công bố không phụ thuộc cách chia, biến thể cục bộ 3 seed) và với 11 lớp (B0, MGs, MGr, 3 seed) | `python -m ppfeddata.cli robustness` | `results/robustness.json`, `results/reports/robustness.md` |
-| P1 | vòng tiếp theo: DP mức nhóm cho FedDP-Marginal (đơn vị bảo vệ là một stream TCP hoặc một capture: mỗi đơn vị thuộc trọn một client, tối đa m dòng, m chọn trên val bằng 3 seed) và ngưỡng client trung thực t (mỗi client thêm 1/t nhiễu); 3 seed qua Flower SecAgg+ | `python -m ppfeddata.cli privacy-units` | `configs/best_group_dp.yaml`, `results/reports/privacy_units.md` |
-| P2 | vòng tiếp theo: các tuỳ chọn phía IDS trên dữ liệu sinh (đủ 20.000 dòng mỗi lớp, trọng số xác suất từng lớp chọn trên val; mọi bộ sinh) và tăng cường cục bộ ở từng client (dữ liệu thật của client + dữ liệu sinh của liên bang cho các lớp nó thiếu) | `python -m ppfeddata.cli ids-followup` | `results/ids_followup.json`, `results/reports/ids_followup.md` |
-| Q1 | vòng Q1: FedDP-Marginal không DP, cùng ba lần công bố qua Flower SecAgg+ (`MGs-nodp`) và qua các vòng Flower thường (`MGp-nodp`); số bin thô chọn trên val bằng 3 seed, mỗi cấu hình 3 seed, tấn công suy luận thành viên trên các bảng công bố | `python -m ppfeddata.cli mg-nodp` | `configs/best_marginal_nodp.yaml`, `results/mg_nodp.json`, `results/reports/mg_nodp.md` |
-| R | kết quả đã công bố trên bộ dữ liệu này so với nghiên cứu (mục 9.13): các nghiên cứu dùng bộ dữ liệu, tìm được qua lượt tìm C của phần tìm kiếm tài liệu (`literature_search/`) và đã đọc toàn văn; dự đoán đã lưu của nghiên cứu theo các bài toán nhị phân của các bài báo, và IDS học trên dữ liệu thật với cách chia khác và có các cột định danh (không ghi vào sổ) | `python -m ppfeddata.cli compare-published` | `results/compare_published.json`, `results/reports/compare_published.md` |
-| R | việc kiểm tra trên một khối của cùng capture làm điểm thay đổi bao nhiêu (mục 9.14): IDS học trên dữ liệu thật, với các lớp có nhiều capture được chia lại theo capture hoặc theo khối (không ghi vào sổ) | `python -m ppfeddata.cli split-check` | `results/split_check.json`, `results/reports/split_check.md` |
-| R | nhiễu so với tín hiệu của hai hướng sinh dữ liệu (SPEC_DEVIATIONS C.15): các bước DP-SGD của các hướng CVAE theo đặc tả lần chạy và cách chia, hệ số nhiễu mà M1 cần nếu chạy ít vòng hơn, và các ô của các lần công bố FedDP-Marginal so với số đếm thật của tập train gộp; không huấn luyện gì (không ghi vào sổ) | `python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`, `results/reports/noise_signal.md` |
-| R | vì sao kiểm tra một client của B3 không đạt (SPEC_DEVIATIONS C.17): FedAvg với một client (Adam mới mỗi vòng), cùng cách đó nhưng một Adam, và B2 không dừng sớm, huấn luyện lại không qua Flower trên seed 0-2, ghi val loss sau mỗi epoch; tái lập các lần chạy đã ghi; chạy tiếp được, khoảng 11 phút, không ghi vào sổ | `python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`, `results/reports/b3_k1_check.md` |
-| O4 | vòng tối ưu: cấu hình nào cho yêu cầu triển khai nào (có tin server / client không, ngân sách epsilon, MB mỗi vòng, MB tổng, số vòng, ưu tiên macro / nhị phân / lớp hiếm, recall lớp hiếm tối thiểu); không có tuỳ chọn thì chạy các kịch bản IoT mẫu; kèm trang tĩnh có cùng bộ lọc | `python -m ppfeddata.cli recommend` | `results/recommend.json`, `results/reports/recommend.md`, `results/reports/recommend.html` |
-| 13 | trang tương tác của nghiên cứu trong một file HTML (SPEC_DEVIATIONS C.19): FedDP-Marginal chuyển động với số đếm, noise và tree của các lần chạy đã ghi, và các biểu đồ theo epsilon và class; chỉ có số tổng hợp, không train gì, chưa đến 1 phút; `aggregate` tự cập nhật trang sau các lần chạy mới; `--render-only` dựng lại trang từ JSON, không cần artifact của lần chạy (không ghi vào sổ); hình động ở đầu README này được vẽ cùng lúc | `python -m ppfeddata.cli explorer` | `results/explorer.json`, `docs/index.html`, `docs/how_it_works.svg`, `docs/how_it_works.vi.svg` |
+| Phase | Việc và lệnh | Đầu ra chính |
+|---|---|---|
+| 0 | kiểm tra môi trường<br>`python -m pytest -q` | |
+| 1 | nguồn gốc dữ liệu thô: các tệp so với bản phát hành trên Kaggle, CSV Normal so với PCAP của nó, cách trích so với CSV của tác giả (cần TShark; khoảng 1,5 giờ)<br>`python -m ppfeddata.cli check-extraction` | `results/data_provenance.json`<br>`results/reports/data_provenance.md` |
+| 1 | vòng R: trích PCAP Normal theo thiết lập xuất của tác giả (phân tích hai lượt, bộ lọc hiển thị giữ gói gửi tới broker; cần TShark; khoảng 30 phút)<br>`python -m ppfeddata.cli extract-normal` | `NormalData/CSV_Authors_Settings/` dưới `paths.raw_root` |
+| 1 | kiểm kê dữ liệu thô<br>`python -m ppfeddata.cli inventory` | `data/inventory/*.csv` |
+| 2 | hài hoà schema, kiểm toán định dạng (Gate G1)<br>`python -m ppfeddata.cli harmonize` | `configs/feature_decisions.yaml`<br>`results/reports/g1_feature_review.md` |
+| 3 | chia theo nhóm, lấy mẫu streaming<br>`python -m ppfeddata.cli sample` | `data/interim/<mode>/`<br>`split_manifest_<mode>.json` trong `results/manifests/` |
+| 4 | tiền xử lý<br>`python -m ppfeddata.cli preprocess` | `data/processed/<mode>/`<br>(`train/val/test.npz`, `feature_schema.json`, `preprocessor.joblib`) |
+| 5 | kiểm tra rò rỉ (Gate G2)<br>`python -m ppfeddata.cli check` | `results/reports/leakage_report.md` |
+| 6 | baseline B0, B1a, B1b (Gate G3)<br>`python -m ppfeddata.cli baseline` | `results/runs.csv`<br>`results/reports/g3_baseline.md` |
+| 7 | tune siêu tham số CVAE (Optuna, chạy tiếp được)<br>`python -m ppfeddata.cli tune` | `configs/best_cvae.yaml` |
+| 7 | B2: CVAE tập trung<br>`python -m ppfeddata.cli b2` | `results/reports/b2_cvae.md` |
+| 7 | benchmark tài nguyên<br>`python -m ppfeddata.cli benchmark` | `results/reports/compute_budget.md` |
+| 8 | B3: CVAE + FedAvg non-IID<br>`python -m ppfeddata.cli b3` | `results/reports/b3_fl.md`<br>(với `--label-mode 11class`: `b3_fl_11class.md`) |
+| 9 | M1: + DP-SGD ở client<br>`python -m ppfeddata.cli m1` | `results/reports/m1_dp.md` |
+| 9 | tìm siêu tham số riêng cho DP<br>`python -m ppfeddata.cli tune-dp` | `artifacts/optuna_dp_eps5_<mode>.db` |
+| 9 | chạy FL thật cho các trial tốt nhất và chọn trial thắng trên val (`<n>`: số trial của `tune-dp`)<br>`python -m ppfeddata.cli verify-dp --trials <n>` | `configs/best_cvae_dp.yaml` |
+| 9 | M1 với siêu tham số riêng cho DP<br>`python -m ppfeddata.cli m1 --tuned` | `results/reports/m1_dp_tuned.md` |
+| 10 | M2: + SecAgg+<br>`python -m ppfeddata.cli m2` | `results/runs.csv` |
+| 10 | M3: DP + SecAgg+<br>`python -m ppfeddata.cli m3` | `results/runs.csv` |
+| 10 | kiểm tra SecAgg trên dữ liệu thật (T-SA1, T-SA2, T-SA3)<br>`python -m ppfeddata.cli secagg-check` | `artifacts/secagg_checks_<mode>.json` |
+| 10 | báo cáo SecAgg<br>`python -m ppfeddata.cli secagg-report` | `results/reports/m2_m3_secagg.md` |
+| 11 | chạy thử một seed cho cả ma trận (Gate G4)<br>`python -m ppfeddata.cli run --stage trial` | `results/reports/g4_trial.md` |
+| 11 | chạy đủ ba seed, chỉ sau khi đã đọc `g4_trial.md`<br>`python -m ppfeddata.cli run --stage full --approve-g4` | `results/runs.csv` |
+| 11-12 | tổng hợp và diễn giải<br>`python -m ppfeddata.cli aggregate` | `results/summary.csv`<br>`results/figures/*.png`<br>`results/reports/final_report.md`<br>`results/interpretation.json`<br>các khối sinh tự động của README<br>trang tương tác nếu dữ liệu của nó đã đổi |
+| 13 | demo<br>`python -m ppfeddata.cli demo` | |
+| 13 | gói tái lập<br>`python -m ppfeddata.cli package` | `results/repro/`<br>`feature_schema_<mode>.json` trong `results/manifests/`<br>`requirements-lock.txt` |
+| 13 | nghiệm thu: đối chiếu từng mục của Definition of Done với các file<br>`python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
+| 13+ | huấn luyện chính bộ phân loại IDS bằng FedAvg trên cùng các client (phương án thay cho route CVAE); chạy `aggregate` sau đó (với `--protected`: tune và thêm SecAgg số học và DP tại từng client; với `--distributed`: DP với nhiễu chia cho các client)<br>`python -m ppfeddata.cli fed-baseline`<br>rồi `python -m ppfeddata.cli fed-baseline --protected`<br>và `python -m ppfeddata.cli fed-baseline --distributed` | `results/fed_classifier.json` |
+| 13+ | mở rộng A4 (nhóm test khác) và A5 (giới hạn packet mỗi stream): chạy lại Phase 3-4, B0, B3 (và M1-eps5) trong các thế giới riêng<br>`python -m ppfeddata.cli sensitivity` | `results/sensitivity.json`<br>`results/reports/sensitivity.md` |
+| 13+ | suy luận thành viên có truy cập mô hình đã phát hành, kèm đối chứng dương (B3 và M1 trên hai nửa ngẫu nhiên của train pool; nhiều giờ CPU)<br>`python -m ppfeddata.cli mia` | `results/mia_model.json` |
+| O0 | vòng tối ưu: bảng điểm B3, M1, M2, M3 trên mọi chỉ số (macro-F1, F1 nhị phân, recall lớp hiếm, mức lợi TAug, epsilon, SecAgg, MIA, chi phí) và mặt Pareto; `--freeze-baseline` một lần, làm mốc cho các giai đoạn sau<br>`python -m ppfeddata.cli scorecard` | `results/scorecard.json`<br>`results/reports/scorecard.md` |
+| O1 | vòng tối ưu: tìm siêu tham số DP ở quy mô đầy đủ (chạy FL thật, seed 0), một study cho mỗi epsilon, tìm cả số vòng, số epoch cục bộ, trọng số lớp và thống kê phần dư có DP; chỉ dùng val. Với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M1o-...` và `M3o-...`<br>`python -m ppfeddata.cli tune-dp-full`<br>rồi `python -m ppfeddata.cli tune-dp-full --final` | `configs/best_cvae_dp_full.yaml`<br>`results/runs.csv` |
+| O1 | vòng tối ưu: TAugR = toàn bộ dữ liệu thật + dữ liệu sinh chỉ cho các lớp hiếm (tỉ lệ × số dòng thật của lớp, chọn trên val với seed 0), lấy từ các tập sinh đã lưu của các bộ sinh trong bảng điểm; không huấn luyện lại bộ sinh nào<br>`python -m ppfeddata.cli taug-rare` | `results/runs.csv`<br>(`<prefix>-TAugR-<clf>`)<br>cột "TAugR gain" của bảng điểm |
+| O2 | vòng tối ưu: M3-distributed = DP-FedSGD (mỗi vòng một bước gradient, mỗi client thêm 1/K nhiễu Gauss, tổng lấy qua tổng hợp an toàn; mô phỏng trong tiến trình, có lượng tử hoá của SecAgg+), tìm siêu tham số theo từng epsilon trên val; với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M3f-...`; báo cáo thêm epsilon khi chỉ một client trung thực (nghiên cứu không chạy lệnh này, nên chưa có kết quả: SPEC_DEVIATIONS O2.1)<br>`python -m ppfeddata.cli tune-fedsgd`<br>rồi `python -m ppfeddata.cli tune-fedsgd --final` | `configs/best_cvae_fedsgd.yaml`<br>`results/runs.csv` |
+| O2 | vòng tối ưu (băng thông): M2 với vector đã che của SecAgg+ gửi dạng uint32 (`c32`, modulus 2^32, tổng giống M2) hoặc uint16 (`c16`, modulus 2^16, 2^13 mức lượng tử) thay cho int64 của Flower; `--m3-eps 5` chạy thêm cấu hình thắng của O1 với SecAgg+ ở mức đó<br>`python -m ppfeddata.cli secagg-bits` | `results/runs.csv`<br>(`M2-c32`, `M2-c16`, `M3o-...-c16`) |
+| O3 | vòng tối ưu: bộ sinh thứ hai = bảng đếm biên có DP theo kiểu liên bang với cây Chow-Liu (ba lần công bố bảng đếm, cộng qua tổng hợp an toàn, nhiễu Gauss chia cho các client hoặc cục bộ); tìm lưới số bin thô × cách chia ngân sách theo từng epsilon trên val, sau đó mọi seed thành `MGd-eps<e>` (phân tán) và `MGl-eps<e>` (cục bộ)<br>`python -m ppfeddata.cli tune-marginal`<br>rồi `python -m ppfeddata.cli tune-marginal --final` | `configs/best_marginal.yaml`<br>`results/runs.csv` |
+| O3 | vòng tối ưu: các tuỳ chọn của FedDP-Marginal (mạng Bayes theo lớp: bậc 2, cấu trúc riêng mỗi lớp, bin riêng mỗi lớp, số bin mịn, cách chia ngân sách), thử từng cái rồi ghép các cái thắng, chấm bằng trung bình 3 seed trên val; chỉ giữ khi hơn cây quá độ lệch seed<br>`python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |
+| O3 | vòng tối ưu: tấn công suy luận thành viên khi có các bảng FedDP-Marginal đã công bố (log-likelihood, hiệu chỉnh bằng mô hình tham chiếu fit trên dòng khác), kèm đối chứng dương không nhiễu<br>`python -m ppfeddata.cli mia-marginal` | `results/mia_marginal.json`<br>(cột MIA của bảng điểm) |
+| O3 | chọn các thiết lập của FedDP-Marginal: các con số của FedDP-Marginal được chọn thế nào, với mã hoá gộp và mã hoá phase 0, trên validation và một lần trên test; `--stage plan` đếm số lần chạy và không chạy gì, `measure` đo thời gian các cấu hình ở các góc của lưới, các giai đoạn huấn luyện (`rf`, `pilot`, `select`, `hyp-n`, `hyp-block`, `test`, `checks`) cần `--approve`, `report` ghi các đầu ra (không ghi vào sổ)<br>`python -m ppfeddata.cli mg-select --stage plan` | `results/mg_select.json`<br>`results/reports/mg_select.md` |
+| O4 | vòng tối ưu: FedDP-Marginal với các kiểu liên bang khác (Dirichlet α 0,1 / 10 và 10 / 20 client, ε 5; biến thể phân tán 1 seed vì tổng đã công bố không phụ thuộc cách chia, biến thể cục bộ 3 seed) và với 11 lớp (B0, MGs, MGr, 3 seed)<br>`python -m ppfeddata.cli robustness` | `results/robustness.json`<br>`results/reports/robustness.md` |
+| P1 | vòng tiếp theo: DP mức nhóm cho FedDP-Marginal (đơn vị bảo vệ là một stream TCP hoặc một capture: mỗi đơn vị thuộc trọn một client, tối đa m dòng, m chọn trên val bằng 3 seed) và ngưỡng client trung thực t (mỗi client thêm 1/t nhiễu); 3 seed qua Flower SecAgg+<br>`python -m ppfeddata.cli privacy-units` | `configs/best_group_dp.yaml`<br>`results/reports/privacy_units.md` |
+| P2 | vòng tiếp theo: các tuỳ chọn phía IDS trên dữ liệu sinh (đủ 20.000 dòng mỗi lớp, trọng số xác suất từng lớp chọn trên val; mọi bộ sinh) và tăng cường cục bộ ở từng client (dữ liệu thật của client + dữ liệu sinh của liên bang cho các lớp nó thiếu)<br>`python -m ppfeddata.cli ids-followup` | `results/ids_followup.json`<br>`results/reports/ids_followup.md` |
+| Q1 | vòng Q1: FedDP-Marginal không DP, cùng ba lần công bố qua Flower SecAgg+ (`MGs-nodp`) và qua các vòng Flower thường (`MGp-nodp`); số bin thô chọn trên val bằng 3 seed, mỗi cấu hình 3 seed, tấn công suy luận thành viên trên các bảng công bố<br>`python -m ppfeddata.cli mg-nodp` | `configs/best_marginal_nodp.yaml`<br>`results/mg_nodp.json`<br>`results/reports/mg_nodp.md` |
+| R | kết quả đã công bố trên bộ dữ liệu này so với nghiên cứu (mục 9.13): các nghiên cứu dùng bộ dữ liệu, tìm được qua lượt tìm C của phần tìm kiếm tài liệu (`literature_search/`) và đã đọc toàn văn; dự đoán đã lưu của nghiên cứu theo các bài toán nhị phân của các bài báo, và IDS học trên dữ liệu thật với cách chia khác và có các cột định danh (không ghi vào sổ)<br>`python -m ppfeddata.cli compare-published` | `results/compare_published.json`<br>`results/reports/compare_published.md` |
+| R | việc kiểm tra trên một khối của cùng capture làm điểm thay đổi bao nhiêu (mục 9.14): IDS học trên dữ liệu thật, với các lớp có nhiều capture được chia lại theo capture hoặc theo khối (không ghi vào sổ)<br>`python -m ppfeddata.cli split-check` | `results/split_check.json`<br>`results/reports/split_check.md` |
+| R | nhiễu so với tín hiệu của hai hướng sinh dữ liệu (SPEC_DEVIATIONS C.15): các bước DP-SGD của các hướng CVAE theo đặc tả lần chạy và cách chia, hệ số nhiễu mà M1 cần nếu chạy ít vòng hơn, và các ô của các lần công bố FedDP-Marginal so với số đếm thật của tập train gộp; không huấn luyện gì (không ghi vào sổ)<br>`python -m ppfeddata.cli noise-signal` | `results/noise_signal.json`<br>`results/reports/noise_signal.md` |
+| R | vì sao kiểm tra một client của B3 không đạt (SPEC_DEVIATIONS C.17): FedAvg với một client (Adam mới mỗi vòng), cùng cách đó nhưng một Adam, và B2 không dừng sớm, huấn luyện lại không qua Flower trên seed 0-2, ghi val loss sau mỗi epoch; tái lập các lần chạy đã ghi; chạy tiếp được, khoảng 11 phút, không ghi vào sổ<br>`python -m ppfeddata.cli b3-k1-check` | `results/b3_k1_check.json`<br>`results/reports/b3_k1_check.md` |
+| O4 | vòng tối ưu: cấu hình nào cho yêu cầu triển khai nào (có tin server / client không, ngân sách epsilon, MB mỗi vòng, MB tổng, số vòng, ưu tiên macro / nhị phân / lớp hiếm, recall lớp hiếm tối thiểu); không có tuỳ chọn thì chạy các kịch bản IoT mẫu; kèm trang tĩnh có cùng bộ lọc<br>`python -m ppfeddata.cli recommend` | `results/recommend.json`<br>`results/reports/recommend.md`<br>`results/reports/recommend.html` |
+| 13 | trang tương tác của nghiên cứu trong một file HTML (SPEC_DEVIATIONS C.19): FedDP-Marginal chuyển động với số đếm, noise và tree của các lần chạy đã ghi, và các biểu đồ theo epsilon và class; chỉ có số tổng hợp, không train gì, chưa đến 1 phút; `aggregate` tự cập nhật trang sau các lần chạy mới; `--render-only` dựng lại trang từ JSON, không cần artifact của lần chạy (không ghi vào sổ); hình động ở đầu README này được vẽ cùng lúc<br>`python -m ppfeddata.cli explorer` | `results/explorer.json`<br>`docs/index.html`<br>`docs/how_it_works.svg`<br>`docs/how_it_works.vi.svg` |
 
 `configs/best_cvae.yaml` và `configs/best_cvae_dp.yaml` được commit: có thể bỏ qua `tune`, `tune-dp`, `verify-dp` và dùng thẳng siêu tham số đã chọn. Các cấu hình của ma trận nằm ở `configs/exp/*.yaml`
 (`python -m ppfeddata.cli run --stage trial --dry-run` in kế hoạch mà không chạy gì).
