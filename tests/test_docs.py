@@ -161,11 +161,13 @@ def test_tests_readme_lists_every_test_file():
 
 @pytest.mark.parametrize("name", ["README.md", "README.vi.md"])
 def test_the_long_sections_of_the_main_readmes_fold(name):
-    """The look-up sections open by a click on their heading, the important ones are never folded (C.21). Without the blank lines GitHub shows the Markdown inside as plain text."""
+    """The look-up sections are folded under their heading, the important ones never (C.21). A heading inside `<summary>` would put GitHub's link icon on the triangle (C.27);
+    without the blank line after the summary GitHub shows the Markdown inside as plain text."""
     text = (ROOT / name).read_text(encoding="utf-8")
     heads = re.findall(r"^## .+$", text, re.M)
-    folds = re.findall(r"^<details>\n<summary>\n\n(## .+)\n\n</summary>\n\n", text, re.M)
-    assert [heads.index(h) for h in folds] == [3, 4, 6, 7, 8, 9, 10, 11, 12] and text.count("<summary>\n\n## ") == len(folds)
+    folds = re.findall(r"^(## .+)\n\n<details>\n<summary>[^<#\n]+</summary>\n\n", text, re.M)
+    assert [heads.index(h) for h in folds] == [3, 4, 6, 7, 8, 9, 10, 11, 12]
+    assert not [s for s in re.findall(r"<summary>(.*?)</summary>", text, re.S) if "#" in s or "<h" in s]
     for h in folds:
-        part = text.split(f"\n\n{h}\n\n</summary>\n\n")[1].split("\n## ")[0].removesuffix("\n<details>\n<summary>\n")
+        part = text.split(f"\n\n{h}\n\n<details>\n")[1].split("\n## ")[0]
         assert part.rstrip().endswith("\n\n</details>") and part.count("</details>") == part.count("<details>") + 1, h

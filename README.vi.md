@@ -55,12 +55,10 @@ Mọi kết quả đều đọc được mà không cần dữ liệu thô: [bá
 
 Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ đồ một lần chạy, luồng dữ liệu và bản đồ mã: [docs/ARCHITECTURE.vi.md](docs/ARCHITECTURE.vi.md).
 
-<details>
-<summary>
-
 ## Thuật ngữ
 
-</summary>
+<details>
+<summary>Tên cấu hình, hậu tố, metric và các giai đoạn của nghiên cứu</summary>
 
 | Tên | Nghĩa |
 |---|---|
@@ -81,12 +79,10 @@ Các hướng CVAE (B2, B3, M1-M3) đi qua cùng các bước 1, 2, 4 và 5. Sơ
 
 </details>
 
-<details>
-<summary>
-
 ## Đọc gì để biết gì
 
-</summary>
+<details>
+<summary>Cần gì thì đọc tài liệu nào</summary>
 
 | Muốn... | Đọc |
 |---|---|
@@ -236,12 +232,10 @@ Macro-F1 của bộ phân loại RF, trung bình các seed:
 
 *Macro-F1 trên test của mọi cấu hình, trung bình ± độ lệch chuẩn qua ba seed (do `aggregate` vẽ; hàng dưới: chỉ dữ liệu sinh). Màu thể hiện cách bảo vệ, không phải bộ sinh: xám là dữ liệu thật, xanh dương là bộ sinh không bảo vệ (B2, B3), cam là chỉ DP (M1, MGl), xanh lá là chỉ SecAgg (M2), tím là DP và SecAgg (M3, MG). Bảng ở trên dùng, với mỗi cấu hình, classifier được chọn trên val, nên con số có thể khác với từng ô của hình.*
 
-<details>
-<summary>
-
 ## Demo
 
-</summary>
+<details>
+<summary>Trang Streamlit về kết quả</summary>
 
 ```bash
 python -m ppfeddata.cli demo
@@ -260,12 +254,10 @@ Cấu hình CVAE có DP chỉ sinh bằng bộ giải mã thuần (nhiễu dư t
 
 </details>
 
-<details>
-<summary>
-
 ## Cài đặt
 
-</summary>
+<details>
+<summary>Yêu cầu, lệnh cài, lưu ý cho Windows, phiên bản thư viện</summary>
 
 Cần Python ≥ 3.10 (đã chạy trên Python 3.13, Windows 11, CPU).
 
@@ -316,12 +308,10 @@ Python 3.13.5 on Windows 11. Versions installed when `ppfeddata aggregate` last 
 
 </details>
 
-<details>
-<summary>
-
 ## Dữ liệu
 
-</summary>
+<details>
+<summary>Đặt dữ liệu thô ở đâu, dữ liệu lấy từ đâu, trích dẫn thế nào</summary>
 
 Dữ liệu thô (bộ DoS-DDoS-MQTT-IoT: 39,0 triệu dòng gói tin được dùng, khoảng 12 GB CSV) **không nằm trong repo**; repo không chứa dòng dữ liệu nào (kể cả bản đã xử lý). Đặt đường dẫn máy bạn trong `configs/local.yaml` (không commit)
 hoặc biến môi trường `PPFEDDATA_RAW_ROOT`:
@@ -376,12 +366,10 @@ Không commit: `data/`, `artifacts/`, `results/*.csv`, `configs/local.yaml`.
 
 </details>
 
-<details>
-<summary>
-
 ## Chạy từng Phase
 
-</summary>
+<details>
+<summary>Lệnh và đầu ra của từng phase</summary>
 
 Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài ghi checkpoint và chạy tiếp được (một run đã xong thì bị bỏ qua); `--no-resume` buộc chạy lại. Hai chế độ nhãn: `6class` (mặc định, dùng cho mọi thí nghiệm) và `11class`
 (`--label-mode 11class`: chỉ chuẩn bị dữ liệu, không run nào của ma trận dùng chế độ này).
@@ -443,12 +431,10 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 
 </details>
 
-<details>
-<summary>
-
 ## Tái lập
 
-</summary>
+<details>
+<summary>Năm bước, từ đúng phiên bản thư viện đến gói tái lập</summary>
 
 1. Cài đúng phiên bản: `python -m pip install -r requirements-lock.txt` rồi `python -m pip install -e .`.
 2. Chuẩn bị dữ liệu (Phase 1-5). Seed chia nhóm và lấy mẫu là `split.split_seed` (mặc định 0); đối chiếu `results/manifests/split_manifest_<mode>.json` (hash parquet) với bản của bạn.
@@ -460,12 +446,10 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 
 </details>
 
-<details>
-<summary>
-
 ## Cấu trúc thư mục
 
-</summary>
+<details>
+<summary>Mỗi thư mục chứa gì</summary>
 
 ```
 PP-FedData/
@@ -510,12 +494,10 @@ dòng đã lấy mẫu, đặc trưng đã mã hoá, phân hoạch client). Các
 
 </details>
 
-<details>
-<summary>
-
 ## Thời gian chạy tham khảo
 
-</summary>
+<details>
+<summary>Số phút của từng cấu hình cho một seed</summary>
 
 <!-- BEGIN GENERATED: times -->
 Wall time of the whole matrix for **one seed**, run from scratch with one command (`python -m ppfeddata.cli run --stage trial`, seed [0]), on Python 3.13.5, torch 2.14.1+cpu, Opacus 1.6.0, CUDA available: False (all timings are CPU, 10 threads), Intel64 Family 6 Model 186 Stepping 2, GenuineIntel: **28.0 min**. The evaluation of every generator (fidelity, privacy, TSTR and TAug with RF and MLP) is included. Source: `results/reports/g4_trial.md`; a Colab CPU session will differ.

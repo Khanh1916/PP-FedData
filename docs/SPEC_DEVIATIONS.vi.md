@@ -2519,6 +2519,7 @@ kiểm tra ở các giá trị lân cận).
 | C.24 | C.23: các bảng của `final_report.md` và `recommend.md` bẻ một giá trị như 0.964 ± 0.000 thành hai hoặc ba dòng, và bảng rộng nhất có 17 cột | <a id="row-c24"></a>**Bảng báo cáo giữ nguyên từng giá trị (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c24) | ở dưới | ĐÃ SỬA |
 | C.25 | (không có trong spec) Báo cáo, README, spec và nhật ký này có những đoạn văn, mục danh sách và ô bảng dài tới 13.800 ký tự trong một khối | <a id="row-c25"></a>**Tài liệu và báo cáo được trình bày cho dễ đọc (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c25) | ở dưới | ĐÃ SỬA |
 | C.26 | (không có trong spec) Có link từ dòng của nhật ký này tới toàn văn (C.25), nhưng không có link quay lại | **Mỗi mục toàn văn kết thúc bằng một link quay lại dòng của nó (2026-12-22, người dùng yêu cầu).** Các tài liệu khác không thêm: vài link trong trang của chúng dẫn tới mục đọc tiếp, không rời khỏi một bảng | cả hai nhật ký, `tests/test_docs.py` | ĐÃ SỬA |
+| C.27 | C.21: tiêu đề là dòng bấm của phần thu gọn, nên biểu tượng link của GitHub nằm đè lên mũi tên và nhận cú bấm | **Tiêu đề của mục thu gọn đứng phía trên phần thu gọn (2026-12-22, người dùng yêu cầu).** Dòng bấm để mở nói bên trong có gì; chín mục của C.21 vẫn thu gọn | `README.md`, `README.vi.md`, `tests/test_docs.py` | ĐÃ SỬA |
 
 #### C.1
 

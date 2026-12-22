@@ -2519,6 +2519,7 @@ neighbouring values).
 | C.24 | C.23: the tables of `final_report.md` and `recommend.md` broke a value such as 0.964 ± 0.000 over two or three lines, and the widest one had 17 columns | <a id="row-c24"></a>**Report tables with whole values (2026-12-22, asked by the user).** [full text below](#c24) | below | FIXED |
 | C.25 | (not in the spec) Reports, READMEs, the spec and this log had paragraphs, list items and table cells of up to 13,800 characters in one block | <a id="row-c25"></a>**Documents and reports laid out for reading (2026-12-22, asked by the user).** [full text below](#c25) | below | FIXED |
 | C.26 | (not in the spec) A link led from a row of this log to its full text (C.25), but none led back | **Every full text ends with a link back to its row (2026-12-22, asked by the user).** The other documents get none: their few links inside a page lead on to a section, not away from a table | both logs, `tests/test_docs.py` | FIXED |
+| C.27 | C.21: the heading is the summary of the fold, so the link icon of GitHub lies on the triangle and takes the click | **The heading of a folded section stands above the fold (2026-12-22, asked by the user).** The line that opens it says what is inside; the nine sections of C.21 stay folded | `README.md`, `README.vi.md`, `tests/test_docs.py` | FIXED |
 
 #### C.1
 

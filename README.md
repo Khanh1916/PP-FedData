@@ -55,12 +55,10 @@ Every result can be read without the raw data: the [final report](results/report
 
 The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagrams of one run, the data flow and the code map: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-<details>
-<summary>
-
 ## Glossary
 
-</summary>
+<details>
+<summary>Names of the configurations, suffixes, metrics and stages of the study</summary>
 
 | Name | Meaning |
 |---|---|
@@ -81,12 +79,10 @@ The CVAE routes (B2, B3, M1-M3) go through the same steps 1, 2, 4 and 5. Diagram
 
 </details>
 
-<details>
-<summary>
-
 ## Where to read what
 
-</summary>
+<details>
+<summary>Which document answers which question</summary>
 
 | To... | Read |
 |---|---|
@@ -236,12 +232,10 @@ For reference (trained and tested on real data): B0 real data only: RF 0.448, ML
 
 *Test macro-F1 of every configuration, mean ± std over three seeds (drawn by `aggregate`; bottom row: synthetic data only). The colour is the protection, not the generator: grey real data, blue a generator without protection (B2, B3), orange DP only (M1, MGl), green SecAgg only (M2), purple DP and SecAgg (M3, MG). The table above uses, for each configuration, the classifier chosen on validation, so its numbers can differ from a single panel.*
 
-<details>
-<summary>
-
 ## Demo
 
-</summary>
+<details>
+<summary>The Streamlit app on the results</summary>
 
 ```bash
 python -m ppfeddata.cli demo
@@ -260,12 +254,10 @@ outside epsilon). No telemetry is sent (`.streamlit/config.toml`). Pages and the
 
 </details>
 
-<details>
-<summary>
-
 ## Installation
 
-</summary>
+<details>
+<summary>Requirements, commands, notes for Windows, library versions</summary>
 
 Python ≥ 3.10 is required (the experiments ran on Python 3.13, Windows 11, CPU).
 
@@ -316,12 +308,10 @@ Python 3.13.5 on Windows 11. Versions installed when `ppfeddata aggregate` last 
 
 </details>
 
-<details>
-<summary>
-
 ## Data
 
-</summary>
+<details>
+<summary>Where to put the raw data, where they come from, how to cite them</summary>
 
 The raw data (the DoS-DDoS-MQTT-IoT dataset: 39.0 million packet rows in use, about 12 GB of CSV) are **not in the repository**; the repository contains no data row at all (the processed data included). Put the path on your machine in `configs/local.yaml`
 (not committed) or in the environment variable `PPFEDDATA_RAW_ROOT`:
@@ -376,12 +366,10 @@ Not committed: `data/`, `artifacts/`, `results/*.csv`, `configs/local.yaml`.
 
 </details>
 
-<details>
-<summary>
-
 ## Running each phase
 
-</summary>
+<details>
+<summary>Command and output of every phase</summary>
 
 Every command runs from the root of the repository. Every long process writes checkpoints and can be resumed (a finished run is skipped); `--no-resume` forces a re-run. There are two label modes: `6class`
 (the default, used by every experiment) and `11class` (`--label-mode 11class`: data preparation only, no run of the matrix uses it).
@@ -443,12 +431,10 @@ Every command runs from the root of the repository. Every long process writes ch
 
 </details>
 
-<details>
-<summary>
-
 ## Reproducing the results
 
-</summary>
+<details>
+<summary>Five steps, from the exact library versions to the reproducibility package</summary>
 
 1. Install the exact versions: `python -m pip install -r requirements-lock.txt`, then `python -m pip install -e .`.
 2. Prepare the data (Phases 1-5). The seed of the group split and of the sampling is `split.split_seed` (default 0); compare `results/manifests/split_manifest_<mode>.json` (parquet hashes) with yours.
@@ -460,12 +446,10 @@ Every command runs from the root of the repository. Every long process writes ch
 
 </details>
 
-<details>
-<summary>
-
 ## Repository layout
 
-</summary>
+<details>
+<summary>What each folder holds</summary>
 
 ```
 PP-FedData/
@@ -510,12 +494,10 @@ encoded features, client partitions). How the pieces work together: [docs/ARCHIT
 
 </details>
 
-<details>
-<summary>
-
 ## Reference run times
 
-</summary>
+<details>
+<summary>Minutes per configuration for one seed</summary>
 
 <!-- BEGIN GENERATED: times -->
 Wall time of the whole matrix for **one seed**, run from scratch with one command (`python -m ppfeddata.cli run --stage trial`, seed [0]), on Python 3.13.5, torch 2.14.1+cpu, Opacus 1.6.0, CUDA available: False (all timings are CPU, 10 threads), Intel64 Family 6 Model 186 Stepping 2, GenuineIntel: **28.0 min**. The evaluation of every generator (fidelity, privacy, TSTR and TAug with RF and MLP) is included. Source: `results/reports/g4_trial.md`; a Colab CPU session will differ.
