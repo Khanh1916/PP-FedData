@@ -235,22 +235,44 @@ For reference (trained and tested on real data): B0 real data only: RF 0.448, ML
 ## Demo
 
 <details>
-<summary>The Streamlit app on the results</summary>
+<summary>The Streamlit app on the results, and a live training run in the terminal</summary>
+
+There are two demos: one shows the finished study in the browser, the other trains live in the terminal.
+
+**In the browser** (Streamlit; the interface is in English, like the report it quotes):
 
 ```bash
 python -m ppfeddata.cli demo
 ```
 
-Opens a Streamlit app with five pages (the interface is in English, like the report it quotes): (1) data overview and class distribution, (2) tables
-and figures of the results, (3) FedDP-Marginal per deployment requirement first, then the utility - privacy - overhead trade-off, with the spec's rule
-R6 and the CVAE route in collapsed sections, (4) sample generation (choose a configuration, FedDP-Marginal listed first, a class and a number of rows;
-download CSV), (5) threat model of both generators and limitations.
+1. Data overview and class distribution.
+2. Tables and figures of the results.
+3. FedDP-Marginal per deployment requirement first, then the utility - privacy - overhead trade-off; the spec's rule R6 and the CVAE route are in
+   collapsed sections.
+4. Sample generation: choose a configuration (FedDP-Marginal listed first), a class and a number of rows; download CSV.
+5. Threat model of both generators and limitations.
 
-The demo only reads the `results/` and `artifacts/` that the experiments produced, and samples from the trained generators (FedDP-Marginal or a CVAE)
-through the same code path as the evaluation.
+What to know about it:
 
-DP configurations of the CVAE are sampled with the plain decoder only (the per-class residual noise is estimated on the whole train split, so it lies
-outside epsilon). No telemetry is sent (`.streamlit/config.toml`). Pages and their inputs: [demo/README.md](demo/README.md).
+- It only reads the `results/` and `artifacts/` that the experiments produced, and samples from the trained generators (FedDP-Marginal or a CVAE)
+  through the same code path as the evaluation. On a fresh clone, pages 2 and 4 show what to run first.
+- DP configurations of the CVAE are sampled with the plain decoder only (the per-class residual noise is estimated on the whole train split, so it
+  lies outside epsilon).
+- No telemetry is sent (`.streamlit/config.toml`).
+
+**In the terminal** (a live training run, in English or Vietnamese):
+
+```bash
+python demo/live_demo.py    # --lang en|vi, --only mg|cvae, --no-pause, --wait 10
+```
+
+- It trains for real with the code of the study (seed 0) and shows the progress: the CVAE route M3 round by round, then the three releases of
+  FedDP-Marginal, both with DP and secure aggregation. After each training it shows synthetic packets from the model just trained.
+- It writes only to `artifacts/_live_demo/`, so no result of the study changes. It does not evaluate the new models: the scores of the last step are
+  the recorded ones of the study.
+- It needs the processed data in `data/processed/` ([docs/USAGE.md](docs/USAGE.md), section 6, step 1).
+
+Pages, their inputs and the options of the live run: [demo/README.md](demo/README.md).
 
 </details>
 

@@ -235,22 +235,44 @@ Macro-F1 của bộ phân loại RF, trung bình các seed:
 ## Demo
 
 <details>
-<summary>Trang Streamlit về kết quả</summary>
+<summary>Trang Streamlit về kết quả, và một lần huấn luyện trực tiếp trong terminal</summary>
+
+Có hai demo: một cái xem kết quả nghiên cứu trên trình duyệt, một cái huấn luyện trực tiếp trong terminal.
+
+**Trên trình duyệt** (Streamlit; giao diện bằng tiếng Anh, như báo cáo mà demo trích):
 
 ```bash
 python -m ppfeddata.cli demo
 ```
 
-Mở trang Streamlit gồm 5 phần (giao diện bằng tiếng Anh, như báo cáo mà demo trích): (1) tổng quan dữ liệu và phân bố lớp, (2) bảng và hình kết
-quả, (3) FedDP-Marginal theo yêu cầu triển khai trước, rồi đánh đổi utility - privacy - overhead, quy tắc R6 của spec và đường CVAE nằm trong các
-mục thu gọn, (4) tạo mẫu (chọn cấu hình, FedDP-Marginal đứng đầu danh sách, lớp, số lượng; tải CSV), (5) mô hình đe dọa của cả hai bộ sinh và hạn
-chế.
+1. Tổng quan dữ liệu và phân bố lớp.
+2. Bảng và hình kết quả.
+3. FedDP-Marginal theo yêu cầu triển khai trước, rồi đánh đổi utility - privacy - overhead; quy tắc R6 của spec và đường CVAE nằm trong
+   các mục thu gọn.
+4. Tạo mẫu: chọn cấu hình (FedDP-Marginal đứng đầu danh sách), lớp và số dòng; tải CSV.
+5. Mô hình đe dọa của cả hai bộ sinh và hạn chế.
 
-Demo chỉ đọc `results/` và `artifacts/` do các thí nghiệm tạo ra, và lấy mẫu từ các bộ sinh đã huấn luyện (FedDP-Marginal hoặc CVAE) bằng đúng đường
-mã của phần đánh giá.
+Điều cần biết:
 
-Cấu hình CVAE có DP chỉ sinh bằng bộ giải mã thuần (nhiễu dư theo lớp được ước lượng từ toàn bộ train nên nằm ngoài ε). Không gửi telemetry
-(`.streamlit/config.toml`). Các trang và dữ liệu đầu vào: [demo/README.md](demo/README.md).
+- Demo chỉ đọc `results/` và `artifacts/` do các thí nghiệm tạo ra, và lấy mẫu từ các bộ sinh đã huấn luyện (FedDP-Marginal hoặc CVAE)
+  bằng đúng đường mã của phần đánh giá. Trên bản clone mới, trang 2 và 4 chỉ ra cần chạy gì trước.
+- Cấu hình CVAE có DP chỉ sinh bằng bộ giải mã thuần (nhiễu dư theo lớp được ước lượng từ toàn bộ train nên nằm
+  ngoài ε).
+- Không gửi telemetry (`.streamlit/config.toml`).
+
+**Trong terminal** (một lần huấn luyện trực tiếp, tiếng Anh hoặc tiếng Việt):
+
+```bash
+python demo/live_demo.py    # --lang en|vi, --only mg|cvae, --no-pause, --wait 10
+```
+
+- Demo huấn luyện thật bằng mã của nghiên cứu (seed 0) và hiện tiến độ: đường CVAE M3 theo từng vòng, rồi ba lần phát hành của
+  FedDP-Marginal, cả hai đều có DP và secure aggregation. Sau mỗi lần huấn luyện, demo hiện các packet sinh từ mô hình vừa huấn luyện.
+- Demo chỉ ghi vào `artifacts/_live_demo/`, nên không kết quả nào của nghiên cứu thay đổi. Demo không đánh giá mô hình mới: điểm ở bước cuối
+  là điểm đã ghi của nghiên cứu.
+- Cần dữ liệu đã xử lý trong `data/processed/` ([docs/USAGE.vi.md](docs/USAGE.vi.md), mục 6, bước 1).
+
+Các trang, dữ liệu đầu vào và tùy chọn của lần chạy trực tiếp: [demo/README.md](demo/README.md).
 
 </details>
 

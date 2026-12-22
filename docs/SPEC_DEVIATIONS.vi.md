@@ -2520,6 +2520,7 @@ kiểm tra ở các giá trị lân cận).
 | C.25 | (không có trong spec) Báo cáo, README, spec và nhật ký này có những đoạn văn, mục danh sách và ô bảng dài tới 13.800 ký tự trong một khối | <a id="row-c25"></a>**Tài liệu và báo cáo được trình bày cho dễ đọc (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c25) | ở dưới | ĐÃ SỬA |
 | C.26 | (không có trong spec) Có link từ dòng của nhật ký này tới toàn văn (C.25), nhưng không có link quay lại | **Mỗi mục toàn văn kết thúc bằng một link quay lại dòng của nó (2026-12-22, người dùng yêu cầu).** Các tài liệu khác không thêm: vài link trong trang của chúng dẫn tới mục đọc tiếp, không rời khỏi một bảng | cả hai nhật ký, `tests/test_docs.py` | ĐÃ SỬA |
 | C.27 | C.21: tiêu đề là dòng bấm của phần thu gọn, nên biểu tượng link của GitHub nằm đè lên mũi tên và nhận cú bấm | **Tiêu đề của mục thu gọn đứng phía trên phần thu gọn (2026-12-22, người dùng yêu cầu).** Dòng bấm để mở nói bên trong có gì; chín mục của C.21 vẫn thu gọn | `README.md`, `README.vi.md`, `tests/test_docs.py` | ĐÃ SỬA |
+| C.28 | C.18: live demo trong terminal được mô tả ở `demo/README.md` và hướng dẫn sử dụng, nhưng mục Demo của README chỉ nêu trang Streamlit | **Mục Demo mô tả cả hai demo (2026-12-22, người dùng yêu cầu).** Năm trang của ứng dụng thành danh sách, còn live demo có lệnh chạy, huấn luyện gì, ghi vào đâu và cần gì | `README.md`, `README.vi.md` | ĐÃ SỬA |
 
 #### C.1
 

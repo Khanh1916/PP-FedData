@@ -2520,6 +2520,7 @@ neighbouring values).
 | C.25 | (not in the spec) Reports, READMEs, the spec and this log had paragraphs, list items and table cells of up to 13,800 characters in one block | <a id="row-c25"></a>**Documents and reports laid out for reading (2026-12-22, asked by the user).** [full text below](#c25) | below | FIXED |
 | C.26 | (not in the spec) A link led from a row of this log to its full text (C.25), but none led back | **Every full text ends with a link back to its row (2026-12-22, asked by the user).** The other documents get none: their few links inside a page lead on to a section, not away from a table | both logs, `tests/test_docs.py` | FIXED |
 | C.27 | C.21: the heading is the summary of the fold, so the link icon of GitHub lies on the triangle and takes the click | **The heading of a folded section stands above the fold (2026-12-22, asked by the user).** The line that opens it says what is inside; the nine sections of C.21 stay folded | `README.md`, `README.vi.md`, `tests/test_docs.py` | FIXED |
+| C.28 | C.18: the live demo in the terminal is described in `demo/README.md` and the usage guide, but the Demo section of the READMEs names only the Streamlit app | **The Demo section describes both demos (2026-12-22, asked by the user).** The five pages of the app are a list, and the live demo has its command, what it trains, where it writes and what it needs | `README.md`, `README.vi.md` | FIXED |
 
 #### C.1
 
