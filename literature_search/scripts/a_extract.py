@@ -48,7 +48,7 @@ MAN = {
  'A058': dict(gen='CGAN', where='federated', dp='local gradient noise, no numeric budget', dp_where='generator', crypto='blockchain (integrity), no confidentiality of updates'),
  'A075': dict(gen='conditional diffusion model', where='federated (FedAvg); global synthetic set made at the parameter server', role='augmentation', dp='Gaussian noise on the exchanged model weights, eps 0.1, 1, 10 and inf, delta 1e-3; overall accuracy and FID reported per eps', dp_where='generator', crypto='none'),
  'A081': dict(gen='diffusion (augmentation)', dp='DP-SGD (eps 3.4, delta 1e-5)', dp_where='federated training (abstract)', crypto='none stated'),
- 'A099': dict(gen='CGAN', where='local', dp='DP on local CGAN gradients, no numeric budget', dp_where='generator', crypto='"secure aggregation" named for integrity; no cryptographic protocol (Chapter 2 reading)'),
+ 'A099': dict(gen='CGAN', where='local', dp='DP on local CGAN gradients, no numeric budget', dp_where='generator', crypto='"secure aggregation" named for integrity; no cryptographic protocol (full text read by the team)'),
  'A111': dict(gen='lightweight GAN (minority synthesis)', where='local per client; generator not shared', role='augmentation', dp='adaptive local DP; no budget value', dp_where='detector gradients', crypto='quantised gradients with additive PRG masks on the detector gradients; the server holds the client seeds and rebuilds the summed mask; generator updates are not sent'),
  'A114': dict(gen='LSTM-attention WGAN', role='unseen test data', dp='DP-SGD on the transformer', dp_where='classifier', crypto='none'),
  'A122': dict(gen='VAE with knowledge distillation', dp='formal (eps, delta)-DP claimed; value not in abstract', crypto='none stated'),

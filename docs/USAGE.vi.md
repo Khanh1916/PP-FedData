@@ -27,7 +27,7 @@ cd PP-FedData
 python -m venv .venv                               # tùy chọn; Windows: .venv\Scripts\activate   Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements-lock.txt     # đúng phiên bản thư viện của các lần chạy (requirements.txt: bản mới nhất được phép)
 python -m pip install -e .
-python -m ppfeddata.cli --help                     # 41 lệnh
+python -m ppfeddata.cli --help                     # mọi lệnh, mỗi lệnh một dòng
 python -m pytest -q                                # 10-15 phút trên CPU laptop, không cần dữ liệu thô
 ```
 

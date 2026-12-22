@@ -203,7 +203,8 @@ python -m ppfeddata.cli demo
 
 Mở trang Streamlit gồm 5 phần (giao diện bằng tiếng Anh, như báo cáo mà demo trích): (1) tổng quan dữ liệu và phân bố lớp, (2) bảng và hình kết quả, (3) FedDP-Marginal theo yêu cầu triển khai trước, rồi đánh đổi utility - privacy - overhead, quy tắc R6 của spec và đường CVAE
 nằm trong các mục thu gọn, (4) tạo mẫu (chọn cấu hình, FedDP-Marginal đứng đầu danh sách, lớp, số lượng; tải CSV),
-(5) mô hình đe dọa của cả hai bộ sinh và hạn chế. Demo chỉ đọc `results/` và `artifacts/` do các thí nghiệm tạo ra, và lấy mẫu từ các bộ sinh đã huấn luyện (FedDP-Marginal hoặc CVAE) bằng đúng đường mã của phần đánh giá. Cấu hình
+(5) mô hình đe dọa của cả hai bộ sinh và hạn chế. Demo chỉ đọc `results/` và `artifacts/`
+do các thí nghiệm tạo ra, và lấy mẫu từ các bộ sinh đã huấn luyện (FedDP-Marginal hoặc CVAE) bằng đúng đường mã của phần đánh giá. Cấu hình
 CVAE có DP chỉ sinh bằng bộ giải mã thuần (nhiễu dư theo lớp được ước lượng từ toàn bộ train nên nằm ngoài ε). Không gửi telemetry (`.streamlit/config.toml`). Các trang và dữ liệu đầu vào: [demo/README.md](demo/README.md).
 
 </details>
@@ -230,7 +231,8 @@ python -m pytest -q
 Để có đúng các phiên bản đã dùng cho kết quả: `python -m pip install -r requirements-lock.txt` (các thư viện trong `requirements.txt` và mọi thứ chúng cần, đúng phiên bản lúc chạy; toàn bộ `pip freeze` của máy đó, kể cả gói không liên quan, ở `results/repro/pip_freeze.txt`).
 
 Flower mô phỏng FL bằng **Ray** (`ray` có trong `requirements.txt`; extra `flwr[simulation]` không cài Ray trên Windows với Python 3.13). Trên Windows Ray là thử nghiệm với Flower: ở đây vẫn chạy được, nhưng có hai lần actor chết giữa chừng
-(SPEC_DEVIATIONS 8.1, 9.8), nên một vòng FL thiếu phản hồi của client sẽ dừng ngay và `run_fl` tự chạy lại từ checkpoint tối đa 2 lần. Với PyTorch, nếu cần bản CPU: `python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`.
+(SPEC_DEVIATIONS 8.1, 9.8), nên một vòng FL thiếu phản hồi của client sẽ dừng ngay và `run_fl` tự chạy lại từ checkpoint tối đa 2 lần. Với PyTorch, nếu cần bản CPU:
+`python -m pip install torch --index-url https://download.pytorch.org/whl/cpu`.
 
 ### Phiên bản thư viện
 
@@ -364,7 +366,7 @@ Mọi lệnh chạy từ thư mục gốc của repo. Mọi tiến trình dài g
 | O0 | vòng tối ưu: bảng điểm B3, M1, M2, M3 trên mọi chỉ số (macro-F1, F1 nhị phân, recall lớp hiếm, mức lợi TAug, epsilon, SecAgg, MIA, chi phí) và mặt Pareto; `--freeze-baseline` một lần, làm mốc cho các giai đoạn sau | `python -m ppfeddata.cli scorecard` | `results/scorecard.json`, `results/reports/scorecard.md` |
 | O1 | vòng tối ưu: tìm siêu tham số DP ở quy mô đầy đủ (chạy FL thật, seed 0), một study cho mỗi epsilon, tìm cả số vòng, số epoch cục bộ, trọng số lớp và thống kê phần dư có DP; chỉ dùng val. Với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M1o-...` và `M3o-...` | `python -m ppfeddata.cli tune-dp-full` (sau đó `python -m ppfeddata.cli tune-dp-full --final`) | `configs/best_cvae_dp_full.yaml`, `results/runs.csv` |
 | O1 | vòng tối ưu: TAugR = toàn bộ dữ liệu thật + dữ liệu sinh chỉ cho các lớp hiếm (tỉ lệ × số dòng thật của lớp, chọn trên val với seed 0), lấy từ các tập sinh đã lưu của các bộ sinh trong bảng điểm; không huấn luyện lại bộ sinh nào | `python -m ppfeddata.cli taug-rare` | `results/runs.csv` (`<prefix>-TAugR-<clf>`), cột "TAugR gain" của bảng điểm |
-| O2 | vòng tối ưu: M3-distributed = DP-FedSGD (mỗi vòng một bước gradient, mỗi client thêm 1/K nhiễu Gauss, tổng lấy qua tổng hợp an toàn; mô phỏng trong tiến trình, có lượng tử hoá của SecAgg+), tìm siêu tham số theo từng epsilon trên val; với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M3f-...`; báo cáo thêm epsilon khi chỉ một client trung thực | `python -m ppfeddata.cli tune-fedsgd` (sau đó `python -m ppfeddata.cli tune-fedsgd --final`) | `configs/best_cvae_fedsgd.yaml`, `results/runs.csv` |
+| O2 | vòng tối ưu: M3-distributed = DP-FedSGD (mỗi vòng một bước gradient, mỗi client thêm 1/K nhiễu Gauss, tổng lấy qua tổng hợp an toàn; mô phỏng trong tiến trình, có lượng tử hoá của SecAgg+), tìm siêu tham số theo từng epsilon trên val; với `--final`: thử nghiệm tốt nhất của mỗi epsilon chạy với mọi seed thành `M3f-...`; báo cáo thêm epsilon khi chỉ một client trung thực | `python -m ppfeddata.cli tune-fedsgd` (sau đó `python -m ppfeddata.cli tune-fedsgd --final`) | `configs/best_cvae_fedsgd.yaml`, `results/runs.csv` (nghiên cứu không chạy lệnh này nên cả hai không có kết quả của nó: SPEC_DEVIATIONS O2.1) |
 | O2 | vòng tối ưu (băng thông): M2 với vector đã che của SecAgg+ gửi dạng uint32 (`c32`, modulus 2^32, tổng giống M2) hoặc uint16 (`c16`, modulus 2^16, 2^13 mức lượng tử) thay cho int64 của Flower; `--m3-eps 5` chạy thêm cấu hình thắng của O1 với SecAgg+ ở mức đó | `python -m ppfeddata.cli secagg-bits` | `results/runs.csv` (`M2-c32`, `M2-c16`, `M3o-...-c16`) |
 | O3 | vòng tối ưu: bộ sinh thứ hai = bảng đếm biên có DP theo kiểu liên bang với cây Chow-Liu (ba lần công bố bảng đếm, cộng qua tổng hợp an toàn, nhiễu Gauss chia cho các client hoặc cục bộ); tìm lưới số bin thô × cách chia ngân sách theo từng epsilon trên val, sau đó mọi seed thành `MGd-eps<e>` (phân tán) và `MGl-eps<e>` (cục bộ) | `python -m ppfeddata.cli tune-marginal` (sau đó `python -m ppfeddata.cli tune-marginal --final`) | `configs/best_marginal.yaml`, `results/runs.csv` |
 | O3 | vòng tối ưu: các tuỳ chọn của FedDP-Marginal (mạng Bayes theo lớp: bậc 2, cấu trúc riêng mỗi lớp, bin riêng mỗi lớp, số bin mịn, cách chia ngân sách), thử từng cái rồi ghép các cái thắng, chấm bằng trung bình 3 seed trên val; chỉ giữ khi hơn cây quá độ lệch seed | `python -m ppfeddata.cli tune-marginal --bn` | `configs/best_marginal_bn.yaml` |

@@ -298,7 +298,7 @@ def render(items: list[Item], cfg: dict[str, Any]) -> str:
          f"**{n['PASS']} PASS, {n['PARTIAL']} PARTIAL, {n['MANUAL']} MANUAL, {n['FAIL']} FAIL.** PARTIAL = met except for what the row says; FAIL = not met (a missing file is a FAIL, never a pass).", "",
          "| # | criterion | status | evidence |", "|---|---|---|---|"]
     L += [f"| {i.id} | {i.criterion.replace('|', '/')} | **{i.status}** | {i.evidence.replace('|', '/')} |" for i in items]
-    L += ["", "`python -m pytest -q` is not run by this command (it takes about ten minutes): run it and read its summary line; D1 only checks that every phase has test files."]
+    L += ["", "`python -m pytest -q` is not run by this command (it takes about 15 minutes): run it and read its summary line; D1 only checks that every phase has test files."]
     return "\n".join(L) + "\n"
 
 

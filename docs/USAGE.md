@@ -27,7 +27,7 @@ cd PP-FedData
 python -m venv .venv                               # optional; Windows: .venv\Scripts\activate   Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements-lock.txt     # the library versions of the runs (requirements.txt: the newest allowed)
 python -m pip install -e .
-python -m ppfeddata.cli --help                     # the 41 commands
+python -m ppfeddata.cli --help                     # every command, one line each
 python -m pytest -q                                # 10-15 minutes on a laptop CPU, needs no raw data
 ```
 

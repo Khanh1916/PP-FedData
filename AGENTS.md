@@ -107,8 +107,8 @@ python -m pytest -q tests/test_marginal.py   # one file
   git-ignored.
 - After a committed change to code or results, the reproducibility package follows the change: run
   `python -m ppfeddata.cli package --no-update-lock` from a clean tree and commit `results/repro/` on its own. Always pass
-  `--no-update-lock`: without it the lock gets the versions installed now, which may differ from those of the runs (idna and
-  click already do, SPEC_DEVIATIONS R.14). Drop it only when the libraries were changed on purpose and the study was run
+  `--no-update-lock`: without it the lock gets the versions installed now, which may differ from those of the runs (idna,
+  click and pillow already do, SPEC_DEVIATIONS R.14, C.22). Drop it only when the libraries were changed on purpose and the study was run
   again with them. If `environment.json` records `git_dirty: true` (the command rewrites `pip_freeze.txt` first when the
   installed libraries changed), commit that and run the command once more.
 - The maintainers write in Vietnamese: answer them in Vietnamese unless they ask otherwise. Repository files stay in the
