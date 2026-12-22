@@ -117,6 +117,32 @@ def test_every_command_line_of_the_usage_guide_parses(md):
         assert ns.command in COMMANDS, args
 
 
+def _slug(heading: str) -> str:
+    """The address GitHub gives a heading."""
+    return re.sub(r"[^\w -]", "", re.sub(r"<[^>]+>|`", "", heading).strip().lower()).replace(" ", "-")
+
+
+@pytest.mark.parametrize("md", [ROOT / "README.md", ROOT / "README.vi.md"] + DOCS + HISTORY, ids=lambda p: str(p.relative_to(ROOT)))
+def test_links_inside_a_document_resolve(md):
+    text = md.read_text(encoding="utf-8")
+    known = {_slug(h) for h in re.findall(r"^#+ (.+)$", text, re.M)} | set(re.findall(r'<a id="([^"]+)"', text))
+    assert not set(re.findall(r"\]\(#([^)]+)\)", text)) - known
+
+
+@pytest.mark.parametrize("name", ["SPEC_DEVIATIONS.md", "SPEC_DEVIATIONS.vi.md"])
+def test_every_full_text_of_the_log_has_a_link_from_its_row_and_one_back(name):
+    text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+    parts = re.split(r"^#{2,4} (.+)\n", text, flags=re.M)
+    full = {h.strip(): body.strip().split("\n")[-1] for h, body in zip(parts[1::2], parts[2::2]) if re.search(rf"^#### {re.escape(h)}$", text, re.M)}
+    rows = {m[1]: m[0] for m in re.finditer(r"^\| ([^|]+?) \|.*$", text, re.M) if "](#" in m[0]}
+    assert full and set(full) == set(rows)
+    for code, last in full.items():
+        s = _slug(code)
+        assert f'| <a id="row-{s}"></a>' in rows[code] and f"](#{s})" in rows[code], code
+        assert re.fullmatch(rf"\[[^\]]+\]\(#row-{re.escape(s)}\)", last), code
+    assert text.count("](#row-") == len(full)                                              # one link back per full text, none elsewhere
+
+
 def test_the_usage_guide_and_its_translation_mirror_each_other():
     """Same line count, same headings level by level, same code blocks (comments aside) and the same commands in the same order."""
     en, vi = (p.read_text(encoding="utf-8").splitlines() for p in USAGE)

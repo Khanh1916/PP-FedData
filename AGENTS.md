@@ -86,6 +86,7 @@ python -m pytest -q tests/test_marginal.py   # one file
 - Write for easy reading: paragraphs of two or three sentences, one statement per bullet, no block of text over about four lines.
   - A long decision in the deviation logs keeps its first sentence in the table (with a link) and has its full text, with the evidence, in a section
     `#### <row code>` under that table, in both languages.
+  - That section ends with a link back to the row (`#row-<code>`, an anchor at the start of the decision cell). Other documents get no such links.
   - Generated reports get this layout from `md_layout.py`: write them with `save_report`, never with `write_text`.
 - The folder READMEs must list every module, configuration file, test file and committed result; `tests/test_docs.py`
   fails otherwise. Add the line when you add a file.

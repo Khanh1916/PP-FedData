@@ -66,7 +66,7 @@ Chưa phải lệch spec, là điều Phase 4 phải xử lý (số liệu đo t
 
 | # | Spec v1.1 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 4.5 | Cờ `<col>_is_na` chỉ khi tỉ lệ trống trong (0,5%; 99,5%); điền 0, rồi log1p và chuẩn hóa trên cả cột | Cột **siêu thưa** (trống ≥ 99,5% nhưng không phải 100%) dùng thống kê của các dòng áp dụng, dòng trống = 0 sau chuẩn hóa, và **có cờ**. [toàn văn ở dưới](#45) | ở dưới | TỰ QUYẾT |
+| 4.5 | Cờ `<col>_is_na` chỉ khi tỉ lệ trống trong (0,5%; 99,5%); điền 0, rồi log1p và chuẩn hóa trên cả cột | <a id="row-45"></a>Cột **siêu thưa** (trống ≥ 99,5% nhưng không phải 100%) dùng thống kê của các dòng áp dụng, dòng trống = 0 sau chuẩn hóa, và **có cờ**. [toàn văn ở dưới](#45) | ở dưới | TỰ QUYẾT |
 | 4.6 | `multi_value: first+count`, `sum` | `first_only` cho mọi cột (đã ở 2.4); không sinh `n_mqtt_msgs` | `parse_multi.first_values` | ĐÃ DUYỆT (G1) |
 | 4.7 | Xuất `data/processed/{train,val,test}.npz` | Xuất `data/processed/<label_mode>/`, kèm `X_diag` (cột `diagnostic`), `stream_id`, `class11`, `feature_schema.json`, `label_map.json`, `preprocessor.joblib` | `preprocess.run_preprocess` | TỰ QUYẾT |
 | 4.8 | `feature_schema.json` liệt kê khối numeric/binary/categorical/na-flag | Bố cục cột liền khối: `[numeric][binary][na_flag][categorical]`, mỗi khối có `start`, `width` để đầu ra CVAE tách theo loại (MSE, BCE, CE) | `feature_schema.json` | TỰ QUYẾT |
@@ -84,6 +84,8 @@ Công tắc: `preprocess.ultra_sparse_fix` (false = đúng spec).
 Áp dụng cho `will_message_length`, `will_topic_length` (trống 99,9%)
 
 **Bằng chứng:** `feature_schema.json` (`ultra_sparse`), `test_ultra_sparse_keeps_distinct_values`
+
+[quay lại dòng trong bảng](#row-45)
 
 ## Phase 5 - Kiểm tra rò rỉ (C1-C5)
 
@@ -113,13 +115,13 @@ Công tắc: `preprocess.ultra_sparse_fix` (false = đúng spec).
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 7.1 | Sinh: cột số lấy từ decoder (MSE) | Decoder MSE cho giá trị trung bình, nên dữ liệu sinh co phương sai và rơi giữa các giá trị rời rạc (`calculated_window_size`: 80 giá trị thật, 3.387 giá trị sinh; `keep_alive` 3 so với 357). [toàn văn ở dưới](#71) | ở dưới | TỰ QUYẾT |
+| 7.1 | Sinh: cột số lấy từ decoder (MSE) | <a id="row-71"></a>Decoder MSE cho giá trị trung bình, nên dữ liệu sinh co phương sai và rơi giữa các giá trị rời rạc (`calculated_window_size`: 80 giá trị thật, 3.387 giá trị sinh; `keep_alive` 3 so với 357). [toàn văn ở dưới](#71) | ở dưới | TỰ QUYẾT |
 | 7.2 | `generate` trả về cột phân loại lấy từ softmax | Loại các hạng mục có 0 dòng train (OTHER/NONE chết) bằng `dead_category_mask`; có test | `tests/test_models.py::test_generation_is_valid_and_counts_exact` | TỰ QUYẾT |
 | 7.3 | Optuna 30 trial, fitness TSTR macro-F1 trên val | Chạy hai lần. Lần 1 (không nhiễu): best 0,4098 (mặc định 0,3912), lưu `artifacts/best_cvae_nonoise.yaml`, `artifacts/optuna_cvae_6class_nonoise.db`. Lần 2 sau khi thêm nhiễu (đường sinh dữ liệu cuối): best 0,4141 tại trial 1 (mặc định 0,3653) -> `configs/best_cvae.yaml`. Chênh lệch giữa các trial tốt nhất nhỏ so với nhiễu 1 seed/trial; trial 0 là cấu hình mặc định để làm mốc | `tune.py`, `configs/best_cvae.yaml` | ĐÃ GHI |
 | 7.4 | Early stopping theo loss val | Có (`cvae.patience: 5`, chỉ đếm sau giai đoạn warm-up beta), nhưng chạy tối đa 30 epoch (đúng số epoch đã tune) thay vì 50 của config gốc; `best_cvae.yaml` ghi `epochs: 30` | `models/train.py` | TỰ QUYẾT |
 | 7.5 | TSTR: `syn_per_class` | Dùng `tune.syn_per_class` = 5000/lớp (cùng giá trị với fitness của Optuna); TAug nâng mỗi lớp lên `generate.target_per_class` = 20000 | `models/b2.py` | TỰ QUYẾT |
 | 7.6 | Gate: C2ST < 0,95 | **KHÔNG ĐẠT**: C2ST ≈ 1,000 ở cả 3 seed (RF phân biệt gần hoàn hảo thật/giả). Từng cột đơn lẻ đã đạt 0,82-0,90 (cửa sổ TCP, độ dài frame, thời gian trong stream) vì tần suất giá trị rời rạc và phân bố thời gian không khớp. Dup rate (0,0001-0,0004 < 0,01) và DCR ratio (0,94-0,96 > 0,5) đạt | `results/reports/b2_cvae.md` | ĐÃ ĐÓNG (không đạt; spec v1.3 bỏ C2ST khỏi điều kiện chặn, kết quả ghi ở hạn chế "Synthetic rows remain distinguishable") |
-| 7.7 | Đối chứng dương MIA bằng CVAE overfit (mục 6.3) | Làm xong: CVAE overfit trên 498 mẫu (1500 epoch, batch 32, beta 0,01, không DP) cho AUC 0,519, **không phát hiện được**. [toàn văn ở dưới](#77) | ở dưới | ĐÃ GHI (hạn chế phải nêu trong báo cáo cuối) |
+| 7.7 | Đối chứng dương MIA bằng CVAE overfit (mục 6.3) | <a id="row-77"></a>Làm xong: CVAE overfit trên 498 mẫu (1500 epoch, batch 32, beta 0,01, không DP) cho AUC 0,519, **không phát hiện được**. [toàn văn ở dưới](#77) | ở dưới | ĐÃ GHI (hạn chế phải nêu trong báo cáo cuối) |
 | 7.8 | Thư viện | Cài `torch 2.14.1+cpu` (không có CUDA), `optuna 5.0.0`, `opacus 1.6.0`; `numpy 2.3.2` và các thư viện Phase 3-6 không đổi. Mô hình tương thích Opacus (`ModuleValidator` không lỗi, grad_sample đủ cho mọi tham số, có test). `flwr` và `ray` cài ở Phase 8, đã chốt `requirements-lock.txt` (xem 8.1) | `pip` | ĐÃ ĐÓNG ở Phase 8 |
 | 7.9 | Benchmark 7.4 | Đo trên CPU (10 luồng): epoch DP-SGD đắt gấp 6,5-9,0 lần epoch thường giữa các lần đo (nhiễu máy; lần đo cuối 9,0); ngoại suy ma trận lõi + Optuna ≈ 3,5-3,8 giờ, không cần cắt giảm. `compute.budget_hours` chưa đặt, SecAgg chưa tính chi phí mật mã | `results/reports/compute_budget.md` | ĐÃ GHI |
 
@@ -135,6 +137,8 @@ Thử thêm gán về tập giá trị đã thấy (`snap_support`): val TSTR gi
 
 **Bằng chứng:** `models/generate.py` (`GenStats`, `fit_gen_stats`), script chẩn đoán trong phiên
 
+[quay lại dòng trong bảng](#row-71)
+
 #### 7.7
 
 Làm xong: CVAE overfit trên 498 mẫu (1500 epoch, batch 32, beta 0,01, không DP) cho AUC 0,519, **không phát hiện được**. Thử beta 0, 600-1500 epoch:
@@ -145,6 +149,8 @@ nhớ
 
 **Bằng chứng:** `results/reports/b2_cvae.md`, `artifacts/B2_positive_control_6class.json`
 
+[quay lại dòng trong bảng](#row-77)
+
 ## Phase 8 - FL non-IID (B3)
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
@@ -154,7 +160,7 @@ nhớ
 | 8.3 | FedAvg có trọng số theo số mẫu | Đúng; client dùng Adam mới mỗi vòng (không giữ trạng thái), beta warm-up theo epoch toàn cục `(vòng-1)*local_epochs+e`. Phản hồi được gộp theo thứ tự mã client: không cố định thứ tự thì hai lần chạy cùng seed lệch nhau từ vòng 3 (thứ tự cộng float32), sau khi sửa hai lần chạy giống hệt từng bit (trọng số chênh 0,0) | `fl/app.py::RoundStrategy.aggregate_train`, `tests/test_fl.py` | ĐÃ SỬA |
 | 8.4 | Đánh giá ELBO mỗi 5 vòng | Đúng (`eval_every=5`, kèm vòng 0 và vòng cuối); nhật ký từng vòng ở `artifacts/<run_id>/rounds.jsonl` (thời gian vòng, thời gian từng client, byte/vòng, RAM đỉnh của server, bộ đếm bước từng client) | `fl/app.py` | |
 | 8.5 | Test "1 client tương đương B2 (loss val chênh < 5%)" | 1 client x 30 vòng x 1 epoch: val loss 1,7236 so với B2 1,7862, chênh 3,5 % (đạt). Lưu ý B2 dừng sớm còn FL dùng Adam khởi tạo lại mỗi vòng | `results/reports/b3_fl.md` | ĐÃ GHI |
-| 8.6 | Kỳ vọng IID hội tụ nhanh hơn non-IID; nếu ngược thì giải thích | **Ngược**: val loss sau 30 vòng 1,9075 (alpha=100) so với 1,7638 (alpha=0,5). [toàn văn ở dưới](#86) | `results/reports/b3_fl.md`, `results/figures/fl_convergence.png` | ĐÃ GHI |
+| 8.6 | Kỳ vọng IID hội tụ nhanh hơn non-IID; nếu ngược thì giải thích | <a id="row-86"></a>**Ngược**: val loss sau 30 vòng 1,9075 (alpha=100) so với 1,7638 (alpha=0,5). [toàn văn ở dưới](#86) | `results/reports/b3_fl.md`, `results/figures/fl_convergence.png` | ĐÃ GHI |
 | 8.7 | Resume: dừng ở vòng 10, resume tới 20 | Đạt: trọng số chênh 0,0, 20 dòng log, bộ đếm bước từng client bằng nhau. Checkpoint 5 vòng/lần, giữ 2 bản mới nhất, kèm trạng thái RNG và trường `dp_steps` (để trống, Phase 9 sẽ điền) | `tests/test_fl.py`, báo cáo B3 | ĐÃ GHI |
 | 8.8 | Thống kê sinh dữ liệu | **`residual_std` (nhiễu theo lớp, 7.1) và hạ tầng sinh dữ liệu B3 được tính từ toàn bộ train pool tại server (mô phỏng)**; trong FL thật đây là thống kê tổng hợp từ client (n, tổng bình phương phần dư theo lớp) và không nằm trong DP-SGD. Phase 9 phải xử lý: hoặc phát hành qua cơ chế DP riêng, hoặc dùng hằng số công khai | `models/generate.py::gen_stats_from_cfg` | ĐÃ XỬ LÝ ở Phase 9 (xem 9.4) |
 | 8.9 | Dữ liệu client | Chia theo hàng, không theo TCP stream, nên một stream có thể nằm ở nhiều client; kích thước client rất không đều (seed 1: một client giữ 79 % dòng) | `data/partitions/*.json`, báo cáo B3 | ĐÃ GHI (hạn chế) |
@@ -170,23 +176,25 @@ nhớ
 - Đối chứng IID với 4 epoch cục bộ (281 bước hiệu dụng) cho 1,7669, gần bằng non-IID.
 - Phù hợp với giải thích; không tách riêng được ảnh hưởng của lệch nhãn
 
+[quay lại dòng trong bảng](#row-86)
+
 ## Phase 9 - DP tại client (M1)
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 9.1 | API Opacus theo phiên bản cài | Opacus 1.6.0: `get_noise_multiplier(target_epsilon, target_delta, sample_rate, steps, accountant="rdp")`, `PrivacyEngine.make_private(..., noise_multiplier, max_grad_norm, poisson_sampling=True, noise_generator)`. [toàn văn ở dưới](#91) | `fl/dp_utils.py`, `tests/test_dp.py` | ĐÃ GHI |
+| 9.1 | API Opacus theo phiên bản cài | <a id="row-91"></a>Opacus 1.6.0: `get_noise_multiplier(target_epsilon, target_delta, sample_rate, steps, accountant="rdp")`, `PrivacyEngine.make_private(..., noise_multiplier, max_grad_norm, poisson_sampling=True, noise_generator)`. [toàn văn ở dưới](#91) | `fl/dp_utils.py`, `tests/test_dp.py` | ĐÃ GHI |
 | 9.2 | ε tính bằng RDP từ tổng số bước, không dùng `get_epsilon` từng vòng | Đúng: engine tạo lại mỗi vòng, ε tính lại từ (σ_i, q_i, số bước đếm được từ log/checkpoint, `dp_steps` trong checkpoint). Tính σ_i một lần cho cả kế hoạch; **resume đổi kế hoạch (số vòng, ε, δ) làm đổi σ nên bị từ chối** (`RuntimeError`); dùng `stop_after` để mô phỏng ngắt giữa chừng | `fl/run.py::run_fl`, `tests/test_dp.py` | ĐÃ GHI |
 | 9.3 | ε của cấu hình = max_i ε_i | Đúng. Đạt ε_i ≤ 1,02 × mục tiêu cho mọi client ở cả 9 run: ε max 0,997-1,000; 4,996-4,999; 9,997-10,000. σ_i từ 0,62 đến 9,22 tuỳ kích thước client và ε | `results/reports/m1_dp.md` | ĐÃ GHI |
 | 9.4 | (Phase 8 mục 8.8) nhiễu phần dư theo lớp không được DP bảo vệ | Mỗi mô hình DP được đánh giá hai cách: `-plain` (decoder thuần, hoàn toàn nằm trong ε, là biến thể CHÍNH của đường tiện ích-riêng tư) và biến thể có nhiễu phần dư (78 thang nhiễu tính từ toàn bộ train pool, KHÔNG nằm trong ε, chỉ để so sánh). B3 cũng được đánh giá lại là `B3-plain` | `fl/m1.py` | ĐÃ XỬ LÝ |
 | 9.5 | Siêu tham số | Dùng đúng `best_cvae.yaml` (tune không DP, tập trung) và C = 1,0 mặc định cho DP; không tune lại cho DP, không quét C. Có thể là một nguyên nhân của việc chất lượng DP thấp | `configs/default.yaml` | ĐÃ XỬ LÝ một phần: xem 9.11-9.14 |
 | 9.6 | Xu hướng kỳ vọng: TSTR macro-F1 giảm khi ε giảm | **Không thấy trong macro-F1**: TSTR-rf 0,201 / 0,189 / 0,198 (ε = 1/5/10) so với 0,386 không DP; chênh lệch giữa các ε nằm trong std giữa các seed (đến 0,05), tức đã chạm sàn ở ε = 10. **Thấy rõ trong val ELBO**: 9,16 / 6,64 / 6,36 so với 2,31 không DP. MIA AUC 0,490 ở mọi ε (kể cả không DP) nên không phân biệt được; đối chứng dương của MIA vốn yếu (mục 7.7) | `results/reports/m1_dp.md` | ĐÃ GHI |
 | 9.7 | Kết quả TAug | TAug-rf của M1 ≈ B3 ≈ B0 (0,447-0,448, mọi ε, CI chứa 0): DP không làm giảm TAug **vì ở B2/B3 dữ liệu sinh cũng không cải thiện được so với B0**, không phải vì DP vô hại. Chỉ TAug-mlp có khác biệt có ý nghĩa nhỏ, không cùng chiều giữa các seed | báo cáo M1 | ĐÃ GHI |
-| 9.8 | Độ ổn định của mô phỏng | Actor Ray chết giữa chừng 2 lần (lần 1 lúc lệnh bị chuyển sang nền sau 10 phút; lần 2 trong run sanity `M1-r20_0`, không có sự kiện nào của tôi); lần 1 làm Flower chạy tiếp 10 vòng chỉ với 1 trong 5 client mà không báo lỗi (run đó đã bị xoá, không dùng). [toàn văn ở dưới](#98) | `fl/app.py`, `fl/run.py`, log vòng | ĐÃ SỬA |
+| 9.8 | Độ ổn định của mô phỏng | <a id="row-98"></a>Actor Ray chết giữa chừng 2 lần (lần 1 lúc lệnh bị chuyển sang nền sau 10 phút; lần 2 trong run sanity `M1-r20_0`, không có sự kiện nào của tôi); lần 1 làm Flower chạy tiếp 10 vòng chỉ với 1 trong 5 client mà không báo lỗi (run đó đã bị xoá, không dùng). [toàn văn ở dưới](#98) | `fl/app.py`, `fl/run.py`, log vòng | ĐÃ SỬA |
 | 9.9 | Chi phí | Mỗi vòng DP mất trung vị ~20 giây so với 1,8 giây của B3 (~11 lần; epoch đơn client đo ở 7.4 là 6,5-9 lần); mỗi run DP ~10-13 phút. Tổng 9 run chính + 3 run sanity + đánh giá hai biến thể ≈ 4,5 giờ trên máy này | `results/reports/m1_dp.md` | ĐÃ GHI |
 | 9.10 | Sanity | σ = 0, C = 1e6 so với B3: val loss 1,8028 so với 1,7638, chênh 2,2 % (< 5 %, đạt). Resume DP (dừng ở vòng 10 của kế hoạch 20, rồi tiếp): trọng số chênh 0,0, bộ đếm bước bằng nhau, ε bằng nhau (4,9993) | báo cáo M1 | ĐÃ GHI |
-| 9.11 | Tìm siêu tham số riêng cho DP (theo yêu cầu cải thiện DP) | Chẩn đoán trước: gradient từng mẫu có chuẩn 4-40 (trung vị 9-17), nên với C = 1 mọi mẫu đều bị cắt; nhiễu mỗi bước ~ σ·√d/B ≈ 1,9 lớn hơn tín hiệu tối đa 1 (d = 105k tham số). [toàn văn ở dưới](#911) | `tune_dp.py`, `configs/best_cvae_dp.yaml` | ĐÃ GHI |
-| 9.12 | Kiểm chứng trong FL thật | 4 ứng viên (trial 18, 21, 17, 7) chạy FL thật ở ε = 5, seed 0; quy tắc chọn đặt trước: max val macro-F1 TSTR-rf, hoà trong 0,01 thì chọn val ELBO thấp hơn (không dùng test). [toàn văn ở dưới](#912) | `fl/m1.py::verify_dp_candidates`, `choose_dp_candidate` | ĐÃ GHI |
-| 9.13 | Kết quả sau tune (3 seed, plain decoder, RF TSTR) | Val F1: 0,193 -> 0,217 (ε=1), 0,189 -> 0,239 (ε=5), 0,209 -> 0,231 (ε=10); test F1: 0,201 -> 0,227, 0,189 -> 0,245, 0,198 -> 0,229. [toàn văn ở dưới](#913) | `results/reports/m1_dp_tuned.md` | ĐÃ GHI |
+| 9.11 | Tìm siêu tham số riêng cho DP (theo yêu cầu cải thiện DP) | <a id="row-911"></a>Chẩn đoán trước: gradient từng mẫu có chuẩn 4-40 (trung vị 9-17), nên với C = 1 mọi mẫu đều bị cắt; nhiễu mỗi bước ~ σ·√d/B ≈ 1,9 lớn hơn tín hiệu tối đa 1 (d = 105k tham số). [toàn văn ở dưới](#911) | `tune_dp.py`, `configs/best_cvae_dp.yaml` | ĐÃ GHI |
+| 9.12 | Kiểm chứng trong FL thật | <a id="row-912"></a>4 ứng viên (trial 18, 21, 17, 7) chạy FL thật ở ε = 5, seed 0; quy tắc chọn đặt trước: max val macro-F1 TSTR-rf, hoà trong 0,01 thì chọn val ELBO thấp hơn (không dùng test). [toàn văn ở dưới](#912) | `fl/m1.py::verify_dp_candidates`, `choose_dp_candidate` | ĐÃ GHI |
+| 9.13 | Kết quả sau tune (3 seed, plain decoder, RF TSTR) | <a id="row-913"></a>Val F1: 0,193 -> 0,217 (ε=1), 0,189 -> 0,239 (ε=5), 0,209 -> 0,231 (ε=10); test F1: 0,201 -> 0,227, 0,189 -> 0,245, 0,198 -> 0,229. [toàn văn ở dưới](#913) | `results/reports/m1_dp_tuned.md` | ĐÃ GHI |
 | 9.14 | Hạn chế của việc tune | Chọn siêu tham số bằng dữ liệu val thật không riêng tư và không tính vào ε (như tune ở Phase 7); một seed mỗi trial; proxy một client; một ε. Phải nêu trong báo cáo cuối. Chi phí: bộ tuned dùng batch 512 nên chỉ 10.500 bước DP mỗi run và mỗi run 4-5 phút (cấu hình cũ 20.880 bước, 10-13 phút) | `m1_dp_tuned.md` | ĐÃ GHI |
 
 #### 9.1
@@ -197,6 +205,8 @@ Opacus 1.6.0: `get_noise_multiplier(target_epsilon, target_delta, sample_rate, s
 Tần suất lấy mẫu của loader Poisson là `q = 1/ceil(n/B)` và mỗi epoch có `ceil(n/B)` bước (không phải `B/n` và `n/B` thô); đã kiểm bằng test với
 `DPDataLoader` thật. Mở rộng dải bậc RDP (đến 512) không đổi ε, nên cận hiện tại là chặt cho các cấu hình này
 
+[quay lại dòng trong bảng](#row-91)
+
 #### 9.8
 
 Actor Ray chết giữa chừng 2 lần (lần 1 lúc lệnh bị chuyển sang nền sau 10 phút; lần 2 trong run sanity `M1-r20_0`, không có sự
@@ -205,6 +215,8 @@ dùng).
 
 Đã thêm: dừng ngay nếu một vòng thiếu phản hồi (`require_all_replies`) và `run_fl` tự chạy lại từ checkpoint tối đa 2 lần (kết quả resume khớp tuyệt
 đối, đã kiểm). Cả 9 run chính có đủ 5/5 client ở mọi vòng (kiểm từ log)
+
+[quay lại dòng trong bảng](#row-98)
 
 #### 9.11
 
@@ -215,6 +227,8 @@ Optuna 24 trial (`tune_dp.py`, mô phỏng một client 20 % dữ liệu theo đ
 val). Proxy tái hiện đúng vấn đề: trial gốc cho val F1 0,2075 và ELBO 5,99 (FL thật 0,19-0,20 và 6,6). Tốt nhất: hidden (128, 64), batch 512, lr
 3,9e-3, C = 5,87, β = 0,33
 
+[quay lại dòng trong bảng](#row-911)
+
 #### 9.12
 
 4 ứng viên (trial 18, 21, 17, 7) chạy FL thật ở ε = 5, seed 0; quy tắc chọn đặt trước: max val macro-F1 TSTR-rf, hoà trong 0,01 thì chọn val ELBO thấp
@@ -222,6 +236,8 @@ hơn (không dùng test). Trial 21 thắng (val F1 0,242, ELBO 4,90 so với c�
 
 Trial 7 (batch 1024, rộng 256) mất actor Ray ở vòng 4 trong cả 3 lần thử, chưa chẩn đoán được (có thể do bộ nhớ cho gradient từng mẫu của 5 client
 chạy cùng lúc), bị loại
+
+[quay lại dòng trong bảng](#row-912)
 
 #### 9.13
 
@@ -234,22 +250,24 @@ của việc tune.
 Vẫn thấp hơn rất nhiều so với không DP (TSTR-rf 0,386, ELBO 2,31): sàn không do siêu tham số chưa tune mà do bản chất nhiễu DP trên mô hình 100k tham
 số với client nhỏ
 
+[quay lại dòng trong bảng](#row-913)
+
 ## Phase 10 - SecAgg (M2) và DP + SecAgg (M3)
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 10.1 | `SecAggPlusWorkflow` phía server và `secaggplus_mod` phía client, bắt đầu từ ví dụ `flwr new @flwrlabs/flower-secure-aggregation`; API cần xác minh theo phiên bản cài | Flower 1.39.0 có cả hai (`flwr.server.workflow.SecAggPlusWorkflow`, `flwr.client.mod.secaggplus_mod`) nhưng workflow thuộc **API cũ** (đòi `LegacyContext`, `Strategy` cũ, `GridClientProxy`, layout bản ghi FitIns/FitRes cũ), còn B3/M1 dùng API thông điệp mới. [toàn văn ở dưới](#101) | `fl/secagg.py`, `fl/app.py::train_secagg`, `tests/test_secagg.py` | ĐÃ GHI |
-| 10.2 | `num_shares` = số client, `reconstruction_threshold` = 3; các tham số khác để mặc định rồi kiểm tra | Đã đọc mã nguồn: `num_shares` = số mảnh bí mật của mỗi client (bằng số láng giềng; với 5 client và 5 mảnh đồ thị láng giềng đầy đủ, như SecAgg gốc), `threshold` = số mảnh tối thiểu để khôi phục (ràng buộc: threshold < num_shares, num_shares > 2), nên 5/3 chịu tối đa 2 client rớt mỗi vòng. [toàn văn ở dưới](#102) | ở dưới | ĐÃ GHI |
-| 10.3 | Kiểm tra max abs(w) < `clipping_range`, nếu vượt thì tăng hoặc cảnh báo | Lần chạy đầu với mặc định 8: M2 seed 1 có \|w\| đến **11,37** (`out.weight`; 49/150 cập nhật vượt 8 theo tiêu chí thô của spec). [toàn văn ở dưới](#103) | ở dưới | ĐÃ SỬA |
-| 10.4 | T-SA1: max abs(Δ) ≤ 1e-4; hiệu macro-F1 trong std giữa seed | **Một lần tổng hợp, cùng đầu vào** (client ghi cập nhật thật ra file riêng ngoài giao thức; server so với trung bình có trọng số float64): sai lệch lớn nhất qua 30 vòng × 105.564 tham số = **3,6e-5** (cận 4,3e-5). [toàn văn ở dưới](#104) | báo cáo mục T-SA1 | ĐÃ GHI |
-| 10.5 | T-SA2: vector đã mask có \|ρ\| < 0,05 với cập nhật thật và xấp xỉ đều (KS) | Móc được (bọc lưới `TapGrid`, giữ vector server nhận ở giai đoạn 2 cho vòng 1-3, 5 client, 15 vector × 105.564 tham số): \|ρ\| lớn nhất **0,0070**; thống kê KS lớn nhất **0,0039** (mẫu đều cùng cỡ cho ~0,0027), p nhỏ nhất 0,08. [toàn văn ở dưới](#105) | báo cáo mục T-SA2, `tests/test_secagg.py` | ĐÃ GHI |
-| 10.6 | T-SA3 (tuỳ chọn): một client rớt, tổng hợp vẫn xong nếu còn ≥ ngưỡng | Đạt trong mô phỏng Flower thật: client 3 ném ngoại lệ ở vòng 2 → số client mỗi vòng [5, 4, 5], sai lệch so với trung bình có trọng số của 4 client còn lại 4,3e-5 (cận 5,1e-5). [toàn văn ở dưới](#106) | báo cáo mục T-SA3 | ĐÃ GHI |
-| 10.7 | Overhead = thời gian/vòng SecAgg ÷ thời gian/vòng thường; byte/vòng | Trung vị vòng 2+ trên 3 seed: B3 1,82 s, M2 2,07 s (**×1,14**, ngưỡng heuristic 3,0). [toàn văn ở dưới](#107) | báo cáo mục Cost | ĐÃ GHI |
-| 10.8 | M3 = DP (Phase 9) + SecAgg, ghi ε thực đạt | Dùng bộ siêu tham số DP đã chọn (M1d-t21, mục 9.12) ở ε = 5, 3 seed: ε max **4,996 / 4,998 / 4,999** (mục tiêu 5; số bước đếm giống hệt M1, SecAgg không vào sổ ε, không tuyên bố khuếch đại riêng tư). macro-F1 plain decoder M3 so với M1d: TSTR-rf 0,2565 ± 0,0313 so với 0,2451 ± 0,0039; TSTR-mlp 0,2556 so với 0,2576; TAug-rf 0,4476 so với 0,4467; TAug-mlp 0,3355 so với 0,3411, đều trong std giữa seed. [toàn văn ở dưới](#108) | báo cáo mục M3 | ĐÃ GHI (hạn chế nêu rõ) |
-| 10.9 | Thông tin Flower gửi rõ | `num_examples` và dict metrics của FitRes đi **không mã hoá** trong cài đặt của Flower (server biết `n_i`, công khai trong nghiên cứu này). [toàn văn ở dưới](#109) | `fl/secagg.py`, `fl/app.py` | ĐÃ GHI |
+| 10.1 | `SecAggPlusWorkflow` phía server và `secaggplus_mod` phía client, bắt đầu từ ví dụ `flwr new @flwrlabs/flower-secure-aggregation`; API cần xác minh theo phiên bản cài | <a id="row-101"></a>Flower 1.39.0 có cả hai (`flwr.server.workflow.SecAggPlusWorkflow`, `flwr.client.mod.secaggplus_mod`) nhưng workflow thuộc **API cũ** (đòi `LegacyContext`, `Strategy` cũ, `GridClientProxy`, layout bản ghi FitIns/FitRes cũ), còn B3/M1 dùng API thông điệp mới. [toàn văn ở dưới](#101) | `fl/secagg.py`, `fl/app.py::train_secagg`, `tests/test_secagg.py` | ĐÃ GHI |
+| 10.2 | `num_shares` = số client, `reconstruction_threshold` = 3; các tham số khác để mặc định rồi kiểm tra | <a id="row-102"></a>Đã đọc mã nguồn: `num_shares` = số mảnh bí mật của mỗi client (bằng số láng giềng; với 5 client và 5 mảnh đồ thị láng giềng đầy đủ, như SecAgg gốc), `threshold` = số mảnh tối thiểu để khôi phục (ràng buộc: threshold < num_shares, num_shares > 2), nên 5/3 chịu tối đa 2 client rớt mỗi vòng. [toàn văn ở dưới](#102) | ở dưới | ĐÃ GHI |
+| 10.3 | Kiểm tra max abs(w) < `clipping_range`, nếu vượt thì tăng hoặc cảnh báo | <a id="row-103"></a>Lần chạy đầu với mặc định 8: M2 seed 1 có \|w\| đến **11,37** (`out.weight`; 49/150 cập nhật vượt 8 theo tiêu chí thô của spec). [toàn văn ở dưới](#103) | ở dưới | ĐÃ SỬA |
+| 10.4 | T-SA1: max abs(Δ) ≤ 1e-4; hiệu macro-F1 trong std giữa seed | <a id="row-104"></a>**Một lần tổng hợp, cùng đầu vào** (client ghi cập nhật thật ra file riêng ngoài giao thức; server so với trung bình có trọng số float64): sai lệch lớn nhất qua 30 vòng × 105.564 tham số = **3,6e-5** (cận 4,3e-5). [toàn văn ở dưới](#104) | báo cáo mục T-SA1 | ĐÃ GHI |
+| 10.5 | T-SA2: vector đã mask có \|ρ\| < 0,05 với cập nhật thật và xấp xỉ đều (KS) | <a id="row-105"></a>Móc được (bọc lưới `TapGrid`, giữ vector server nhận ở giai đoạn 2 cho vòng 1-3, 5 client, 15 vector × 105.564 tham số): \|ρ\| lớn nhất **0,0070**; thống kê KS lớn nhất **0,0039** (mẫu đều cùng cỡ cho ~0,0027), p nhỏ nhất 0,08. [toàn văn ở dưới](#105) | báo cáo mục T-SA2, `tests/test_secagg.py` | ĐÃ GHI |
+| 10.6 | T-SA3 (tuỳ chọn): một client rớt, tổng hợp vẫn xong nếu còn ≥ ngưỡng | <a id="row-106"></a>Đạt trong mô phỏng Flower thật: client 3 ném ngoại lệ ở vòng 2 → số client mỗi vòng [5, 4, 5], sai lệch so với trung bình có trọng số của 4 client còn lại 4,3e-5 (cận 5,1e-5). [toàn văn ở dưới](#106) | báo cáo mục T-SA3 | ĐÃ GHI |
+| 10.7 | Overhead = thời gian/vòng SecAgg ÷ thời gian/vòng thường; byte/vòng | <a id="row-107"></a>Trung vị vòng 2+ trên 3 seed: B3 1,82 s, M2 2,07 s (**×1,14**, ngưỡng heuristic 3,0). [toàn văn ở dưới](#107) | báo cáo mục Cost | ĐÃ GHI |
+| 10.8 | M3 = DP (Phase 9) + SecAgg, ghi ε thực đạt | <a id="row-108"></a>Dùng bộ siêu tham số DP đã chọn (M1d-t21, mục 9.12) ở ε = 5, 3 seed: ε max **4,996 / 4,998 / 4,999** (mục tiêu 5; số bước đếm giống hệt M1, SecAgg không vào sổ ε, không tuyên bố khuếch đại riêng tư). macro-F1 plain decoder M3 so với M1d: TSTR-rf 0,2565 ± 0,0313 so với 0,2451 ± 0,0039; TSTR-mlp 0,2556 so với 0,2576; TAug-rf 0,4476 so với 0,4467; TAug-mlp 0,3355 so với 0,3411, đều trong std giữa seed. [toàn văn ở dưới](#108) | báo cáo mục M3 | ĐÃ GHI (hạn chế nêu rõ) |
+| 10.9 | Thông tin Flower gửi rõ | <a id="row-109"></a>`num_examples` và dict metrics của FitRes đi **không mã hoá** trong cài đặt của Flower (server biết `n_i`, công khai trong nghiên cứu này). [toàn văn ở dưới](#109) | `fl/secagg.py`, `fl/app.py` | ĐÃ GHI |
 | 10.10 | Tái lập | Lượng tử hóa của Flower dùng làm tròn ngẫu nhiên từ RNG toàn cục của numpy; client gieo lại RNG này từ (seed, vòng, client) ngay trước khi mod chạy. Kết quả: mask ngẫu nhiên (`os.urandom`) triệt tiêu chính xác nên run SecAgg tái lập từng bit (val loss M2 seed 0 giống hệt giữa hai run: 1,7772) và resume khớp tuyệt đối (test mô phỏng, chênh < 1e-6) | `tests/test_secagg.py` | ĐÃ GHI |
-| 10.11 | Lỗi phát hiện khi kiểm tra | `run_fl` ghi đè `spec.json` của một run **đã xong** bằng spec mới, nên spec của run đối chứng nhiễu ghi sai σ (phát hiện vì sai lệch giữa JSON và spec). [toàn văn ở dưới](#1011) | `fl/run.py`, `tests/test_fl.py`, `tests/test_secagg.py` | ĐÃ SỬA |
-| 10.12 | Hạn chế phải nêu trong báo cáo cuối | (1) SecAgg bảo vệ cập nhật từng client trước server trung thực-nhưng-tò mò, không giảm rò rỉ từ mô hình toàn cục (việc của DP); M2 không có đảm bảo hình thức. [toàn văn ở dưới](#1012) | báo cáo mục Limitations | ĐÃ GHI |
+| 10.11 | Lỗi phát hiện khi kiểm tra | <a id="row-1011"></a>`run_fl` ghi đè `spec.json` của một run **đã xong** bằng spec mới, nên spec của run đối chứng nhiễu ghi sai σ (phát hiện vì sai lệch giữa JSON và spec). [toàn văn ở dưới](#1011) | `fl/run.py`, `tests/test_fl.py`, `tests/test_secagg.py` | ĐÃ SỬA |
+| 10.12 | Hạn chế phải nêu trong báo cáo cuối | <a id="row-1012"></a>(1) SecAgg bảo vệ cập nhật từng client trước server trung thực-nhưng-tò mò, không giảm rò rỉ từ mô hình toàn cục (việc của DP); M2 không có đảm bảo hình thức. [toàn văn ở dưới](#1012) | báo cáo mục Limitations | ĐÃ GHI |
 
 #### 10.1
 
@@ -261,6 +279,8 @@ Cách làm: giữ nguyên vòng lặp ServerApp của B3 (validation, log vòng,
 
 Chạy được trong mô phỏng Ray trên Windows, nên **không cần phương án dự phòng `secagg_sim.py`**. Không chạy
 `flwr new @flwrlabs/flower-secure-aggregation` (cần tải template từ mạng); thay vào đó đọc mã nguồn của workflow và mod đã cài để dựng vòng lặp
+
+[quay lại dòng trong bảng](#row-101)
 
 #### 10.2
 
@@ -277,6 +297,8 @@ Cận lỗi cứng của lượng tử hóa ngẫu nhiên = (số client) × 2·
 
 **Bằng chứng:** `configs/default.yaml`, `secagg.quantization_error_bound`, `tests/test_secagg.py`
 
+[quay lại dòng trong bảng](#row-102)
+
 #### 10.3
 
 Lần chạy đầu với mặc định 8: M2 seed 1 có \|w\| đến **11,37** (`out.weight`; 49/150 cập nhật vượt 8 theo tiêu chí thô của spec). Giá trị bị lượng tử
@@ -290,6 +312,8 @@ abs(w) tối đa M2 = 6,69 / 10,22 / 7,45, giá trị có trọng số tối đa
 Kiểm tra mỗi cập nhật ở mỗi vòng, ghi ra file ngoài giao thức
 
 **Bằng chứng:** `results/reports/m2_m3_secagg.md`, `artifacts/<run>/clip_check_c*.jsonl`
+
+[quay lại dòng trong bảng](#row-103)
 
 #### 10.4
 
@@ -308,6 +332,8 @@ macro-F1 (3 seed): M2 − B3 = +0,0018 (TSTR-rf), −0,0033 (TSTR-mlp), 0,0000 (
 Từng seed có chênh TSTR-rf +0,028 / 0,000 / −0,023 (CI bootstrap loại 0 ở 2 seed, trái dấu); ở seed 0 các run chỉ khác nhau do nhiễu cũng chênh +0,037
 và +0,028 so với B3
 
+[quay lại dòng trong bảng](#row-104)
+
 #### 10.5
 
 Móc được (bọc lưới `TapGrid`, giữ vector server nhận ở giai đoạn 2 cho vòng 1-3, 5 client, 15 vector × 105.564 tham số): \|ρ\| lớn nhất **0,0070**;
@@ -317,6 +343,8 @@ thống kê KS lớn nhất **0,0039** (mẫu đều cùng cỡ cho ~0,0027), p 
 (mask riêng chưa bị gỡ cho đến giai đoạn unmask), kiểm bằng test. Hạn chế: chỉ là kiểm thống kê trên mô phỏng, không phải chứng minh bảo
 mật
 
+[quay lại dòng trong bảng](#row-105)
+
 #### 10.6
 
 Đạt trong mô phỏng Flower thật: client 3 ném ngoại lệ ở vòng 2 → số client mỗi vòng [5, 4, 5], sai lệch so với trung bình có trọng số của 4
@@ -325,6 +353,8 @@ dừng.
 
 Trong các thí nghiệm chính một vòng thiếu client **làm run dừng** rồi resume từ checkpoint (để kế hoạch và sổ ε của DP đúng thiết
 kế)
+
+[quay lại dòng trong bảng](#row-106)
 
 #### 10.7
 
@@ -337,6 +367,8 @@ Flower (đọc từ mã nguồn), không phải chi phí mật mã; giai đoạn
 Byte đo trên lưới (kích thước protobuf): M2 6,40 MB/vòng so với 4,22 MB tải trọng float32 của B3 (×1,52); Flower gửi vector đã mask
 dạng int64 (8 byte/tham số) dù modulus 2^32 chỉ cần 4 byte. Mô phỏng một máy: không đo độ trễ mạng; thời gian tuyệt đối đặc thù cho máy
 này
+
+[quay lại dòng trong bảng](#row-107)
 
 #### 10.8
 
@@ -352,6 +384,8 @@ Val ELBO khớp ở seed 0 và 2 (4,87 so với 4,90; 5,36 so với 5,35) nhưng
 8,04, tức DP với client chiếm 79 % dữ liệu cũng phản ứng mạnh với nhiễu 1e-5; chỉ một lần rút đối chứng nên chưa kết luận được 9,24 có nằm trong độ
 phân tán đó. Chưa chạy M3 với siêu tham số Phase 7 (chỉ M3d)
 
+[quay lại dòng trong bảng](#row-108)
+
 #### 10.9
 
 `num_examples` và dict metrics của FitRes đi **không mã hoá** trong cài đặt của Flower (server biết `n_i`, công khai trong nghiên cứu
@@ -361,6 +395,8 @@ này). Client chỉ gửi partition-id, số bước và thời gian; **không g
 Hai kênh chẩn đoán ngoài giao thức chỉ tồn tại trong mô phỏng: file kiểm clipping (mọi run) và file cập nhật thật (chỉ run kiểm `*-chk`,
 `*-drop`)
 
+[quay lại dòng trong bảng](#row-109)
+
 #### 10.11
 
 `run_fl` ghi đè `spec.json` của một run **đã xong** bằng spec mới, nên spec của run đối chứng nhiễu ghi sai σ (phát hiện vì sai lệch giữa JSON và
@@ -368,6 +404,8 @@ spec). Đã sửa (run xong giữ spec lúc chạy) + test; các run đối ch�
 
 Ghi nhận thêm: test thống kê T-SA2 với vector nhỏ (1.545 tham số) không ổn định (mask ngẫu nhiên, sai chuẩn của ρ ~ 0,025), nên test dùng vector
 100.500 tham số như mô hình thật
+
+[quay lại dòng trong bảng](#row-1011)
 
 #### 10.12
 
@@ -379,19 +417,21 @@ Ghi nhận thêm: test thống kê T-SA2 với vector nhỏ (1.545 tham số) kh
 - (5) Huấn luyện FL nhạy với nhiễu 1e-5 nên chênh lệch giữa hai run bất kỳ không bit-đồng nhất (khác phần cứng, số luồng) cỡ ±0,03 macro-F1 ở TSTR;
   std giữa seed đã bao gồm phần này
 
+[quay lại dòng trong bảng](#row-1012)
+
 ## Phase 11 - Điều phối thí nghiệm và tổng hợp (G4)
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 11.1 | `configs/exp/`: 1 file / cấu hình thí nghiệm (B0..M3) | Đã tạo 20 file: 10 cấu hình của ma trận spec (B0, B1a, B1b, B2, B3, M1-eps1/5/10, M2, M3), nhóm `reference` (B3-plain = điểm ε = ∞; `M1p7-eps*` = họ siêu tham số Phase 7) và nhóm `extension` (A1 với α = 0,1 và 10 có runner; A2-A5 đánh dấu `needs_data`, chưa có runner vì cần chạy lại Phase 3-4). [toàn văn ở dưới](#111) | `configs/exp/*.yaml`, `tests/test_experiment.py` | ĐÃ GHI |
-| 11.2 | `run_experiment.py` ghi `results/runs.csv`, resume bỏ qua run xong và nạp lại run dở | Sổ chạy đã có từ Phase 6 (mục 6.5), nên `run_experiment.py` là lớp điều phối … [toàn văn ở dưới](#112) | `run_experiment.py`, `tests/test_experiment.py` | ĐÃ GHI |
+| 11.1 | `configs/exp/`: 1 file / cấu hình thí nghiệm (B0..M3) | <a id="row-111"></a>Đã tạo 20 file: 10 cấu hình của ma trận spec (B0, B1a, B1b, B2, B3, M1-eps1/5/10, M2, M3), nhóm `reference` (B3-plain = điểm ε = ∞; `M1p7-eps*` = họ siêu tham số Phase 7) và nhóm `extension` (A1 với α = 0,1 và 10 có runner; A2-A5 đánh dấu `needs_data`, chưa có runner vì cần chạy lại Phase 3-4). [toàn văn ở dưới](#111) | `configs/exp/*.yaml`, `tests/test_experiment.py` | ĐÃ GHI |
+| 11.2 | `run_experiment.py` ghi `results/runs.csv`, resume bỏ qua run xong và nạp lại run dở | <a id="row-112"></a>Sổ chạy đã có từ Phase 6 (mục 6.5), nên `run_experiment.py` là lớp điều phối … [toàn văn ở dưới](#112) | `run_experiment.py`, `tests/test_experiment.py` | ĐÃ GHI |
 | 11.3 | Ma trận ghi M1-ε1/5/10 và M3 | Họ DP chính của ma trận là họ có siêu tham số riêng cho DP (`M1d-t21`, `M3d-t21`; mục 9.11-9.14) vì rẻ hơn và tốt hơn nhẹ; họ Phase 7 (`M1-eps*`) giữ làm bảng tham chiếu. M3 chỉ chạy họ này (chưa chạy với siêu tham số Phase 7). Mỗi mô hình DP có hai biến thể đánh giá: `plain` (số chính, nằm trong ε) và có nhiễu phần dư (ngoài ε) | `configs/exp/M1-eps*.yaml`, `M3.yaml`, báo cáo cuối mục 7-8 | TỰ QUYẾT (nêu là mặc định ở cuối Phase 10; người dùng trả lời "tiếp tục") |
-| 11.4 | G4: chạy thử 1 seed cho mọi cấu hình, người dùng đồng ý rồi mới chạy đủ 3 seed | Cả 3 seed của mọi cấu hình đã chạy xong ở Phase 6-10 (mỗi phase có gate riêng) nên G4 không còn bảo vệ khỏi một lần chạy 3 seed hỏng. [toàn văn ở dưới](#114) | `results/reports/g4_trial.md` | ĐÃ QUYẾT: người dùng chọn giữ kết quả hiện có (không chạy lại seed 1-2) và chạy A1; không chạy A2-A5 |
-| 11.5 | `config_hash` trong sổ | Sổ có 5 cặp (hash, commit) vì file config lớn dần theo phase: B0/B1 (`9481b098ba11`, commit 49ace43) chạy trước khi thêm `cvae.patience`, `generate.residual_noise/snap_*`, `eval.smote`, `tune.epochs`, `compute.runs_csv`, `secagg.max_weight` và đổi `secagg.clipping_range`; git diff cho thấy chỉ có khóa mới và các khóa mà B0/B1 đọc (`eval.rf`, `eval.mlp`, `generate.target_per_class`) không đổi. [toàn văn ở dưới](#115) | báo cáo cuối mục 1, `g4_trial.md` | ĐÃ GHI |
-| 11.6 | (kết quả trial) | Trial seed 0, cả 10 cấu hình, **39,9 phút** (B0 0,5; B1a 0,0; B1b 1,4; B2 2,0; B3 3,0; M2 3,3; M1-eps1 8,9 gồm đánh giá B3-plain; M1-eps5 6,6; M1-eps10 7,1; M3 7,1), 0 lỗi. [toàn văn ở dưới](#116) | `results/reports/g4_trial.md` | ĐÃ GHI |
+| 11.4 | G4: chạy thử 1 seed cho mọi cấu hình, người dùng đồng ý rồi mới chạy đủ 3 seed | <a id="row-114"></a>Cả 3 seed của mọi cấu hình đã chạy xong ở Phase 6-10 (mỗi phase có gate riêng) nên G4 không còn bảo vệ khỏi một lần chạy 3 seed hỏng. [toàn văn ở dưới](#114) | `results/reports/g4_trial.md` | ĐÃ QUYẾT: người dùng chọn giữ kết quả hiện có (không chạy lại seed 1-2) và chạy A1; không chạy A2-A5 |
+| 11.5 | `config_hash` trong sổ | <a id="row-115"></a>Sổ có 5 cặp (hash, commit) vì file config lớn dần theo phase: B0/B1 (`9481b098ba11`, commit 49ace43) chạy trước khi thêm `cvae.patience`, `generate.residual_noise/snap_*`, `eval.smote`, `tune.epochs`, `compute.runs_csv`, `secagg.max_weight` và đổi `secagg.clipping_range`; git diff cho thấy chỉ có khóa mới và các khóa mà B0/B1 đọc (`eval.rf`, `eval.mlp`, `generate.target_per_class`) không đổi. [toàn văn ở dưới](#115) | báo cáo cuối mục 1, `g4_trial.md` | ĐÃ GHI |
+| 11.6 | (kết quả trial) | <a id="row-116"></a>Trial seed 0, cả 10 cấu hình, **39,9 phút** (B0 0,5; B1a 0,0; B1b 1,4; B2 2,0; B3 3,0; M2 3,3; M1-eps1 8,9 gồm đánh giá B3-plain; M1-eps5 6,6; M1-eps10 7,1; M3 7,1), 0 lỗi. [toàn văn ở dưới](#116) | `results/reports/g4_trial.md` | ĐÃ GHI |
 | 11.7 | Thời gian/vòng | Trong trial các vòng nhanh hơn 3-14 % so với lúc chạy ở các phase trước (B3 1,41 so với 1,64 s; M2 1,68 so với 1,85; M1 6,7-7,2 so với 7,0-8,2; M3 7,31 so với 7,53), tức tỉ lệ M2/B3 là 1,19 trong trial và 1,13 ở các run cũ: tỉ lệ overhead dao động cỡ ±0,05 giữa các phiên; trial có chạy song song script nhỏ và test nên chỉ là số chỉ thị | `g4_trial.md` | ĐÃ GHI |
-| 11.8 | `aggregate.py`: `summary.csv`, 6 hình, `final_report.md` sinh tự động | Đã làm: `results/summary.csv` (85 cấu hình sổ, mean ± std ddof = 0 theo seed, thêm thời gian vòng trung vị lấy từ log vòng FL), 6 hình (macro-F1 theo cấu hình; recall lớp hiếm = lớp có ≤ 5000 dòng train; utility-privacy kèm MIA và DCR theo ε; độ trung thực theo ε; overhead; Pareto với kích thước điểm = thời gian/vòng so với B3), `final_report.md` (bảng và hình lấy từ sổ/log/config, không số nào gõ tay). [toàn văn ở dưới](#118) | ở dưới | ĐÃ GHI |
-| 11.9 | Mở rộng A1-A5 (chỉ làm nếu còn thời gian) | **A1 đã chạy** sau G4 (`run --stage full --groups extension --only A1-a0.1 A1-a10 --approve-g4`): `A1-a0.1` và `A1-a10` x 3 seed, 6 mục `done`, 18,5 phút (3,0 / 3,8 / 3,4 / 2,5 / 2,7 / 3,1), 24 dòng sổ mới (239 lên 263), 239 dòng cũ không đổi giá trị nào, không thêm cột; config hash `d94d6fe867ac`, commit `252df9f`. [toàn văn ở dưới](#119) | ở dưới | A1, A4, A5 XONG (13.17); A3 cho FedDP-Marginal và B0 (O4.2b), cho CVAE (R.6); A2 XONG (R.6) |
+| 11.8 | `aggregate.py`: `summary.csv`, 6 hình, `final_report.md` sinh tự động | <a id="row-118"></a>Đã làm: `results/summary.csv` (85 cấu hình sổ, mean ± std ddof = 0 theo seed, thêm thời gian vòng trung vị lấy từ log vòng FL), 6 hình (macro-F1 theo cấu hình; recall lớp hiếm = lớp có ≤ 5000 dòng train; utility-privacy kèm MIA và DCR theo ε; độ trung thực theo ε; overhead; Pareto với kích thước điểm = thời gian/vòng so với B3), `final_report.md` (bảng và hình lấy từ sổ/log/config, không số nào gõ tay). [toàn văn ở dưới](#118) | ở dưới | ĐÃ GHI |
+| 11.9 | Mở rộng A1-A5 (chỉ làm nếu còn thời gian) | <a id="row-119"></a>**A1 đã chạy** sau G4 (`run --stage full --groups extension --only A1-a0.1 A1-a10 --approve-g4`): `A1-a0.1` và `A1-a10` x 3 seed, 6 mục `done`, 18,5 phút (3,0 / 3,8 / 3,4 / 2,5 / 2,7 / 3,1), 24 dòng sổ mới (239 lên 263), 239 dòng cũ không đổi giá trị nào, không thêm cột; config hash `d94d6fe867ac`, commit `252df9f`. [toàn văn ở dưới](#119) | ở dưới | A1, A4, A5 XONG (13.17); A3 cho FedDP-Marginal và B0 (O4.2b), cho CVAE (R.6); A2 XONG (R.6) |
 
 #### 11.1
 
@@ -401,6 +441,8 @@ họ siêu tham số Phase 7) và nhóm `extension` (A1 với α = 0,1 và 10 c�
 
 `load_matrix` kiểm lược đồ (id = tên file, kind, group hợp lệ); mỗi file ghi `est_minutes` (ước lượng thô, thay bằng số đo từ sổ khi
 có)
+
+[quay lại dòng trong bảng](#row-111)
 
 #### 11.2
 
@@ -412,6 +454,8 @@ hình khác (ghi `failed` / `incomplete` rồi báo cuối phiên), trạng thá
 
 Dùng `run_b2_seed` thay cho `run_b2`: đối chứng dương MIA là việc một lần cho mỗi label mode, không thuộc một seed
 
+[quay lại dòng trong bảng](#row-112)
+
 #### 11.4
 
 Cả 3 seed của mọi cấu hình đã chạy xong ở Phase 6-10 (mỗi phase có gate riêng) nên G4 không còn bảo vệ khỏi một lần chạy 3 seed hỏng. Xử
@@ -422,6 +466,8 @@ lý:
 - (2) trial = chạy lại **từ đầu** cả ma trận seed 0 bằng một lệnh rồi so với sổ hiện có;
 - (3) câu hỏi G4 chuyển thành: giữ kết quả hiện có hay chạy lại seed 1-2 trong workspace sạch, và chạy phần mở rộng nào
 
+[quay lại dòng trong bảng](#row-114)
+
 #### 11.5
 
 Sổ có 5 cặp (hash, commit) vì file config lớn dần theo phase: B0/B1 (`9481b098ba11`, commit 49ace43) chạy trước khi thêm `cvae.patience`,
@@ -430,6 +476,8 @@ thấy chỉ có khóa mới và các khóa mà B0/B1 đọc (`eval.rf`, `eval.m
 
 Mỗi cấu hình có đúng một hash và một commit trên 3 seed (báo cáo cuối kiểm và in ra). Trial dùng một hash duy nhất
 (`cc0e8aceeaa8`)
+
+[quay lại dòng trong bảng](#row-115)
 
 #### 11.6
 
@@ -442,6 +490,8 @@ M1-eps10 7,1; M3 7,1), 0 lỗi.
 Khác duy nhất: số byte đếm trên dây của run SecAgg lệch tối đa 33 byte (5e-6 tương đối) vì kích thước thông điệp phụ thuộc khóa ngẫu nhiên và node id.
 Kết luận: toàn pipeline tái lập từng bit từ đầu bằng một lệnh
 
+[quay lại dòng trong bảng](#row-116)
+
 #### 11.8
 
 Đã làm: `results/summary.csv` (85 cấu hình sổ, mean ± std ddof = 0 theo seed, thêm thời gian vòng trung vị lấy từ log vòng FL), 6 hình (macro-F1 theo
@@ -453,6 +503,8 @@ nhỏ hơn mô hình B3/M2. Mục "Diễn giải" (R1-R6, cờ đỏ, khuyến n
 này
 
 **Bằng chứng:** `aggregate.py`, `results/reports/final_report.md`, `tests/test_aggregate.py`
+
+[quay lại dòng trong bảng](#row-118)
 
 #### 11.9
 
@@ -491,20 +543,22 @@ Theo từng seed (TSTR-rf): alpha 0,1 thấp hơn B3 ở cả 3 seed (chênh -0,
 **Bằng chứng:** `results/reports/final_report.md` mục 8b, `artifacts/experiment_status_6class.json`, `configs/exp/A*.yaml`,
 `tests/test_experiment.py`, `tests/test_aggregate.py`
 
+[quay lại dòng trong bảng](#row-119)
+
 ## Phase 12 - Quy tắc diễn giải, cờ đỏ, khuyến nghị
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 12.1 | Ngưỡng nằm ở `thresholds` (🔶 heuristic, người dùng chốt) | Thêm 4 khoá vào `thresholds` của `configs/default.yaml`: `eps_max_recommend: 5.0` (quy tắc khuyến nghị; spec ghi số 5 trực tiếp), `seed_std_redflag: 0.05` (cờ đỏ std giữa seed; `seed_std_max: 0.02` có sẵn giữ vai trò mức ghi chú mềm), `f1_near_one: 0.95` (cờ đỏ macro-F1 ≈ 1,00), `eps_recompute_rtol: 0.10` (cờ đỏ ε báo cáo khác xa ε tính lại: 10 %). [toàn văn ở dưới](#121) | `configs/default.yaml` | ĐÃ DUYỆT (người dùng xác nhận 2026-10-05) |
-| 12.2 | R1, R2: "CI bootstrap ghép cặp của Δ loại trừ 0 và abs(Δ) > std giữa các seed" | Spec chưa nói ba điểm, đã định nghĩa: (1) Δ = trung bình theo seed của hiệu macro-F1 (hoặc recall) giữa hai cấu hình cùng seed; (2) CI = khoảng phân vị 95 % của trung bình đó trên 1000 mẫu lại **dùng chung cho mọi run** (lấy mẫu lại dòng test phân tầng theo lớp; với 1 seed cho đúng CI của `paired_bootstrap_diff` của Phase 6, có test); (3) "std giữa các seed" = max của std (ddof = 0, như mọi bảng) của hai cấu hình. [toàn văn ở dưới](#122) | `eval/compare.py`, `interpret.py`, `tests/test_interpret.py` | ĐÃ GHI |
-| 12.3 | (spec không có) | Thêm **bootstrap theo stream** làm kiểm tra độ nhạy: các packet cùng stream tương quan (hạn chế đã biết) nên CI theo dòng quá hẹp. [toàn văn ở dưới](#123) | `eval/compare.py` (mode `streams`), báo cáo mục 9 | TỰ QUYẾT |
-| 12.4 | R3, R4, R5 | R3: chỉ báo cáo mức mất B2 − B3, cột kết luận chỉ để tham khảo. [toàn văn ở dưới](#124) | `interpret.py` mục R3-R5 | ĐÃ GHI |
-| 12.5 | R6: luật khuyến nghị | Áp dụng đúng chữ: MIA ≤ 0,55, ε (max theo client và theo seed) ≤ 5 nếu có DP, thời gian/vòng ≤ 3 × B3, rồi TAug macro-F1 (RF, trung bình seed) cao nhất. [toàn văn ở dưới](#125) | `interpret.py` (`r6`), báo cáo mục 9.6 | ĐÃ DUYỆT (người dùng xác nhận hai bổ sung 2026-10-05; mục 9.10 thêm hướng dẫn theo yêu cầu bên cạnh luật này, xem 13.12) |
-| 12.6 | Cờ đỏ F1-F4 | F1 (macro-F1 ≈ 1): B0-RF 0,4472, cao nhất 0,5043 → không kích hoạt. [toàn văn ở dưới](#126) | `interpret.py` (`flag_*`) | ĐÃ GHI (F2, F4 kích hoạt, chờ người dùng đọc) |
-| 12.7 | Cờ đỏ F5: "ε báo cáo khác xa ε tính lại độc lập" | ε tính lại bằng mã tự viết, không dùng Opacus: RDP của cơ chế Gaussian lấy mẫu con Poisson ở bậc nguyên 2-256, chuyển đổi Balle 2020 như Opacus. [toàn văn ở dưới](#127) | `eval/dp_check.py`, `fl/dp_utils.py`, `tests/test_interpret.py` | ĐÃ GHI |
-| 12.8 | `final_report.md` sinh tự động, mọi số có nguồn | `aggregate` chạy thêm bước diễn giải (khoảng 30 giây: đọc 147 file dự đoán, bootstrap 1000 mẫu ở hai chế độ), ghi mục 9 của `final_report.md` và `results/interpretation.json` (số liệu dạng máy đọc cho Phase 13). [toàn văn ở dưới](#128) | ở dưới | ĐÃ GHI |
-| 12.9 | Kết quả diễn giải (số liệu thật) | R1: RF 0/7 generator cải thiện (Δ −0,0005 đến +0,0011), MLP 6/7 (+0,007 đến +0,030), so với SMOTE +0,057 (RF) và +0,140 (MLP); recall lớp hiếm đổi tối đa 0,009 (RF). [toàn văn ở dưới](#129) | ở dưới | ĐÃ GHI |
-| 12.10 | (spec không yêu cầu) Giải trình vì sao dùng CVAE | Người dùng chỉ ra báo cáo khuyến nghị một cấu hình CVAE (M2) mà không giải thích vì sao vẫn dùng CVAE khi R1, R2 không ủng hộ. [toàn văn ở dưới](#1210) | ở dưới | ĐÃ GHI (theo phản hồi của người dùng) |
+| 12.1 | Ngưỡng nằm ở `thresholds` (🔶 heuristic, người dùng chốt) | <a id="row-121"></a>Thêm 4 khoá vào `thresholds` của `configs/default.yaml`: `eps_max_recommend: 5.0` (quy tắc khuyến nghị; spec ghi số 5 trực tiếp), `seed_std_redflag: 0.05` (cờ đỏ std giữa seed; `seed_std_max: 0.02` có sẵn giữ vai trò mức ghi chú mềm), `f1_near_one: 0.95` (cờ đỏ macro-F1 ≈ 1,00), `eps_recompute_rtol: 0.10` (cờ đỏ ε báo cáo khác xa ε tính lại: 10 %). [toàn văn ở dưới](#121) | `configs/default.yaml` | ĐÃ DUYỆT (người dùng xác nhận 2026-10-05) |
+| 12.2 | R1, R2: "CI bootstrap ghép cặp của Δ loại trừ 0 và abs(Δ) > std giữa các seed" | <a id="row-122"></a>Spec chưa nói ba điểm, đã định nghĩa: (1) Δ = trung bình theo seed của hiệu macro-F1 (hoặc recall) giữa hai cấu hình cùng seed; (2) CI = khoảng phân vị 95 % của trung bình đó trên 1000 mẫu lại **dùng chung cho mọi run** (lấy mẫu lại dòng test phân tầng theo lớp; với 1 seed cho đúng CI của `paired_bootstrap_diff` của Phase 6, có test); (3) "std giữa các seed" = max của std (ddof = 0, như mọi bảng) của hai cấu hình. [toàn văn ở dưới](#122) | `eval/compare.py`, `interpret.py`, `tests/test_interpret.py` | ĐÃ GHI |
+| 12.3 | (spec không có) | <a id="row-123"></a>Thêm **bootstrap theo stream** làm kiểm tra độ nhạy: các packet cùng stream tương quan (hạn chế đã biết) nên CI theo dòng quá hẹp. [toàn văn ở dưới](#123) | `eval/compare.py` (mode `streams`), báo cáo mục 9 | TỰ QUYẾT |
+| 12.4 | R3, R4, R5 | <a id="row-124"></a>R3: chỉ báo cáo mức mất B2 − B3, cột kết luận chỉ để tham khảo. [toàn văn ở dưới](#124) | `interpret.py` mục R3-R5 | ĐÃ GHI |
+| 12.5 | R6: luật khuyến nghị | <a id="row-125"></a>Áp dụng đúng chữ: MIA ≤ 0,55, ε (max theo client và theo seed) ≤ 5 nếu có DP, thời gian/vòng ≤ 3 × B3, rồi TAug macro-F1 (RF, trung bình seed) cao nhất. [toàn văn ở dưới](#125) | `interpret.py` (`r6`), báo cáo mục 9.6 | ĐÃ DUYỆT (người dùng xác nhận hai bổ sung 2026-10-05; mục 9.10 thêm hướng dẫn theo yêu cầu bên cạnh luật này, xem 13.12) |
+| 12.6 | Cờ đỏ F1-F4 | <a id="row-126"></a>F1 (macro-F1 ≈ 1): B0-RF 0,4472, cao nhất 0,5043 → không kích hoạt. [toàn văn ở dưới](#126) | `interpret.py` (`flag_*`) | ĐÃ GHI (F2, F4 kích hoạt, chờ người dùng đọc) |
+| 12.7 | Cờ đỏ F5: "ε báo cáo khác xa ε tính lại độc lập" | <a id="row-127"></a>ε tính lại bằng mã tự viết, không dùng Opacus: RDP của cơ chế Gaussian lấy mẫu con Poisson ở bậc nguyên 2-256, chuyển đổi Balle 2020 như Opacus. [toàn văn ở dưới](#127) | `eval/dp_check.py`, `fl/dp_utils.py`, `tests/test_interpret.py` | ĐÃ GHI |
+| 12.8 | `final_report.md` sinh tự động, mọi số có nguồn | <a id="row-128"></a>`aggregate` chạy thêm bước diễn giải (khoảng 30 giây: đọc 147 file dự đoán, bootstrap 1000 mẫu ở hai chế độ), ghi mục 9 của `final_report.md` và `results/interpretation.json` (số liệu dạng máy đọc cho Phase 13). [toàn văn ở dưới](#128) | ở dưới | ĐÃ GHI |
+| 12.9 | Kết quả diễn giải (số liệu thật) | <a id="row-129"></a>R1: RF 0/7 generator cải thiện (Δ −0,0005 đến +0,0011), MLP 6/7 (+0,007 đến +0,030), so với SMOTE +0,057 (RF) và +0,140 (MLP); recall lớp hiếm đổi tối đa 0,009 (RF). [toàn văn ở dưới](#129) | ở dưới | ĐÃ GHI |
+| 12.10 | (spec không yêu cầu) Giải trình vì sao dùng CVAE | <a id="row-1210"></a>Người dùng chỉ ra báo cáo khuyến nghị một cấu hình CVAE (M2) mà không giải thích vì sao vẫn dùng CVAE khi R1, R2 không ủng hộ. [toàn văn ở dưới](#1210) | ở dưới | ĐÃ GHI (theo phản hồi của người dùng) |
 
 #### 12.1
 
@@ -513,6 +567,8 @@ Thêm 4 khoá vào `thresholds` của `configs/default.yaml`: `eps_max_recommend
 `eps_recompute_rtol: 0.10` (cờ đỏ ε báo cáo khác xa ε tính lại: 10 %).
 
 Đổi config làm đổi `config_hash` của các run chạy sau; không có run nào chạy sau phase này
+
+[quay lại dòng trong bảng](#row-121)
 
 #### 12.2
 
@@ -525,6 +581,8 @@ Spec chưa nói ba điểm, đã định nghĩa:
   CI. Kiểm chéo bằng mã độc lập (sklearn, RNG khác): Δ từng seed trùng đến 5 chữ số, CI theo dòng trùng đến 4 chữ số. Macro-F1 tính lại từ 147 file dự
   đoán khớp sổ chạy đến 8e-17
 
+[quay lại dòng trong bảng](#row-122)
+
 #### 12.3
 
 Thêm **bootstrap theo stream** làm kiểm tra độ nhạy: các packet cùng stream tương quan (hạn chế đã biết) nên CI theo dòng quá hẹp.
@@ -534,6 +592,8 @@ khoảng 1,4 lần ở cặp B2 và B1b.
 
 Ví dụ đổi kết luận: Δ recall trung bình 4 lớp hiếm của B3 − B0 (RF) là "tốt hơn" theo dòng (+0,0015 [+0,0003, +0,0028]) nhưng "không khác biệt" theo
 stream. Cả hai CI đều không phản ánh việc chọn nhóm capture (11 nhóm trong test, A4 chưa chạy) và chỉ có 3 seed
+
+[quay lại dòng trong bảng](#row-123)
 
 #### 12.4
 
@@ -547,6 +607,8 @@ std lớn nhất của hai điểm, "phẳng" = khoảng biến thiên ≤ std l
 ε = ∞ và 0,0080 ở ε = 1, std 0,0049). Lợi ích của DP chỉ còn là bảo đảm hình thức.
 
 R5: "trong nhiễu" = kết luận "không tác dụng" theo luật R1
+
+[quay lại dòng trong bảng](#row-124)
 
 #### 12.5
 
@@ -563,6 +625,8 @@ nhất. **Hai bổ sung của tôi, spec không ghi:**
     năng.
   - Nhánh "cần bảo đảm DP": bỏ riêng điều kiện overhead thì luật chọn M1-ε1 (hoà với M1-ε5, M3-ε5) với TSTR-RF 0,227 và ×4,37 thời
     gian
+
+[quay lại dòng trong bảng](#row-125)
 
 #### 12.6
 
@@ -583,6 +647,8 @@ F3: trùng lặp tối đa 0,00077, DCR ratio nhỏ nhất 0,927 → không kíc
 F4: **kích hoạt ở 2 dòng ngoài ma trận** (họ Phase 7: M1-ε1 TSTR-MLP 0,0575; M1-ε10-plain TSTR-MLP 0,0511); trong ma trận std lớn nhất 0,0370
 (M1d-t21-ε1 TSTR-RF); 19 cấu hình vượt 0,02 (14 M1, 3 M3, 2 A1), toàn là dòng TSTR
 
+[quay lại dòng trong bảng](#row-126)
+
 #### 12.7
 
 ε tính lại bằng mã tự viết, không dùng Opacus: RDP của cơ chế Gaussian lấy mẫu con Poisson ở bậc nguyên 2-256, chuyển đổi Balle 2020 như
@@ -598,6 +664,8 @@ hưởng).
 ε báo cáo dùng số bước đếm được nên vẫn đúng; chỉ σ của client đó hiệu chỉnh cho 1 bước/epoch thừa (hơi thừa an toàn). Đã sửa docstring
 `fl/dp_utils.py` (trước đó ghi "ceil(n/B) bước mỗi epoch"); không đổi hành vi
 
+[quay lại dòng trong bảng](#row-127)
+
 #### 12.8
 
 `aggregate` chạy thêm bước diễn giải (khoảng 30 giây: đọc 147 file dự đoán, bootstrap 1000 mẫu ở hai chế độ), ghi mục 9 của `final_report.md` và
@@ -611,6 +679,8 @@ sửa
 
 **Bằng chứng:** `interpret.py`, `interpret_report.py`, `aggregate.py`, `cli.py`, `tests/test_interpret.py`, `tests/test_aggregate.py`
 
+[quay lại dòng trong bảng](#row-128)
+
 #### 12.9
 
 R1: RF 0/7 generator cải thiện (Δ −0,0005 đến +0,0011), MLP 6/7 (+0,007 đến +0,030), so với SMOTE +0,057 (RF) và +0,140 (MLP); recall lớp hiếm
@@ -621,6 +691,8 @@ R4: DP làm TSTR giảm 0,13-0,18 ở mọi ε, TAug không đổi; đường co
 thời gian và ×1,52 byte/tham số. R6: M2 (hoà với B3). F2, F4 kích hoạt và đã điều tra; F1, F3, F5 không
 
 **Bằng chứng:** `results/reports/final_report.md` mục 9, `results/interpretation.json`
+
+[quay lại dòng trong bảng](#row-129)
 
 #### 12.10
 
@@ -645,32 +717,34 @@ dung:
 
 **Bằng chứng:** `interpret.py` (`why`, `r6`), `interpret_report.py` (`_why_cvae`), `tests/test_interpret.py`
 
+[quay lại dòng trong bảng](#row-1210)
+
 ## Phase 13 - Demo, đóng gói, nghiệm thu
 
 | # | Spec v1.2 nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 13.1 | `streamlit` (demo), ghim phiên bản sau khi cài (mục 1); `requirements.txt` ghi `streamlit>=1.28` | Streamlit chưa được cài. [toàn văn ở dưới](#131) | `requirements.txt`, `requirements-lock.txt` (git diff) | ĐÃ GHI |
-| 13.2 | `demo/app.py` (Streamlit): (1) tổng quan dữ liệu và phân bố lớp, (2) bảng và hình từ `summary.csv`, (3) utility-privacy-overhead và khuyến nghị, (4) tạo mẫu (cấu hình + lớp + số lượng, bảng, tải CSV), (5) mô hình đe dọa và hạn chế | Đúng 5 trang, sidebar chọn trang. [toàn văn ở dưới](#132) | ở dưới | ĐÃ GHI |
-| 13.3 | Tạo mẫu: chọn cấu hình + lớp + số lượng | Mẫu lấy từ mô hình đã huấn luyện (`B2: model.pt`; `B3, M1, M2, M3: final_state.pt + spec.json`) bằng `models.generate.generate`, **cùng đường mã với phần đánh giá**, rồi đưa về đơn vị gốc bằng `Preprocessor.inverse_transform` (ô trống = đặc trưng không áp dụng; cột nguyên làm tròn; cột số kẹp vào khoảng thấy ở train). [toàn văn ở dưới](#133) | `demo_lib.sample`, `tests/test_demo.py` | ĐÃ GHI |
-| 13.4 | `README.md`: cách cài, cách chạy từng Phase, cách tái lập (`python -m ppfeddata.cli ...`), cấu trúc thư mục, phiên bản thư viện, thời gian chạy tham khảo | Viết bằng tiếng Việt (như spec). [toàn văn ở dưới](#134) | `README.md`, `readme_gen.py`, `tests/test_demo.py` | ĐÃ GHI |
-| 13.5 | DoD: "Danh sách hạn chế nêu đủ" (17 ý) | **Phát hiện: mục 10 của báo cáo cuối (Phase 11-12) chỉ có 8 trong 17 ý** (thiếu: đặc trưng thời gian phụ thuộc cách xuất, chuẩn hoá dùng thống kê tập trung, ngưỡng là heuristic, 8/11 lớp con một file capture và tỉ lệ bỏ stream, bộ lọc protocol, chỉ lấy phần tử đầu của ô nhiều giá trị, đuôi `time_delta` cắt ở 5σ, cột siêu thưa, DoS/DDoS bị gộp), và chứa vài con số gõ tay. [toàn văn ở dưới](#135) | `limitations.py`, `results/reports/final_report.md` mục 10 | ĐÃ GHI |
-| 13.6 | "Lưu `pip freeze`, `configs/`, `split_manifest.json`, `feature_schema.json` cùng kết quả để tái lập" | Lệnh mới `ppfeddata package` ghi `results/repro/`: `pip_freeze.txt`, bản sao `configs/*.yaml` và `configs/exp/*.yaml` (25 file, **không** `local.yaml` vì chứa đường dẫn dữ liệu của máy), `environment.json` (Python, nền tảng, phiên bản 17 thư viện chính, git commit, cây có sạch không, config hash, seed), `MANIFEST.json` (SHA-256 và kích thước của sổ chạy, summary, interpretation, báo cáo cuối, split manifest, feature schema, configs, lock; đường dẫn tương đối, không lộ đường dẫn máy). [toàn văn ở dưới](#136) | `package.py`, `results/repro/`, `tests/test_demo.py` | ĐÃ GHI |
-| 13.7 | Danh mục nghiệm thu cuối (Definition of Done, 10 ô) | Lệnh mới `ppfeddata accept` đối chiếu từng ô với file của repo và ghi `results/reports/dod_checklist.md` (PASS / PARTIAL / MANUAL / FAIL kèm bằng chứng; file thiếu là FAIL, không bao giờ là PASS; thoát mã 1 nếu có FAIL). [toàn văn ở dưới](#137) | ở dưới | ĐÃ GHI (1 FAIL và 1 PARTIAL còn mở) |
-| 13.8 | (không nhắc) Thay đổi nhỏ ở mã của Phase trước | (a) Câu "Why a CVAE at all?" ở mục 9.0 (và README) thêm câu **"Not tested, so the CVAE is not shown to be the best option even there: training the classifier itself by FL, federated class weights or SMOTE, other generators"**: khẳng định "chỗ dựa còn lại là bối cảnh không gộp được dữ liệu thô" phải đi kèm ngay những phương án chưa thử, không đợi người đọc xuống mục 9.9. [toàn văn ở dưới](#138) | git diff | ĐÃ GHI |
-| 13.9 | Gate Phase 13: `pytest -q` xanh; demo chạy | `python -m pytest -q`: **342 passed**, 8 cảnh báo (có từ trước, của Opacus/PyTorch), 590,7 giây, mã thoát 0 (lần chạy đầu 339 passed, trước khi thêm 3 test: hai test cho `requirements.txt`/lock và một test cho demo trên bản clone không có dữ liệu). [toàn văn ở dưới](#139) | `results/reports/dod_checklist.md` | ĐÃ GHI |
-| 13.10 | Việc còn mở sau Phase 13 | (1) **D6c** nay PASS qua tấn công có truy cập mô hình (13.19); tấn công trên dữ liệu sinh vẫn không qua. [toàn văn ở dưới](#1310) |  | PHẦN LỚN ĐÃ ĐÓNG: (1) 13.19, (2) O5.2, (3) 2026-10-05; (4) A2 và SMOTE liên kết ở (5) làm ở vòng R (R.6); các so sánh còn lại chưa làm (ghi ở hạn chế "What was not compared"); (6), (7) không cần |
-| 13.11 | `README.md`: một bản (tiếng Việt, 13.4) | Theo yêu cầu của người dùng (2026-10-05): hai bản. [toàn văn ở dưới](#1311) | ở dưới | ĐÃ GHI (theo yêu cầu của người dùng) |
-| 13.12 | (spec không có) So sánh M1, M2, M3 theo từng yêu cầu, có tính đặc thù IoT/MQTT | Người dùng chỉ ra ý tưởng ban đầu là so sánh ba cấu hình để biết đặc thù nào dùng cấu hình nào, có để ý IoT/MQTT và độ hiếm. [toàn văn ở dưới](#1312) | ở dưới | ĐÃ GHI (theo phản hồi của người dùng) |
-| 13.13 | (nhận định cũ của Phase 9, 12) "gói tin cùng TCP stream tương quan mạnh" | Đo trên train: mỗi stream trung bình **1,0-1,2 dòng** (tối đa 190 ở NORMAL, 11 ở BCF, 9 ở SYN, ≤ 6 ở các lớp còn lại) vì mẫu lấy ngẫu nhiên từ capture rất lớn và `max_rows_per_stream` tắt; đơn vị tương quan trong dữ liệu là **nhóm capture** (một nhóm tới 63-188 dòng của một lớp hiếm, 147 nhóm trong train). [toàn văn ở dưới](#1313) | ở dưới | ĐÃ GHI |
-| 13.14 | Kiểm tra sau các thay đổi 13.11-13.13 | `python -m pytest -q`: **355 passed**, 8 cảnh báo (có từ trước, của Opacus/PyTorch), 645 giây, mã thoát 0 (trước đó 342; thêm 13 test: 4 cho mục 9.10, 1 cho trang 3 của demo, 1 cho mục hạn chế, 2 README song ngữ, các test README chạy cho cả hai file). [toàn văn ở dưới](#1314) | `results/reports/dod_checklist.md`, `results/repro/` | ĐÃ GHI |
+| 13.1 | `streamlit` (demo), ghim phiên bản sau khi cài (mục 1); `requirements.txt` ghi `streamlit>=1.28` | <a id="row-131"></a>Streamlit chưa được cài. [toàn văn ở dưới](#131) | `requirements.txt`, `requirements-lock.txt` (git diff) | ĐÃ GHI |
+| 13.2 | `demo/app.py` (Streamlit): (1) tổng quan dữ liệu và phân bố lớp, (2) bảng và hình từ `summary.csv`, (3) utility-privacy-overhead và khuyến nghị, (4) tạo mẫu (cấu hình + lớp + số lượng, bảng, tải CSV), (5) mô hình đe dọa và hạn chế | <a id="row-132"></a>Đúng 5 trang, sidebar chọn trang. [toàn văn ở dưới](#132) | ở dưới | ĐÃ GHI |
+| 13.3 | Tạo mẫu: chọn cấu hình + lớp + số lượng | <a id="row-133"></a>Mẫu lấy từ mô hình đã huấn luyện (`B2: model.pt`; `B3, M1, M2, M3: final_state.pt + spec.json`) bằng `models.generate.generate`, **cùng đường mã với phần đánh giá**, rồi đưa về đơn vị gốc bằng `Preprocessor.inverse_transform` (ô trống = đặc trưng không áp dụng; cột nguyên làm tròn; cột số kẹp vào khoảng thấy ở train). [toàn văn ở dưới](#133) | `demo_lib.sample`, `tests/test_demo.py` | ĐÃ GHI |
+| 13.4 | `README.md`: cách cài, cách chạy từng Phase, cách tái lập (`python -m ppfeddata.cli ...`), cấu trúc thư mục, phiên bản thư viện, thời gian chạy tham khảo | <a id="row-134"></a>Viết bằng tiếng Việt (như spec). [toàn văn ở dưới](#134) | `README.md`, `readme_gen.py`, `tests/test_demo.py` | ĐÃ GHI |
+| 13.5 | DoD: "Danh sách hạn chế nêu đủ" (17 ý) | <a id="row-135"></a>**Phát hiện: mục 10 của báo cáo cuối (Phase 11-12) chỉ có 8 trong 17 ý** (thiếu: đặc trưng thời gian phụ thuộc cách xuất, chuẩn hoá dùng thống kê tập trung, ngưỡng là heuristic, 8/11 lớp con một file capture và tỉ lệ bỏ stream, bộ lọc protocol, chỉ lấy phần tử đầu của ô nhiều giá trị, đuôi `time_delta` cắt ở 5σ, cột siêu thưa, DoS/DDoS bị gộp), và chứa vài con số gõ tay. [toàn văn ở dưới](#135) | `limitations.py`, `results/reports/final_report.md` mục 10 | ĐÃ GHI |
+| 13.6 | "Lưu `pip freeze`, `configs/`, `split_manifest.json`, `feature_schema.json` cùng kết quả để tái lập" | <a id="row-136"></a>Lệnh mới `ppfeddata package` ghi `results/repro/`: `pip_freeze.txt`, bản sao `configs/*.yaml` và `configs/exp/*.yaml` (25 file, **không** `local.yaml` vì chứa đường dẫn dữ liệu của máy), `environment.json` (Python, nền tảng, phiên bản 17 thư viện chính, git commit, cây có sạch không, config hash, seed), `MANIFEST.json` (SHA-256 và kích thước của sổ chạy, summary, interpretation, báo cáo cuối, split manifest, feature schema, configs, lock; đường dẫn tương đối, không lộ đường dẫn máy). [toàn văn ở dưới](#136) | `package.py`, `results/repro/`, `tests/test_demo.py` | ĐÃ GHI |
+| 13.7 | Danh mục nghiệm thu cuối (Definition of Done, 10 ô) | <a id="row-137"></a>Lệnh mới `ppfeddata accept` đối chiếu từng ô với file của repo và ghi `results/reports/dod_checklist.md` (PASS / PARTIAL / MANUAL / FAIL kèm bằng chứng; file thiếu là FAIL, không bao giờ là PASS; thoát mã 1 nếu có FAIL). [toàn văn ở dưới](#137) | ở dưới | ĐÃ GHI (1 FAIL và 1 PARTIAL còn mở) |
+| 13.8 | (không nhắc) Thay đổi nhỏ ở mã của Phase trước | <a id="row-138"></a>(a) Câu "Why a CVAE at all?" ở mục 9.0 (và README) thêm câu **"Not tested, so the CVAE is not shown to be the best option even there: training the classifier itself by FL, federated class weights or SMOTE, other generators"**: khẳng định "chỗ dựa còn lại là bối cảnh không gộp được dữ liệu thô" phải đi kèm ngay những phương án chưa thử, không đợi người đọc xuống mục 9.9. [toàn văn ở dưới](#138) | git diff | ĐÃ GHI |
+| 13.9 | Gate Phase 13: `pytest -q` xanh; demo chạy | <a id="row-139"></a>`python -m pytest -q`: **342 passed**, 8 cảnh báo (có từ trước, của Opacus/PyTorch), 590,7 giây, mã thoát 0 (lần chạy đầu 339 passed, trước khi thêm 3 test: hai test cho `requirements.txt`/lock và một test cho demo trên bản clone không có dữ liệu). [toàn văn ở dưới](#139) | `results/reports/dod_checklist.md` | ĐÃ GHI |
+| 13.10 | Việc còn mở sau Phase 13 | <a id="row-1310"></a>(1) **D6c** nay PASS qua tấn công có truy cập mô hình (13.19); tấn công trên dữ liệu sinh vẫn không qua. [toàn văn ở dưới](#1310) |  | PHẦN LỚN ĐÃ ĐÓNG: (1) 13.19, (2) O5.2, (3) 2026-10-05; (4) A2 và SMOTE liên kết ở (5) làm ở vòng R (R.6); các so sánh còn lại chưa làm (ghi ở hạn chế "What was not compared"); (6), (7) không cần |
+| 13.11 | `README.md`: một bản (tiếng Việt, 13.4) | <a id="row-1311"></a>Theo yêu cầu của người dùng (2026-10-05): hai bản. [toàn văn ở dưới](#1311) | ở dưới | ĐÃ GHI (theo yêu cầu của người dùng) |
+| 13.12 | (spec không có) So sánh M1, M2, M3 theo từng yêu cầu, có tính đặc thù IoT/MQTT | <a id="row-1312"></a>Người dùng chỉ ra ý tưởng ban đầu là so sánh ba cấu hình để biết đặc thù nào dùng cấu hình nào, có để ý IoT/MQTT và độ hiếm. [toàn văn ở dưới](#1312) | ở dưới | ĐÃ GHI (theo phản hồi của người dùng) |
+| 13.13 | (nhận định cũ của Phase 9, 12) "gói tin cùng TCP stream tương quan mạnh" | <a id="row-1313"></a>Đo trên train: mỗi stream trung bình **1,0-1,2 dòng** (tối đa 190 ở NORMAL, 11 ở BCF, 9 ở SYN, ≤ 6 ở các lớp còn lại) vì mẫu lấy ngẫu nhiên từ capture rất lớn và `max_rows_per_stream` tắt; đơn vị tương quan trong dữ liệu là **nhóm capture** (một nhóm tới 63-188 dòng của một lớp hiếm, 147 nhóm trong train). [toàn văn ở dưới](#1313) | ở dưới | ĐÃ GHI |
+| 13.14 | Kiểm tra sau các thay đổi 13.11-13.13 | <a id="row-1314"></a>`python -m pytest -q`: **355 passed**, 8 cảnh báo (có từ trước, của Opacus/PyTorch), 645 giây, mã thoát 0 (trước đó 342; thêm 13 test: 4 cho mục 9.10, 1 cho trang 3 của demo, 1 cho mục hạn chế, 2 README song ngữ, các test README chạy cho cả hai file). [toàn văn ở dưới](#1314) | `results/reports/dod_checklist.md`, `results/repro/` | ĐÃ GHI |
 | 13.15 | Spec v1.3 | Theo yêu cầu của người dùng, các thay đổi của Phase 6-13 được gộp vào `PP-FedData_Implementation_Spec.md` (v1.3; các đoạn "**v1.3:**" và mục Lịch sử thay đổi); spec chỉ ghi luật, số đo và kết quả vẫn nằm ở file này và ở `results/`. File này **giữ lại** làm nhật ký bằng chứng vì code, báo cáo và test dẫn số hàng của nó; ghi chú đầu file nói các dòng nào đã gộp | `PP-FedData_Implementation_Spec.md`, đầu `SPEC_DEVIATIONS.md` | ĐÃ GHI |
-| 13.16 | (spec không có) Bộ phân loại huấn luyện trực tiếp bằng FL (phương án "chưa kiểm" ở 12.10) | Lệnh mới `ppfeddata fed-baseline` (`fed_classifier.py`, PyTorch thuần chạy trong tiến trình, không qua Flower nên chỉ đo utility) … [toàn văn ở dưới](#1316) | ở dưới | ĐÃ GHI |
-| 13.17 | A4, A5 (mở rộng chưa có runner, 11.9) | Lệnh mới `ppfeddata sensitivity` (`sensitivity.py`): mỗi kịch bản là một "thế giới" riêng (`data/_sens/<tag>`, `artifacts/_sens/<tag>`, manifest riêng; inventory và cache quét dữ liệu thô được chép nên không đọc lại file thô) chạy lại Phase 3-4, B0, B3 (và M1-ε5 họ DP-tuned cho A5) 3 seed, cùng siêu tham số … [toàn văn ở dưới](#1317) | ở dưới | ĐÃ GHI (A2 và A3 cho CVAE: R.6; A3 cho FedDP-Marginal và B0: O4.2b) |
-| 13.18 | D10: README đủ để chạy lại từ đầu | Đã thử trên **venv sạch** (Python 3.13.5): `pip install -r requirements-lock.txt` và `pip install -e .` thoát 0, `--help`, `pytest -q` **346 passed, 9 skipped** (954,6 giây; ô bỏ qua cần dữ liệu đã xử lý hoặc mô hình), `run --stage trial --dry-run` in kế hoạch 10 cấu hình không lỗi. [toàn văn ở dưới](#1318) | `results/reports/clean_install.md`, `acceptance.py` | ĐÃ GHI (D10 PASS sau O5.2) |
-| 13.19 | D6c: MIA có đối chứng dương (FAIL ở 13.7, 7.7) | Lệnh mới `ppfeddata mia` (`mia_model.py`): tấn công **có truy cập mô hình đã phát hành** (điểm = −ELBO âm của bản ghi dưới CVAE có điều kiện lớp, 8 mẫu z; điểm hiệu chỉnh = ELBO của mô hình tham chiếu − ELBO của mô hình đích, mô hình tham chiếu huấn luyện cùng công thức trên nửa kia của train pool). [toàn văn ở dưới](#1319) | ở dưới | ĐÃ GHI (D6c PASS qua tấn công có truy cập mô hình) |
-| 13.20 | Công bằng của phép so sánh 13.16 (bộ phân loại trực tiếp chưa tune, chưa có DP/SecAgg, trong khi CVAE đã tune và có cả hai) | Lệnh `ppfeddata fed-baseline --protected` (`fed_protected.py`) … [toàn văn ở dưới](#1320) | ở dưới | ĐÃ GHI |
-| 13.21 | Kiểm tra sau 13.19-13.20 | `python -m pytest -q`: **376 passed**, 8 cảnh báo (có từ trước), 583 giây, mã thoát 0 (365 trước đó; thêm 11 test ở `tests/test_mia.py`: nửa train pool, AUC theo lớp, điểm hiệu chỉnh bỏ độ khó của bản ghi, −ELBO tất định, tấn công phát hiện CVAE overfit và không phát hiện hai mô hình giống nhau, trung bình theo seed, bộ lượng tử hóa SecAgg+ khớp trung bình có trọng số trong cận lượng tử hóa, DP-SGD của MLP đếm bước và tái lập, các đoạn báo cáo, D6c). [toàn văn ở dưới](#1321) | `results/reports/dod_checklist.md`, `results/repro/` | ĐÃ GHI |
-| 13.22 | "Không commit dữ liệu" (repo công khai) | `.gitignore` chỉ chặn `data/inventory/`, `interim/`, `processed/`, `partitions/` nên **`data/_sens/` (1.635 file: `train/val/test.parquet` của A4-s1, A4-s2, A5-cap20 và cache quét `_scan/*.npz`) đã lọt vào commit `1d67fda` và đã push**; `data/_mia/` (126 MB) chưa bị chặn. [toàn văn ở dưới](#1322) | `.gitignore`, `git ls-files data` chỉ còn `data/.gitkeep` | ĐÃ QUYẾT (người dùng chọn không viết lại lịch sử git, 2026-10-08) |
+| 13.16 | (spec không có) Bộ phân loại huấn luyện trực tiếp bằng FL (phương án "chưa kiểm" ở 12.10) | <a id="row-1316"></a>Lệnh mới `ppfeddata fed-baseline` (`fed_classifier.py`, PyTorch thuần chạy trong tiến trình, không qua Flower nên chỉ đo utility) … [toàn văn ở dưới](#1316) | ở dưới | ĐÃ GHI |
+| 13.17 | A4, A5 (mở rộng chưa có runner, 11.9) | <a id="row-1317"></a>Lệnh mới `ppfeddata sensitivity` (`sensitivity.py`): mỗi kịch bản là một "thế giới" riêng (`data/_sens/<tag>`, `artifacts/_sens/<tag>`, manifest riêng; inventory và cache quét dữ liệu thô được chép nên không đọc lại file thô) chạy lại Phase 3-4, B0, B3 (và M1-ε5 họ DP-tuned cho A5) 3 seed, cùng siêu tham số … [toàn văn ở dưới](#1317) | ở dưới | ĐÃ GHI (A2 và A3 cho CVAE: R.6; A3 cho FedDP-Marginal và B0: O4.2b) |
+| 13.18 | D10: README đủ để chạy lại từ đầu | <a id="row-1318"></a>Đã thử trên **venv sạch** (Python 3.13.5): `pip install -r requirements-lock.txt` và `pip install -e .` thoát 0, `--help`, `pytest -q` **346 passed, 9 skipped** (954,6 giây; ô bỏ qua cần dữ liệu đã xử lý hoặc mô hình), `run --stage trial --dry-run` in kế hoạch 10 cấu hình không lỗi. [toàn văn ở dưới](#1318) | `results/reports/clean_install.md`, `acceptance.py` | ĐÃ GHI (D10 PASS sau O5.2) |
+| 13.19 | D6c: MIA có đối chứng dương (FAIL ở 13.7, 7.7) | <a id="row-1319"></a>Lệnh mới `ppfeddata mia` (`mia_model.py`): tấn công **có truy cập mô hình đã phát hành** (điểm = −ELBO âm của bản ghi dưới CVAE có điều kiện lớp, 8 mẫu z; điểm hiệu chỉnh = ELBO của mô hình tham chiếu − ELBO của mô hình đích, mô hình tham chiếu huấn luyện cùng công thức trên nửa kia của train pool). [toàn văn ở dưới](#1319) | ở dưới | ĐÃ GHI (D6c PASS qua tấn công có truy cập mô hình) |
+| 13.20 | Công bằng của phép so sánh 13.16 (bộ phân loại trực tiếp chưa tune, chưa có DP/SecAgg, trong khi CVAE đã tune và có cả hai) | <a id="row-1320"></a>Lệnh `ppfeddata fed-baseline --protected` (`fed_protected.py`) … [toàn văn ở dưới](#1320) | ở dưới | ĐÃ GHI |
+| 13.21 | Kiểm tra sau 13.19-13.20 | <a id="row-1321"></a>`python -m pytest -q`: **376 passed**, 8 cảnh báo (có từ trước), 583 giây, mã thoát 0 (365 trước đó; thêm 11 test ở `tests/test_mia.py`: nửa train pool, AUC theo lớp, điểm hiệu chỉnh bỏ độ khó của bản ghi, −ELBO tất định, tấn công phát hiện CVAE overfit và không phát hiện hai mô hình giống nhau, trung bình theo seed, bộ lượng tử hóa SecAgg+ khớp trung bình có trọng số trong cận lượng tử hóa, DP-SGD của MLP đếm bước và tái lập, các đoạn báo cáo, D6c). [toàn văn ở dưới](#1321) | `results/reports/dod_checklist.md`, `results/repro/` | ĐÃ GHI |
+| 13.22 | "Không commit dữ liệu" (repo công khai) | <a id="row-1322"></a>`.gitignore` chỉ chặn `data/inventory/`, `interim/`, `processed/`, `partitions/` nên **`data/_sens/` (1.635 file: `train/val/test.parquet` của A4-s1, A4-s2, A5-cap20 và cache quét `_scan/*.npz`) đã lọt vào commit `1d67fda` và đã push**; `data/_mia/` (126 MB) chưa bị chặn. [toàn văn ở dưới](#1322) | `.gitignore`, `git ls-files data` chỉ còn `data/.gitkeep` | ĐÃ QUYẾT (người dùng chọn không viết lại lịch sử git, 2026-10-08) |
 
 #### 13.1
 
@@ -691,6 +765,8 @@ import).
 
 `requirements-lock.txt` ghi lại bằng `ppfeddata package` (chỉ thêm 7 dòng so với bản đã commit: 6 gói trên và một dòng chú thích)
 
+[quay lại dòng trong bảng](#row-131)
+
 #### 13.2
 
 Đúng 5 trang, sidebar chọn trang. **Logic nằm ngoài script Streamlit** (`src/ppfeddata/demo_lib.py`) để test được không cần Streamlit; `demo/app.py`
@@ -706,6 +782,8 @@ Thêm `.streamlit/config.toml` (`gatherUsageStats = false`: không telemetry). L
 trang trong trình duyệt thật và chạy từng trang bằng `AppTest` (5/5 không lỗi, bấm "Sinh mẫu" cho 600 dòng B2)
 
 **Bằng chứng:** `demo/app.py`, `demo_lib.py`, `tests/test_demo.py` (`test_every_demo_page_runs_without_an_exception`)
+
+[quay lại dòng trong bảng](#row-132)
 
 #### 13.3
 
@@ -724,6 +802,8 @@ train bằng số 0 vẫn ra đúng mẫu đó).
 
 Giới hạn 50.000 mẫu mỗi lớp (cho giao diện). Cảnh báo trên trang: cấu hình không DP không có bảo đảm hình thức; MIA và tỉ lệ trùng chỉ là bằng chứng
 yếu
+
+[quay lại dòng trong bảng](#row-133)
 
 #### 13.4
 
@@ -744,6 +824,8 @@ trong README parse được bằng CLI thật, mọi lệnh của CLI đều có
 
 Đoạn giải trình CVAE (tiền đề, số âm của R1/R2, chỗ dựa còn lại, chưa kiểm) nằm trong khối kết quả và khối hạn chế
 
+[quay lại dòng trong bảng](#row-134)
+
 #### 13.5
 
 **Phát hiện: mục 10 của báo cáo cuối (Phase 11-12) chỉ có 8 trong 17 ý** (thiếu: đặc trưng thời gian phụ thuộc cách xuất,
@@ -763,6 +845,8 @@ Con số chỉ có trong một phép đo của Phase trước (0,5 % dòng Norma
 
 Khi thiếu file nguồn, mục vẫn có nhưng bỏ số (có test)
 
+[quay lại dòng trong bảng](#row-135)
+
 #### 13.6
 
 Lệnh mới `ppfeddata package` ghi `results/repro/`: `pip_freeze.txt`, bản sao `configs/*.yaml` và `configs/exp/*.yaml` (25 file, **không** `local.yaml`
@@ -776,6 +860,8 @@ dẫn tương đối, không lộ đường dẫn máy).
 `requirements-lock.txt` ghi cùng nội dung với `pip_freeze.txt` (giữ thứ tự của pip; dòng cài editable của chính repo, vốn lộ URL/đường dẫn, thay
 bằng một dòng chú thích). Hạn chế: `environment.json` ghi `git_dirty` tại lúc chạy; muốn bản ghi "cây sạch" thì chạy lại `package` sau khi
 commit
+
+[quay lại dòng trong bảng](#row-136)
 
 #### 13.7
 
@@ -809,6 +895,8 @@ bằng chứng lợi ích của DP. `pytest -q` không chạy trong lệnh này 
 
 **Bằng chứng:** `acceptance.py`, `results/reports/dod_checklist.md`, `tests/test_accept.py`
 
+[quay lại dòng trong bảng](#row-137)
+
 #### 13.8
 
 - (a) Câu "Why a CVAE at all?" ở mục 9.0 (và README) thêm câu **"Not tested, so the CVAE is not shown to be the best option even there: training the
@@ -820,6 +908,8 @@ bằng chứng lợi ích của DP. `pytest -q` không chạy trong lệnh này 
   không đọc manifest thật. Chạy lại `aggregate`: `interpretation.json` và 6 hình **không đổi** (git không thấy sửa), `final_report.md` chỉ đổi mục 10,
   11 và câu ở 9.0
 
+[quay lại dòng trong bảng](#row-138)
+
 #### 13.9
 
 `python -m pytest -q`: **342 passed**, 8 cảnh báo (có từ trước, của Opacus/PyTorch), 590,7 giây, mã thoát 0 (lần chạy đầu 339 passed, trước khi thêm 3
@@ -828,6 +918,8 @@ test: hai test cho `requirements.txt`/lock và một test cho demo trên bản c
 Demo: 5/5 trang chạy bằng `AppTest` và xem trong trình duyệt thật; bấm "Sinh mẫu" ra 600 dòng; `python -m ppfeddata.cli demo --headless --port 8766`
 khởi động (HTTP 200, `_stcore/health` ok); trên cấu hình không có dữ liệu, kết quả hay artifacts mỗi trang chỉ hiện gợi ý chạy lệnh nào (test). Nghiệm
 thu: 10 PASS, 1 PARTIAL, 1 FAIL (13.7)
+
+[quay lại dòng trong bảng](#row-139)
 
 #### 13.10
 
@@ -844,6 +936,8 @@ thu: 10 PASS, 1 PARTIAL, 1 FAIL (13.7)
 - (6) Chạy lại `benchmark` trên Colab nếu cần số đo thời gian ở đó.
 - (7) Bản Gradio cho Colab: không làm (spec cho phép thay Streamlit bằng Gradio chỉ khi chạy trên Colab; demo chạy trên máy cá
   nhân)
+
+[quay lại dòng trong bảng](#row-1310)
 
 #### 13.11
 
@@ -862,6 +956,8 @@ Test: các test README chạy cho cả hai file; thêm test hai README nói cùn
 đường dẫn nêu trước khối kết quả) và test `update_readmes`
 
 **Bằng chứng:** `README.md`, `README.vi.md`, `readme_gen.py`, `acceptance.py`, `tests/test_demo.py`, `tests/test_accept.py`
+
+[quay lại dòng trong bảng](#row-1311)
 
 #### 13.12
 
@@ -904,6 +1000,8 @@ demo):
 
 **Bằng chứng:** `interpret.py` (`guide`), `interpret_report.py` (`_guide`), `demo/app.py`, `tests/test_interpret.py`
 
+[quay lại dòng trong bảng](#row-1312)
+
 #### 13.13
 
 Đo trên train: mỗi stream trung bình **1,0-1,2 dòng** (tối đa 190 ở NORMAL, 11 ở BCF, 9 ở SYN, ≤ 6 ở các lớp còn lại) vì mẫu lấy ngẫu nhiên từ capture
@@ -918,6 +1016,8 @@ hơn
 
 **Bằng chứng:** `interpret.py` (`_privacy_unit`), `interpret_report.py` (`_protection`), `limitations.py`
 
+[quay lại dòng trong bảng](#row-1313)
+
 #### 13.14
 
 `python -m pytest -q`: **355 passed**, 8 cảnh báo (có từ trước, của Opacus/PyTorch), 645 giây, mã thoát 0 (trước đó 342; thêm 13 test: 4 cho mục 9.10,
@@ -929,6 +1029,8 @@ test.
 
 `ppfeddata package` chạy lại (MANIFEST, environment, lock) vì `interpretation.json` và báo cáo đổi hash. Trang 3 của demo xem trong trình duyệt thật:
 có mục "Cấu hình nào cho yêu cầu nào", không lỗi
+
+[quay lại dòng trong bảng](#row-1314)
 
 #### 13.16
 
@@ -957,6 +1059,8 @@ có cả trong README), một hàng của bảng 9.10 và danh sách hạn chế
 
 **Bằng chứng:** `fed_classifier.py`, `results/fed_classifier.json`, `interpret_report.py`, `tests/test_fed_classifier.py`
 
+[quay lại dòng trong bảng](#row-1316)
+
 #### 13.17
 
 Lệnh mới `ppfeddata sensitivity` (`sensitivity.py`): mỗi kịch bản là một "thế giới" riêng (`data/_sens/<tag>`, `artifacts/_sens/<tag>`, manifest
@@ -980,6 +1084,8 @@ A2 (hạn mức) và A3 (11 lớp) vẫn chưa chạy
 
 **Bằng chứng:** `sensitivity.py`, `results/sensitivity.json`, `results/reports/sensitivity.md`, `tests/test_fed_classifier.py`
 
+[quay lại dòng trong bảng](#row-1317)
+
 #### 13.18
 
 Đã thử trên **venv sạch** (Python 3.13.5): `pip install -r requirements-lock.txt` và `pip install -e .` thoát 0, `--help`, `pytest -q` **346
@@ -989,6 +1095,8 @@ lỗi.
 Bản sao chỉ chứa file git theo dõi (2,8 MB, không dữ liệu), lấy trước các thay đổi 13.16-13.17. Ghi ở `results/reports/clean_install.md`
 (viết tay từ log, `accept` đọc file này). **Chưa kiểm**: Phase 1-5 từ dữ liệu thô trong bản sạch và chạy ma trận ở đó; nên D10 vẫn là
 PARTIAL
+
+[quay lại dòng trong bảng](#row-1318)
 
 #### 13.19
 
@@ -1022,6 +1130,8 @@ SecAgg không được tấn công riêng vì không đổi trọng số phát h
 mục 9.9 và danh sách hạn chế nhắc kết quả; `accept` D6c đọc file này
 
 **Bằng chứng:** `mia_model.py`, `results/mia_model.json`, `interpret_report.py` (`_mia_block`), `acceptance.py`, `tests/test_mia.py`
+
+[quay lại dòng trong bảng](#row-1319)
 
 #### 13.20
 
@@ -1059,6 +1169,8 @@ Hai lần chạy đầu bị sập (mã 139) khi chạy song song với `mia` (O
 **Bằng chứng:** `fed_protected.py`, `results/fed_classifier.json` (khoá `tuning`, `protected`), `interpret_report.py` (`_fed_protected`),
 `tests/test_mia.py`
 
+[quay lại dòng trong bảng](#row-1320)
+
 #### 13.21
 
 `python -m pytest -q`: **376 passed**, 8 cảnh báo (có từ trước), 583 giây, mã thoát 0 (365 trước đó; thêm 11 test ở `tests/test_mia.py`: nửa train
@@ -1068,6 +1180,8 @@ cáo, D6c).
 
 `accept` sau thay đổi: **11 PASS, 1 PARTIAL (D10), 0 FAIL** (D6c từ FAIL sang PASS nhờ 13.19). `package` chạy lại
 
+[quay lại dòng trong bảng](#row-1321)
+
 #### 13.22
 
 `.gitignore` chỉ chặn `data/inventory/`, `interim/`, `processed/`, `partitions/` nên **`data/_sens/` (1.635 file: `train/val/test.parquet` của A4-s1,
@@ -1076,32 +1190,34 @@ A4-s2, A5-cap20 và cache quét `_scan/*.npz`) đã lọt vào commit `1d67fda` 
 Nay `.gitignore` chặn mọi thứ dưới `data/` trừ `data/.gitkeep`, và `data/_sens/` được bỏ khỏi index (`git rm --cached`, file trên đĩa giữ nguyên).
 **Các file vẫn còn trong lịch sử git và trên GitHub** cho tới khi viết lại lịch sử (chưa làm, chờ người dùng quyết định)
 
+[quay lại dòng trong bảng](#row-1322)
+
 ## Phase 14 - Vòng tối ưu M1, M2, M3 (O0-O5, spec v1.4)
 
 | # | Spec nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| O0.1 | Bảng điểm nhiều chỉ số, mặt Pareto, mốc (Phase 14, O0) | Lệnh mới `ppfeddata scorecard` (`scorecard.py`) đọc `summary.csv`, `runs.csv` (std của recall lớp hiếm theo seed), `mia_model.json`, `fed_classifier.json`; ghi `results/scorecard.json` và `results/reports/scorecard.md`; `--freeze-baseline` ghi `results/scorecard_baseline.json` một lần (lần hai bị từ chối). [toàn văn ở dưới](#o01) | `scorecard.py`, `tests/test_scorecard.py` (10 test) | ĐÃ GHI |
-| O0.2 | Luật hợp lệ | **Phát hiện khi lập bảng điểm:** các con số DP hay được dẫn nhất (M1 ε 1/5/10 = 0,266 / 0,285 / 0,292, M3 ε 5 = 0,290, TSTR-MLP) là của biến thể **có nhiễu phần dư**, mà `residual_std` tính từ train ngoài ε. [toàn văn ở dưới](#o02) | `results/reports/scorecard.md` | ĐÃ GHI |
-| O0.3 | Mặt Pareto ở mốc | Mặt Pareto: B3, M2 (không DP), M1-ε1, M1-ε5, M3-ε5. [toàn văn ở dưới](#o03) | `results/scorecard_baseline.json` | ĐÃ GHI |
-| O1.1 | O1(a): `residual_std` theo lớp bằng DP | `fl/dp_stats.py`: sau huấn luyện, mỗi client dùng mô hình cuối (đã DP, nên là hậu xử lý) tính phần dư trên cột số, **cắt chuẩn L2 về `res_clip` = C**, công bố (S_c = Σ r⊙r, N_c) cho mọi lớp kèm nhiễu Gauss; độ nhạy của cả lần công bố (thêm/bớt một bản ghi) là √(C⁴ + 1) vì ‖r⊙r‖₂ ≤ ‖r‖₂² ≤ C². [toàn văn ở dưới](#o11) | ở dưới | ĐÃ GHI |
-| O1.2 | O1(c): cân bằng lớp ở client | Trọng số lớp trong loss (`hp.cw_power` = p): w_c = (n / (số lớp có mặt × n_c))^p, kẹp ở 10, chuẩn hoá để trung bình theo bản ghi bằng 1; tính từ nhãn của chính client (nhãn không được bảo vệ, như cả nghiên cứu). [toàn văn ở dưới](#o12) | ở dưới | ĐÃ GHI |
-| O1.3 | O1(b): tune ở quy mô thật, riêng từng ε | `tune_dp_full.py`, lệnh `tune-dp-full`: mỗi thử nghiệm là một lần FL thật (Flower, 5 client, seed 0, cùng đường mã M1), 30 thử nghiệm mỗi ε (Optuna TPE, SQLite, resume được), thử nghiệm đầu là thiết lập M1d-t21 cộng thống kê 5 %. [toàn văn ở dưới](#o13) | `tune_dp_full.py`, `configs/best_cvae_dp_full.yaml` | ĐÃ GHI (tìm kiếm và bước chốt xong 2026-10-08; kết quả ở O1.9) |
-| O1.4 | Kết quả từng phần của O1(b) (người dùng dừng lúc 16:35 ngày 2026-10-07 để chuyển agent) | **ε = 5 xong:** 30 thử nghiệm, 26 hoàn tất, 4 lỗi. [toàn văn ở dưới](#o14) | ở dưới | ĐÃ GHI (tiếp tục ở O1.8, O1.9) |
-| O1.5 | Tiếp tục O1(b) sau bàn giao: bỏ width 256, sampler không lặp | (1) Thử nghiệm có width 256 bị **cắt ngay** (`optuna.TrialPruned`, `tune_dp_full.skip_reason`) thay vì chạy rồi chết sau ~8 phút vì hết RAM (O1.4). [toàn văn ở dưới](#o15) | `tune_dp_full.py`, `tests/test_o1.py` (2 test mới) | ĐÃ GHI |
-| O1.8 | Rút gọn ngân sách tìm kiếm (người dùng duyệt 2026-10-07 23:14) | **Bằng chứng (val, 1 seed, chỉ tính thử nghiệm hoàn tất):** ε 5: tốt nhất theo thời gian 0,225 (anchor) → 0,236 sau 1,5 giờ → 0,259 sau 2,1 giờ → 0,272 sau 2,6 giờ: tìm lâu có ích (+0,047, lớn hơn độ lệch seed 0,02-0,04 của M1 trên test). [toàn văn ở dưới](#o18) | `tune_dp_full.py`, `tests/test_o1.py`, `artifacts/o1_search.log` | ĐÃ GHI |
-| O1.9 | Kết quả O1 trên test (3 seed, bộ phân loại theo val; `results/reports/scorecard.md`, 2026-10-08) | **CVAE tune lại theo từng ε ở quy mô thật không cải thiện có ý nghĩa.** [toàn văn ở dưới](#o19) | ở dưới | ĐÃ GHI |
-| O1.6 | So với mốc (O0) | `vs_baseline` trước đây chỉ so các nhãn có ở cả hai bảng, nên các dòng mới `M1o-eps<e>`, `M3o-eps<e>` (và `(plain)`) không được so. [toàn văn ở dưới](#o16) | `scorecard.py`, `tests/test_scorecard.py` (1 test mới) | ĐÃ GHI |
-| O1.7 | Giao thức trộn mới TAugR (người dùng duyệt 2026-10-07) | TAug của Phase 6 thêm dữ liệu sinh cho mọi lớp tới 20.000 dòng, nên lớp hiếm (1.000-3.000 dòng thật) nhận tới 19.000 dòng sinh; mức lợi so với B0 ≈ 0 ở mọi cấu hình (O0.3). [toàn văn ở dưới](#o17) | ở dưới | ĐÃ CHẠY ở O3.2 (B3, M2, MGs, MGb): mức lợi ≈ 0 |
-| O2.1 | O2(a): M3-distributed (người dùng chọn làm cả (a) và (b), 2026-10-07) | DP phân tán qua SecAgg không hợp lệ cho M1/M3 hiện tại (nhiều bước DP-SGD cục bộ + Adam ở client: nhiễu của client khác đã đi qua huấn luyện phi tuyến trước khi cộng). [toàn văn ở dưới](#o21) | ở dưới | KHÔNG CHẠY: đổi hướng sang FedDP-Marginal (2026-10-08, O2.3); code và test giữ lại |
-| O2.2 | O2: băng thông SecAgg+ (người dùng duyệt vá Flower, 2026-10-07) | **Phát hiện:** client SecAgg+ của Flower gửi vector đã che dạng **int64** dù modulus là bao nhiêu (8 byte/tham số; `secaggplus_mod._collect_masked_vectors`), nên đổi `quantization_range`/`modulus_range` trong cấu hình không giảm byte. [toàn văn ở dưới](#o22) | ở dưới | QUÉT CHO CVAE KHÔNG CHẠY (đổi hướng); mã hoá uint32 được dùng cho FedDP-Marginal ở O2.3 |
-| O3.1 | O3: bộ sinh thứ hai (người dùng chọn tự viết, 2026-10-07) | `models/marginal.py` (`MG`): 37 thuộc tính (13 cột số chia 64 bin đều trên miền mã hoá [−5; 5], miền này công khai vì giá trị đã kẹp ở `clip_sigma`; 19 cờ/nhị phân; 5 cột phân loại). [toàn văn ở dưới](#o31) | ở dưới | TÌM LƯỚI XONG (val, seed 0: ε 1 0,342 với 32 bin; ε 5 0,407 với 4 bin; ε 10 0,410 với 8 bin; chênh lệch trong lưới ≈ ±0,02), 3 SEED XONG (kết quả ở O1.9) |
-| O2.3 | O2 mới (sau khi đổi hướng): DP phân tán chặt chẽ cho FedDP-Marginal (người dùng duyệt 2026-10-08) | **Đổi hướng (2026-10-08):** bộ sinh chính của khung là **FedDP-Marginal** (`models/marginal.py`, cấu hình MGd/MGl/MGs), CVAE thành đối chứng (bằng chứng O1.9); tìm kiếm DP-FedSGD và quét bit SecAgg cho CVAE không chạy. [toàn văn ở dưới](#o23) | ở dưới | ĐÃ GHI |
-| O3.2 | O3: đánh giá đủ và cải tiến FedDP-Marginal (người dùng duyệt 2026-10-08) | **(b) Cải tiến** (`models/marginal_bn.py`: mạng Bayes theo lớp, cây là trường hợp bậc 1; mọi tuỳ chọn giữ nguyên số bảng mỗi bản ghi của 3 lần công bố nên kế toán không đổi). [toàn văn ở dưới](#o32) | ở dưới | ĐÃ GHI |
-| O3.3 | O3 thêm: hậu xử lý các bảng đã công bố (người dùng duyệt 2026-10-08) | `marginal.refine` (không tốn thêm ε, chỉ dùng bảng đã công bố) … [toàn văn ở dưới](#o33) | ở dưới | ĐÃ GHI |
-| O4.1 | O4: `ppfeddata recommend` (người dùng duyệt 2026-10-07) | `recommend.py`: đầu vào là yêu cầu triển khai: server có tin được không (không tin: chỉ giữ cấu hình có SecAgg hoặc DP cục bộ), client có thể thông đồng không (có: DP phân tán tính ε với một client trung thực), ε tối đa, MB/vòng, MB tổng, số vòng, ưu tiên (macro-F1 TSTR, F1 nhị phân, recall lớp hiếm), recall lớp hiếm tối thiểu. [toàn văn ở dưới](#o41) | ở dưới | CODE XONG (chạy khi bảng điểm có các dòng mới) |
-| O4.2 | O4: độ bền, 11 lớp, recommend mở rộng, mục 9.10b (người dùng duyệt mức gọn 2026-10-08) | **(a) Liên bang (ε 5, `ppfeddata robustness`, `results/reports/robustness.md`):** FedDP-Marginal chỉ công bố tổng qua client, nên với nhiễu phân tán bảng đã công bố không phụ thuộc cách chia; nhiễu của mỗi client gieo theo (seed, lần công bố, mã client) nên α 0,1 và α 10 cho **kết quả giống hệt** (TSTR 0,412, F1 nhị phân 0,903, recall hiếm 0,287; 1 seed, đúng như kế hoạch). [toàn văn ở dưới](#o42) | ở dưới | ĐÃ GHI |
-| O5.1 | O5: báo cáo và đóng gói (người dùng duyệt 2026-10-08, cả phần tuỳ chọn) | **Spec v1.5:** đổi tiền đề (FedDP-Marginal là bộ sinh chính, CVAE đối chứng), luật O2-O5 (DP phân tán Skellam qua SecAgg+ thật, ε theo số client trung thực, chọn trên val bằng 3 seed, hậu xử lý không tốn ε, không giảm nhiễu riêng cho lớp hiếm, độ bền, `recommend`), lịch sử thay đổi. [toàn văn ở dưới](#o51) | ở dưới | ĐÃ GHI |
-| O5.2 | D10: chạy lại Phase 1-5 từ dữ liệu thô trên bản sao sạch (người dùng duyệt 2026-10-08) | Bản sao `git ls-files -co --exclude-standard` ở 1a0c6c8 (214 file, 3,8 MB, không có `data/`, `artifacts/`, `configs/local.yaml`), venv mới, cài theo `requirements-lock.txt` (523 s), dữ liệu thô qua `PPFEDDATA_RAW_ROOT`; `inventory` 126 s, `harmonize` 2.547 s (quét đủ, không cache), `sample` 414 s, `preprocess` 14 s, `check` 175 s, mọi lệnh exit 0. [toàn văn ở dưới](#o52) | `results/reports/clean_install.md`, `acceptance.py` | ĐÃ GHI |
+| O0.1 | Bảng điểm nhiều chỉ số, mặt Pareto, mốc (Phase 14, O0) | <a id="row-o01"></a>Lệnh mới `ppfeddata scorecard` (`scorecard.py`) đọc `summary.csv`, `runs.csv` (std của recall lớp hiếm theo seed), `mia_model.json`, `fed_classifier.json`; ghi `results/scorecard.json` và `results/reports/scorecard.md`; `--freeze-baseline` ghi `results/scorecard_baseline.json` một lần (lần hai bị từ chối). [toàn văn ở dưới](#o01) | `scorecard.py`, `tests/test_scorecard.py` (10 test) | ĐÃ GHI |
+| O0.2 | Luật hợp lệ | <a id="row-o02"></a>**Phát hiện khi lập bảng điểm:** các con số DP hay được dẫn nhất (M1 ε 1/5/10 = 0,266 / 0,285 / 0,292, M3 ε 5 = 0,290, TSTR-MLP) là của biến thể **có nhiễu phần dư**, mà `residual_std` tính từ train ngoài ε. [toàn văn ở dưới](#o02) | `results/reports/scorecard.md` | ĐÃ GHI |
+| O0.3 | Mặt Pareto ở mốc | <a id="row-o03"></a>Mặt Pareto: B3, M2 (không DP), M1-ε1, M1-ε5, M3-ε5. [toàn văn ở dưới](#o03) | `results/scorecard_baseline.json` | ĐÃ GHI |
+| O1.1 | O1(a): `residual_std` theo lớp bằng DP | <a id="row-o11"></a>`fl/dp_stats.py`: sau huấn luyện, mỗi client dùng mô hình cuối (đã DP, nên là hậu xử lý) tính phần dư trên cột số, **cắt chuẩn L2 về `res_clip` = C**, công bố (S_c = Σ r⊙r, N_c) cho mọi lớp kèm nhiễu Gauss; độ nhạy của cả lần công bố (thêm/bớt một bản ghi) là √(C⁴ + 1) vì ‖r⊙r‖₂ ≤ ‖r‖₂² ≤ C². [toàn văn ở dưới](#o11) | ở dưới | ĐÃ GHI |
+| O1.2 | O1(c): cân bằng lớp ở client | <a id="row-o12"></a>Trọng số lớp trong loss (`hp.cw_power` = p): w_c = (n / (số lớp có mặt × n_c))^p, kẹp ở 10, chuẩn hoá để trung bình theo bản ghi bằng 1; tính từ nhãn của chính client (nhãn không được bảo vệ, như cả nghiên cứu). [toàn văn ở dưới](#o12) | ở dưới | ĐÃ GHI |
+| O1.3 | O1(b): tune ở quy mô thật, riêng từng ε | <a id="row-o13"></a>`tune_dp_full.py`, lệnh `tune-dp-full`: mỗi thử nghiệm là một lần FL thật (Flower, 5 client, seed 0, cùng đường mã M1), 30 thử nghiệm mỗi ε (Optuna TPE, SQLite, resume được), thử nghiệm đầu là thiết lập M1d-t21 cộng thống kê 5 %. [toàn văn ở dưới](#o13) | `tune_dp_full.py`, `configs/best_cvae_dp_full.yaml` | ĐÃ GHI (tìm kiếm và bước chốt xong 2026-10-08; kết quả ở O1.9) |
+| O1.4 | Kết quả từng phần của O1(b) (người dùng dừng lúc 16:35 ngày 2026-10-07 để chuyển agent) | <a id="row-o14"></a>**ε = 5 xong:** 30 thử nghiệm, 26 hoàn tất, 4 lỗi. [toàn văn ở dưới](#o14) | ở dưới | ĐÃ GHI (tiếp tục ở O1.8, O1.9) |
+| O1.5 | Tiếp tục O1(b) sau bàn giao: bỏ width 256, sampler không lặp | <a id="row-o15"></a>(1) Thử nghiệm có width 256 bị **cắt ngay** (`optuna.TrialPruned`, `tune_dp_full.skip_reason`) thay vì chạy rồi chết sau ~8 phút vì hết RAM (O1.4). [toàn văn ở dưới](#o15) | `tune_dp_full.py`, `tests/test_o1.py` (2 test mới) | ĐÃ GHI |
+| O1.8 | Rút gọn ngân sách tìm kiếm (người dùng duyệt 2026-10-07 23:14) | <a id="row-o18"></a>**Bằng chứng (val, 1 seed, chỉ tính thử nghiệm hoàn tất):** ε 5: tốt nhất theo thời gian 0,225 (anchor) → 0,236 sau 1,5 giờ → 0,259 sau 2,1 giờ → 0,272 sau 2,6 giờ: tìm lâu có ích (+0,047, lớn hơn độ lệch seed 0,02-0,04 của M1 trên test). [toàn văn ở dưới](#o18) | `tune_dp_full.py`, `tests/test_o1.py`, `artifacts/o1_search.log` | ĐÃ GHI |
+| O1.9 | Kết quả O1 trên test (3 seed, bộ phân loại theo val; `results/reports/scorecard.md`, 2026-10-08) | <a id="row-o19"></a>**CVAE tune lại theo từng ε ở quy mô thật không cải thiện có ý nghĩa.** [toàn văn ở dưới](#o19) | ở dưới | ĐÃ GHI |
+| O1.6 | So với mốc (O0) | <a id="row-o16"></a>`vs_baseline` trước đây chỉ so các nhãn có ở cả hai bảng, nên các dòng mới `M1o-eps<e>`, `M3o-eps<e>` (và `(plain)`) không được so. [toàn văn ở dưới](#o16) | `scorecard.py`, `tests/test_scorecard.py` (1 test mới) | ĐÃ GHI |
+| O1.7 | Giao thức trộn mới TAugR (người dùng duyệt 2026-10-07) | <a id="row-o17"></a>TAug của Phase 6 thêm dữ liệu sinh cho mọi lớp tới 20.000 dòng, nên lớp hiếm (1.000-3.000 dòng thật) nhận tới 19.000 dòng sinh; mức lợi so với B0 ≈ 0 ở mọi cấu hình (O0.3). [toàn văn ở dưới](#o17) | ở dưới | ĐÃ CHẠY ở O3.2 (B3, M2, MGs, MGb): mức lợi ≈ 0 |
+| O2.1 | O2(a): M3-distributed (người dùng chọn làm cả (a) và (b), 2026-10-07) | <a id="row-o21"></a>DP phân tán qua SecAgg không hợp lệ cho M1/M3 hiện tại (nhiều bước DP-SGD cục bộ + Adam ở client: nhiễu của client khác đã đi qua huấn luyện phi tuyến trước khi cộng). [toàn văn ở dưới](#o21) | ở dưới | KHÔNG CHẠY: đổi hướng sang FedDP-Marginal (2026-10-08, O2.3); code và test giữ lại |
+| O2.2 | O2: băng thông SecAgg+ (người dùng duyệt vá Flower, 2026-10-07) | <a id="row-o22"></a>**Phát hiện:** client SecAgg+ của Flower gửi vector đã che dạng **int64** dù modulus là bao nhiêu (8 byte/tham số; `secaggplus_mod._collect_masked_vectors`), nên đổi `quantization_range`/`modulus_range` trong cấu hình không giảm byte. [toàn văn ở dưới](#o22) | ở dưới | QUÉT CHO CVAE KHÔNG CHẠY (đổi hướng); mã hoá uint32 được dùng cho FedDP-Marginal ở O2.3 |
+| O3.1 | O3: bộ sinh thứ hai (người dùng chọn tự viết, 2026-10-07) | <a id="row-o31"></a>`models/marginal.py` (`MG`): 37 thuộc tính (13 cột số chia 64 bin đều trên miền mã hoá [−5; 5], miền này công khai vì giá trị đã kẹp ở `clip_sigma`; 19 cờ/nhị phân; 5 cột phân loại). [toàn văn ở dưới](#o31) | ở dưới | TÌM LƯỚI XONG (val, seed 0: ε 1 0,342 với 32 bin; ε 5 0,407 với 4 bin; ε 10 0,410 với 8 bin; chênh lệch trong lưới ≈ ±0,02), 3 SEED XONG (kết quả ở O1.9) |
+| O2.3 | O2 mới (sau khi đổi hướng): DP phân tán chặt chẽ cho FedDP-Marginal (người dùng duyệt 2026-10-08) | <a id="row-o23"></a>**Đổi hướng (2026-10-08):** bộ sinh chính của khung là **FedDP-Marginal** (`models/marginal.py`, cấu hình MGd/MGl/MGs), CVAE thành đối chứng (bằng chứng O1.9); tìm kiếm DP-FedSGD và quét bit SecAgg cho CVAE không chạy. [toàn văn ở dưới](#o23) | ở dưới | ĐÃ GHI |
+| O3.2 | O3: đánh giá đủ và cải tiến FedDP-Marginal (người dùng duyệt 2026-10-08) | <a id="row-o32"></a>**(b) Cải tiến** (`models/marginal_bn.py`: mạng Bayes theo lớp, cây là trường hợp bậc 1; mọi tuỳ chọn giữ nguyên số bảng mỗi bản ghi của 3 lần công bố nên kế toán không đổi). [toàn văn ở dưới](#o32) | ở dưới | ĐÃ GHI |
+| O3.3 | O3 thêm: hậu xử lý các bảng đã công bố (người dùng duyệt 2026-10-08) | <a id="row-o33"></a>`marginal.refine` (không tốn thêm ε, chỉ dùng bảng đã công bố) … [toàn văn ở dưới](#o33) | ở dưới | ĐÃ GHI |
+| O4.1 | O4: `ppfeddata recommend` (người dùng duyệt 2026-10-07) | <a id="row-o41"></a>`recommend.py`: đầu vào là yêu cầu triển khai: server có tin được không (không tin: chỉ giữ cấu hình có SecAgg hoặc DP cục bộ), client có thể thông đồng không (có: DP phân tán tính ε với một client trung thực), ε tối đa, MB/vòng, MB tổng, số vòng, ưu tiên (macro-F1 TSTR, F1 nhị phân, recall lớp hiếm), recall lớp hiếm tối thiểu. [toàn văn ở dưới](#o41) | ở dưới | CODE XONG (chạy khi bảng điểm có các dòng mới) |
+| O4.2 | O4: độ bền, 11 lớp, recommend mở rộng, mục 9.10b (người dùng duyệt mức gọn 2026-10-08) | <a id="row-o42"></a>**(a) Liên bang (ε 5, `ppfeddata robustness`, `results/reports/robustness.md`):** FedDP-Marginal chỉ công bố tổng qua client, nên với nhiễu phân tán bảng đã công bố không phụ thuộc cách chia; nhiễu của mỗi client gieo theo (seed, lần công bố, mã client) nên α 0,1 và α 10 cho **kết quả giống hệt** (TSTR 0,412, F1 nhị phân 0,903, recall hiếm 0,287; 1 seed, đúng như kế hoạch). [toàn văn ở dưới](#o42) | ở dưới | ĐÃ GHI |
+| O5.1 | O5: báo cáo và đóng gói (người dùng duyệt 2026-10-08, cả phần tuỳ chọn) | <a id="row-o51"></a>**Spec v1.5:** đổi tiền đề (FedDP-Marginal là bộ sinh chính, CVAE đối chứng), luật O2-O5 (DP phân tán Skellam qua SecAgg+ thật, ε theo số client trung thực, chọn trên val bằng 3 seed, hậu xử lý không tốn ε, không giảm nhiễu riêng cho lớp hiếm, độ bền, `recommend`), lịch sử thay đổi. [toàn văn ở dưới](#o51) | ở dưới | ĐÃ GHI |
+| O5.2 | D10: chạy lại Phase 1-5 từ dữ liệu thô trên bản sao sạch (người dùng duyệt 2026-10-08) | <a id="row-o52"></a>Bản sao `git ls-files -co --exclude-standard` ở 1a0c6c8 (214 file, 3,8 MB, không có `data/`, `artifacts/`, `configs/local.yaml`), venv mới, cài theo `requirements-lock.txt` (523 s), dữ liệu thô qua `PPFEDDATA_RAW_ROOT`; `inventory` 126 s, `harmonize` 2.547 s (quét đủ, không cache), `sample` 414 s, `preprocess` 14 s, `check` 175 s, mọi lệnh exit 0. [toàn văn ở dưới](#o52) | `results/reports/clean_install.md`, `acceptance.py` | ĐÃ GHI |
 
 #### O0.1
 
@@ -1111,6 +1227,8 @@ lần (lần hai bị từ chối).
 
 Bộ phân loại của mỗi giao thức chọn theo **macro-F1 val**, nên số TSTR của bảng điểm có thể khác số "MLP" hay "RF" của báo cáo
 cuối
+
+[quay lại dòng trong bảng](#row-o01)
 
 #### O0.2
 
@@ -1123,6 +1241,8 @@ cuối
 - Số hợp lệ (decoder thuần, bộ phân loại theo val): **M1 ε 1 / 5 / 10 = 0,227 / 0,258 / 0,243, M3 ε 5 = 0,256**; B3 0,420, M2 0,417. Tức khoảng cách
   do DP gây ra là 0,16-0,19 macro-F1, không phải 0,13
 
+[quay lại dòng trong bảng](#row-o02)
+
 #### O0.3
 
 Mặt Pareto: B3, M2 (không DP), M1-ε1, M1-ε5, M3-ε5. **M1-ε10 bị M1-ε1 và M1-ε5 trội** (ε lớn hơn mà utility không hơn): đường utility
@@ -1131,6 +1251,8 @@ hình.
 
 Bộ phân loại trực tiếp bằng FL (tham chiếu) ở DP: 0,246 / 0,285 / 0,292, **cao hơn route CVAE hợp lệ** ở cùng ε. MIA có truy cập mô hình chưa chạy cho
 M2 và M3 (n/a)
+
+[quay lại dòng trong bảng](#row-o03)
 
 #### O1.1
 
@@ -1154,6 +1276,8 @@ luyện); ε kết hợp 4,998 (Opacus) và 4,999 (độc lập)
 
 **Bằng chứng:** `fl/dp_stats.py`, `fl/dp_utils.py`, `eval/dp_check.py`, `tests/test_o1.py`
 
+[quay lại dòng trong bảng](#row-o11)
+
 #### O1.2
 
 Trọng số lớp trong loss (`hp.cw_power` = p): w_c = (n / (số lớp có mặt × n_c))^p, kẹp ở 10, chuẩn hoá để trung bình theo bản ghi bằng 1; tính từ nhãn
@@ -1165,6 +1289,8 @@ hơn C. p = 0 giữ nguyên hành vi cũ (mọi lần chạy trước không đ�
 Không dùng lấy mẫu cân bằng lớp: phá giả định lấy mẫu Poisson đều của kế toán
 
 **Bằng chứng:** `fl/core.py` (`class_weights`), `models/cvae.py` (`loss_terms(..., weights)`)
+
+[quay lại dòng trong bảng](#row-o12)
 
 #### O1.3
 
@@ -1180,6 +1306,8 @@ recall lớp hiếm val được lưu kèm. Sổ chạy và tập test không b�
 
 Bước chốt (`--final`): thử nghiệm tốt nhất của mỗi ε chạy 3 seed thành `M1o-t<n>-eps<e>` và `M3o-...` (cùng thiết lập + SecAgg+, mỗi client vẫn tự đủ
 nhiễu: M3-local), mỗi mô hình đánh giá hai biến thể đều nằm trong ε
+
+[quay lại dòng trong bảng](#row-o13)
 
 #### O1.4
 
@@ -1198,6 +1326,8 @@ nhiễu: M3-local), mỗi mô hình đánh giá hai biến thể đều nằm tr
 
 **Bằng chứng:** `artifacts/optuna_dpfull_eps{5,1}_6class.db`, `artifacts/o1_search.log`, `configs/best_cvae_dp_full.yaml` (chỉ có ε 5)
 
+[quay lại dòng trong bảng](#row-o14)
+
 #### O1.5
 
 - (1) Thử nghiệm có width 256 bị **cắt ngay** (`optuna.TrialPruned`, `tune_dp_full.skip_reason`) thay vì chạy rồi chết sau ~8 phút vì hết RAM
@@ -1211,6 +1341,8 @@ nhiễu: M3-local), mỗi mô hình đánh giá hai biến thể đều nằm tr
   sampler nay đặt lại sau khi nạp study với `seed + số thử nghiệm đã có`.
   - Hệ quả: ε 1 (resume) và ε 10 (mới, seed 1 vì anchor đã xếp hàng) có điểm khởi đầu khác ε 5; study ε 5 không bị ảnh hưởng (đã
     xong)
+
+[quay lại dòng trong bảng](#row-o15)
 
 #### O1.8
 
@@ -1228,6 +1360,8 @@ nhiễu: M3-local), mỗi mô hình đánh giá hai biến thể đều nằm tr
 - **Kết quả tìm kiếm (val, seed 0):** ε 1: tốt nhất #33 0,234 (anchor 0,206; latent 8, width 128, batch 256, 30 vòng × 4 epoch, C 0,64, `cw_power` 1,
   `stat_frac` 0,02, `res_clip` 4, decoder thuần); ε 5: #27 0,272 (anchor 0,225); ε 10: #12 0,277 (anchor 0,267; latent 8, width 128, batch 256, 30 ×
   2, C 5,3, `cw_power` 0, `stat_frac` 0,05, nhiễu phần dư DP), 12 thử nghiệm: 9 hoàn tất, 6 bị cắt theo luật RAM
+
+[quay lại dòng trong bảng](#row-o18)
 
 #### O1.9
 
@@ -1247,6 +1381,8 @@ nhiễu: M3-local), mỗi mô hình đánh giá hai biến thể đều nằm tr
 
 **Bằng chứng:** `results/reports/scorecard.md`, `results/scorecard.json`, `results/reports/recommend.md`
 
+[quay lại dòng trong bảng](#row-o19)
+
 #### O1.6
 
 `vs_baseline` trước đây chỉ so các nhãn có ở cả hai bảng, nên các dòng mới `M1o-eps<e>`, `M3o-eps<e>` (và `(plain)`) không được so.
@@ -1256,6 +1392,8 @@ M3 ở ε 5, nên M3o ở ε 1 và 10 được so với M1 cùng ε (ở mốc, 
 0,258).
 
 Bảng "Change against the baseline" có thêm cột `baseline` ghi dòng mốc đã dùng. Luật seed giữ nguyên
+
+[quay lại dòng trong bảng](#row-o16)
 
 #### O1.7
 
@@ -1272,6 +1410,8 @@ so mốc).
 Hạn chế: chọn tỉ lệ trên val thật không riêng tư, như việc chọn bộ phân loại
 
 **Bằng chứng:** `eval/taug_rare.py`, lệnh `taug-rare`, `scorecard.py`, `aggregate.py`, `tests/test_taug_rare.py` (3 test)
+
+[quay lại dòng trong bảng](#row-o17)
 
 #### O2.1
 
@@ -1303,6 +1443,8 @@ Tìm kiếm `tune-fedsgd` (Optuna theo từng ε, cùng cách chấm điểm val
 
 **Bằng chứng:** `fl/dpfedsgd.py`, `tune_fedsgd.py`, `fl/dp_utils.py`, `scorecard.py`, `aggregate.py`, `tests/test_dpfedsgd.py` (8 test)
 
+[quay lại dòng trong bảng](#row-o21)
+
 #### O2.2
 
 **Phát hiện:**
@@ -1318,6 +1460,8 @@ Tìm kiếm `tune-fedsgd` (Optuna theo từng ε, cùng cách chấm điểm val
 - Cấu hình `M2-c32`, `M2-c16`, `M3o-t<n>-eps<e>-c16`; lệnh `secagg-bits`. Mặc định (không `compact`) giữ nguyên hành vi cũ
 
 **Bằng chứng:** `fl/secagg.py`, `fl/app.py`, `fl/bandwidth.py`, `aggregate.py`, `scorecard.py`, `tests/test_secagg_compact.py` (5 test)
+
+[quay lại dòng trong bảng](#row-o22)
 
 #### O3.1
 
@@ -1345,6 +1489,8 @@ M1/M3):
 
 **Bằng chứng:** `models/marginal.py`, `tune_marginal.py`, `models/b2.py` (`sample_fn`), `tune_dp_full.val_scores_xy`, `aggregate.py`, `scorecard.py`,
 `tests/test_marginal.py` (9 test)
+
+[quay lại dòng trong bảng](#row-o31)
 
 #### O2.3
 
@@ -1378,6 +1524,8 @@ M1/M3):
 - Kiểm thử: `tests/test_marginal.py` (13 test), toàn bộ `pytest` 439 qua
 
 **Bằng chứng:** `models/marginal.py`, `fl/mg_app.py`, `tune_marginal.py`, `aggregate.py`, `scorecard.py`, `tests/test_marginal.py`
+
+[quay lại dòng trong bảng](#row-o23)
 
 #### O3.2
 
@@ -1419,6 +1567,8 @@ vượt ngưỡng 0,55 của cấu hình): rò rỉ tăng theo ε như kỳ vọ
 **Bằng chứng:** `models/marginal_bn.py`, `mia_marginal.py`, `tune_marginal.py`, `scorecard.py` (cột C2ST, MIA của MG), `tests/test_marginal_bn.py` (7
 test), `results/mia_marginal.json`, `results/reports/scorecard.md`
 
+[quay lại dòng trong bảng](#row-o32)
+
 #### O3.3
 
 `marginal.refine` (không tốn thêm ε, chỉ dùng bảng đã công bố):
@@ -1442,6 +1592,8 @@ test), `results/mia_marginal.json`, `results/reports/scorecard.md`
 
 **Bằng chứng:** `models/marginal.py`, `fl/mg_app.py`, `tune_marginal.py`, `aggregate.py`, `scorecard.py`, `tests/test_marginal.py` (2 test mới)
 
+[quay lại dòng trong bảng](#row-o33)
+
 #### O4.1
 
 `recommend.py`: đầu vào là yêu cầu triển khai: server có tin được không (không tin: chỉ giữ cấu hình có SecAgg hoặc DP cục bộ), client có thể thông
@@ -1457,6 +1609,8 @@ cậy, SecAgg, MB/vòng, MB tổng; không dùng thời gian FL và TAug), chọ
 trong trình duyệt). Mục 9.10 của báo cáo cuối sẽ dùng cùng logic ở O5
 
 **Bằng chứng:** `recommend.py`, lệnh `recommend`, `tests/test_recommend.py` (5 test)
+
+[quay lại dòng trong bảng](#row-o41)
 
 #### O4.2
 
@@ -1483,6 +1637,8 @@ trong trình duyệt). Mục 9.10 của báo cáo cuối sẽ dùng cùng logic 
 **Bằng chứng:** `robustness.py`, `tune_marginal.py` (`tag`), `tune_dp_full.rare_labels`, `recommend.py`, `scorecard.py`, `aggregate.py`,
 `mia_marginal.py`, `interpret_report.py` (`_guide_o4`), `tests/test_recommend.py`, `tests/test_marginal.py`
 
+[quay lại dòng trong bảng](#row-o42)
+
 #### O5.1
 
 **Spec v1.5:**
@@ -1507,6 +1663,8 @@ trong trình duyệt). Mục 9.10 của báo cáo cuối sẽ dùng cùng logic 
 **Bằng chứng:** `PP-FedData_Implementation_Spec.md`, `aggregate.py`, `interpret.py`, `interpret_report.py`, `limitations.py`, `README.md`,
 `README.vi.md`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `tests/test_demo.py`, `tests/test_accept.py`
 
+[quay lại dòng trong bảng](#row-o51)
+
 #### O5.2
 
 Bản sao `git ls-files -co --exclude-standard` ở 1a0c6c8 (214 file, 3,8 MB, không có `data/`, `artifacts/`, `configs/local.yaml`), venv mới, cài theo
@@ -1520,21 +1678,23 @@ Bản sao `git ls-files -co --exclude-standard` ở 1a0c6c8 (214 file, 3,8 MB, k
 
 Ghi tay vào `results/reports/clean_install.md`; D10 nay PASS. Không chạy lại Phase 6-14 trên bản sao
 
+[quay lại dòng trong bảng](#row-o52)
+
 ## Phase 15 - Vòng tiếp theo: DP mức nhóm và ngưỡng client trung thực (P1), phía IDS và tăng cường cục bộ (P2)
 
 Người dùng chọn mục 1, 2, 5, 6 trong danh sách cải thiện (2026-10-08): đơn vị bảo vệ cả stream và capture, t ∈ {3, 2}, bộ sinh cho P2 là cấu hình chính và đối chứng. Gate P1 = mục 1 + 2, Gate P2 = mục 5 + 6.
 
 | # | Spec nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| P1.1 | ε của FedDP-Marginal ở mức bản ghi (một gói tin) | **DP mức nhóm (mục 1).** [toàn văn ở dưới](#p11) | ở dưới | ĐÃ GHI |
-| P1.2 | DP phân tán: mỗi client thêm 1/K phương sai, ε đích chỉ đúng khi cả K client trung thực (O2) | **Ngưỡng client trung thực t (mục 2).** [toàn văn ở dưới](#p12) | ở dưới | ĐÃ GHI |
-| P1.3 | Bảng điểm và `recommend` (O0, O4) chỉ có ε mức bản ghi | `scorecard`: regex MG nhận hậu tố `-strm{m}`, `-cap{m}`, `-t{t}`; mỗi dòng có `unit` (packet / stream / capture, None khi không DP) và `honest_t`. [toàn văn ở dưới](#p13) | ở dưới | ĐÃ GHI |
-| P2.1 | TSTR: IDS học trên `tune.syn_per_class` = 5.000 dòng sinh mỗi lớp, lấy arg-max xác suất (Phase 6) | **Tuỳ chọn phía IDS (mục 5)**, bộ sinh giữ nguyên: (a) dùng cả 20.000 dòng sinh đã lưu mỗi lớp; (b) nhân xác suất lớp với vector trọng số chọn trên **val** (tìm theo toạ độ trên {0,25; 0,5; 1; 2; 4}, 2 vòng, cực đại trung bình macro-F1 val của 3 seed), rồi lấy arg-max. [toàn văn ở dưới](#p21) | ở dưới | ĐÃ GHI |
-| P2.2 | TAug (Phase 6): dữ liệu thật + dữ liệu sinh từ chính các dòng đó, ở máy chủ | **Tăng cường cục bộ ở từng client (mục 6).** [toàn văn ở dưới](#p22) | ở dưới | ĐÃ GHI |
-| P2.3 | Báo cáo cuối và README (người dùng duyệt 2026-10-08) | Báo cáo: mục mới **9.11** (đơn vị bảo vệ, ngưỡng t, tuỳ chọn phía IDS, tăng cường cục bộ; 4 bảng) và một gạch đầu dòng 'Follow-up round (9.11)' ở 9.0, sinh từ `results/privacy_units.json` và `results/ids_followup.json` (`interpret_report._followup`, `_followup_bullet`); gạch đầu dòng 9.0 vào khối kết quả của hai README. [toàn văn ở dưới](#p23) | ở dưới | ĐÃ GHI |
-| P2.4 | Ngưỡng t (P1.2): có lấy t = 3 làm mặc định của khung? | **Người dùng chọn phương án B (2026-10-08):** mặc định giữ t = K (việc t = 3 không tốn utility mới đo ở K = 5; t cố định sẽ đắt hơn khi K lớn); t là tuỳ chọn mà `recommend` chọn theo yêu cầu. [toàn văn ở dưới](#p24) | ở dưới | ĐÃ GHI |
-| P2.5 | Báo cáo sinh tự động hiển thị đúng (Phase 11, 13) | Kiểm tra cú pháp và hiển thị (người dùng yêu cầu 2026-10-08) trên 19 báo cáo `.md`, `recommend.html`, hai README, spec và nhật ký này … [toàn văn ở dưới](#p25) | ở dưới | ĐÃ GHI |
-| P2.6 | Phase 13: README đủ để người khác chạy lại (D10) | **Tài liệu định hướng cho người mới (người dùng duyệt 2026-10-09).** [toàn văn ở dưới](#p26) | ở dưới | ĐÃ GHI |
+| P1.1 | ε của FedDP-Marginal ở mức bản ghi (một gói tin) | <a id="row-p11"></a>**DP mức nhóm (mục 1).** [toàn văn ở dưới](#p11) | ở dưới | ĐÃ GHI |
+| P1.2 | DP phân tán: mỗi client thêm 1/K phương sai, ε đích chỉ đúng khi cả K client trung thực (O2) | <a id="row-p12"></a>**Ngưỡng client trung thực t (mục 2).** [toàn văn ở dưới](#p12) | ở dưới | ĐÃ GHI |
+| P1.3 | Bảng điểm và `recommend` (O0, O4) chỉ có ε mức bản ghi | <a id="row-p13"></a>`scorecard`: regex MG nhận hậu tố `-strm{m}`, `-cap{m}`, `-t{t}`; mỗi dòng có `unit` (packet / stream / capture, None khi không DP) và `honest_t`. [toàn văn ở dưới](#p13) | ở dưới | ĐÃ GHI |
+| P2.1 | TSTR: IDS học trên `tune.syn_per_class` = 5.000 dòng sinh mỗi lớp, lấy arg-max xác suất (Phase 6) | <a id="row-p21"></a>**Tuỳ chọn phía IDS (mục 5)**, bộ sinh giữ nguyên: (a) dùng cả 20.000 dòng sinh đã lưu mỗi lớp; (b) nhân xác suất lớp với vector trọng số chọn trên **val** (tìm theo toạ độ trên {0,25; 0,5; 1; 2; 4}, 2 vòng, cực đại trung bình macro-F1 val của 3 seed), rồi lấy arg-max. [toàn văn ở dưới](#p21) | ở dưới | ĐÃ GHI |
+| P2.2 | TAug (Phase 6): dữ liệu thật + dữ liệu sinh từ chính các dòng đó, ở máy chủ | <a id="row-p22"></a>**Tăng cường cục bộ ở từng client (mục 6).** [toàn văn ở dưới](#p22) | ở dưới | ĐÃ GHI |
+| P2.3 | Báo cáo cuối và README (người dùng duyệt 2026-10-08) | <a id="row-p23"></a>Báo cáo: mục mới **9.11** (đơn vị bảo vệ, ngưỡng t, tuỳ chọn phía IDS, tăng cường cục bộ; 4 bảng) và một gạch đầu dòng 'Follow-up round (9.11)' ở 9.0, sinh từ `results/privacy_units.json` và `results/ids_followup.json` (`interpret_report._followup`, `_followup_bullet`); gạch đầu dòng 9.0 vào khối kết quả của hai README. [toàn văn ở dưới](#p23) | ở dưới | ĐÃ GHI |
+| P2.4 | Ngưỡng t (P1.2): có lấy t = 3 làm mặc định của khung? | <a id="row-p24"></a>**Người dùng chọn phương án B (2026-10-08):** mặc định giữ t = K (việc t = 3 không tốn utility mới đo ở K = 5; t cố định sẽ đắt hơn khi K lớn); t là tuỳ chọn mà `recommend` chọn theo yêu cầu. [toàn văn ở dưới](#p24) | ở dưới | ĐÃ GHI |
+| P2.5 | Báo cáo sinh tự động hiển thị đúng (Phase 11, 13) | <a id="row-p25"></a>Kiểm tra cú pháp và hiển thị (người dùng yêu cầu 2026-10-08) trên 19 báo cáo `.md`, `recommend.html`, hai README, spec và nhật ký này … [toàn văn ở dưới](#p25) | ở dưới | ĐÃ GHI |
+| P2.6 | Phase 13: README đủ để người khác chạy lại (D10) | <a id="row-p26"></a>**Tài liệu định hướng cho người mới (người dùng duyệt 2026-10-09).** [toàn văn ở dưới](#p26) | ở dưới | ĐÃ GHI |
 | P2.7 | Spec và nhật ký nằm ở thư mục gốc (spec mục 2) | Người dùng duyệt (2026-10-09): `PP-FedData_Implementation_Spec.md` và `SPEC_DEVIATIONS.md` chuyển vào `docs/` bằng `git mv` (giữ lịch sử). Không mã hay test nào đọc hai tệp theo đường dẫn; các chỗ nhắc theo tên ("SPEC_DEVIATIONS 3.5") vẫn đúng. Đã sửa: liên kết và cây thư mục của hai README, liên kết trong `docs/ARCHITECTURE*`, dòng cấu trúc repo trong spec mục 2 | `docs/`, `README.md`, `README.vi.md`, `tests/test_docs.py` | ĐÃ GHI |
 
 #### P1.1
@@ -1561,6 +1721,8 @@ Người dùng chọn mục 1, 2, 5, 6 trong danh sách cải thiện (2026-10-0
 **Bằng chứng:** `src/ppfeddata/group_dp.py`, `privacy_units.py`, `models/marginal.py`, `fl/mg_app.py`, `configs/best_group_dp.yaml`,
 `results/reports/privacy_units.md`, `tests/test_group_dp.py`
 
+[quay lại dòng trong bảng](#row-p11)
+
 #### P1.2
 
 **Ngưỡng client trung thực t (mục 2).**
@@ -1573,6 +1735,8 @@ Người dùng chọn mục 1, 2, 5, 6 trong danh sách cải thiện (2026-10-0
 - Tham số mặc định (t = K) giữ nguyên đặc tả lần chạy, nên các lần chạy cũ vẫn khớp khi resume
 
 **Bằng chứng:** `models/marginal.py`, `fl/mg_app.py`, `privacy_units.py`, `tests/test_group_dp.py`
+
+[quay lại dòng trong bảng](#row-p12)
 
 #### P1.3
 
@@ -1592,6 +1756,8 @@ lưu, rút lại nếu không khớp (tất định theo seed), nên không ản
 
 **Bằng chứng:** `scorecard.py`, `recommend.py`, `aggregate.py`, `limitations.py`, `cli.py` (`privacy-units`), `results/reports/recommend.md`,
 `tests/test_group_dp.py`
+
+[quay lại dòng trong bảng](#row-p13)
 
 #### P2.1
 
@@ -1614,6 +1780,8 @@ lưu, rút lại nếu không khớp (tất định theo seed), nên không ản
 **Bằng chứng:** `src/ppfeddata/ids_followup.py` (`item5`, `choose_weights`), `cli.py` (`ids-followup`), `results/ids_followup.json`,
 `results/reports/ids_followup.md`, `tests/test_ids_followup.py`
 
+[quay lại dòng trong bảng](#row-p21)
+
 #### P2.2
 
 **Tăng cường cục bộ ở từng client (mục 6).**
@@ -1630,6 +1798,8 @@ lưu, rút lại nếu không khớp (tất định theo seed), nên không ản
 **Bằng chứng:** `src/ppfeddata/ids_followup.py` (`item6`), `results/ids_followup.json`, `results/reports/ids_followup.md`,
 `tests/test_ids_followup.py`
 
+[quay lại dòng trong bảng](#row-p22)
+
 #### P2.3
 
 Báo cáo: mục mới **9.11** (đơn vị bảo vệ, ngưỡng t, tuỳ chọn phía IDS, tăng cường cục bộ; 4 bảng) và một gạch đầu dòng 'Follow-up round (9.11)' ở 9.0,
@@ -1640,6 +1810,8 @@ Cột 'best option' của mục 5 đọc trên test, chỉ để tham khảo, kh
 'Kết quả' trỏ tới 9.11
 
 **Bằng chứng:** `interpret_report.py`, `README.md`, `README.vi.md`, `results/reports/final_report.md`, `tests/test_ids_followup.py`
+
+[quay lại dòng trong bảng](#row-p23)
 
 #### P2.4
 
@@ -1661,6 +1833,8 @@ tuỳ chọn mà `recommend` chọn theo yêu cầu.
 
 **Bằng chứng:** `mia_marginal.py`, `recommend.py`, `interpret_report.py`, `PP-FedData_Implementation_Spec.md`, `results/mia_marginal.json`,
 `results/recommend.json`, `results/reports/recommend.md`, `tests/test_group_dp.py`
+
+[quay lại dòng trong bảng](#row-p24)
 
 #### P2.5
 
@@ -1686,6 +1860,8 @@ nghị).
 **Bằng chứng:** `eval/baselines.py`, `limitations.py`, `acceptance.py`, `fl/b3.py`, `fl/m1.py`, `fl/m2.py`, các báo cáo trên, `README.md`,
 `README.vi.md`, `results/reports/final_report.md`, `PP-FedData_Implementation_Spec.md`, `tests/test_eval.py`, `tests/test_demo.py`
 
+[quay lại dòng trong bảng](#row-p25)
+
 #### P2.6
 
 **Tài liệu định hướng cho người mới (người dùng duyệt 2026-10-09).** README (EN + vi):
@@ -1709,16 +1885,18 @@ nghị).
 **Bằng chứng:** `README.md`, `README.vi.md`, `docs/`, `src/ppfeddata/README.md`, `configs/README.md`, `results/README.md`, `tests/README.md`,
 `demo/README.md`, `tests/test_docs.py`
 
+[quay lại dòng trong bảng](#row-p26)
+
 ## Phase 16 - Vòng Q1: FedDP-Marginal không DP, thường và qua SecAgg+
 
 Người dùng duyệt (2026-10-12) chạy hai ô còn trống của ma trận bảo vệ FedDP-Marginal (không DP + SecAgg+, không DP + không SecAgg), như B3 và M2 với CVAE; FL + MG + DP đã có (MGl), WGAN-GP không chạy. Gate Q1 = mã, chạy, đo; Gate Q2 = tích hợp.
 
 | # | Spec nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| Q1.1 | FedDP-Marginal chỉ có cấu hình DP (v1.5) | **Chế độ không DP và vòng Flower thường.** [toàn văn ở dưới](#q11) | ở dưới | ĐÃ GHI |
-| Q1.2 | Chọn trên val bằng 3 seed (v1.5) | Bin thô không DP, lưới {4, 8, 16, 32, 64} (64 = không gộp bin), macro-F1 val trung bình 3 seed: 0,406 / 0,394 / **0,408** / 0,398 / 0,402 (std 0,003-0,021) → **16**; mọi mức nằm trong std seed của nhau. [toàn văn ở dưới](#q12) | `configs/best_marginal_nodp.yaml`, `results/reports/mg_nodp.md` | ĐÃ GHI |
-| Q1.3 | R4 (giá và lợi của DP) chỉ đo được cho CVAE, so với B3 | **Giá DP của FedDP-Marginal so với chính nó** (luật R1: bootstrap ghép cặp + std seed, RF / MLP): ε 1 −0,055 / −0,063, ε 5 −0,036 / −0,043, ε 10 −0,031 / −0,016 → kém hơn ở 5/6 phép so (ε 10 MLP: không tác dụng); recall lớp hiếm −0,004 đến −0,115. [toàn văn ở dưới](#q13) | `results/mg_nodp.json`, `results/mia_marginal.json` | ĐÃ GHI |
-| Q1.4 | Báo cáo, bảng điểm, `recommend` (Phase 12, O0, O4) | **Không đưa vào ma trận R1-R6:** hai lượt công bố cùng dữ liệu nên sẽ bị đếm hai lần, và R1-R6 giữ ma trận của spec (các số như "RF 1/13 bộ sinh" không đổi). [toàn văn ở dưới](#q14) | ở dưới | ĐÃ GHI |
+| Q1.1 | FedDP-Marginal chỉ có cấu hình DP (v1.5) | <a id="row-q11"></a>**Chế độ không DP và vòng Flower thường.** [toàn văn ở dưới](#q11) | ở dưới | ĐÃ GHI |
+| Q1.2 | Chọn trên val bằng 3 seed (v1.5) | <a id="row-q12"></a>Bin thô không DP, lưới {4, 8, 16, 32, 64} (64 = không gộp bin), macro-F1 val trung bình 3 seed: 0,406 / 0,394 / **0,408** / 0,398 / 0,402 (std 0,003-0,021) → **16**; mọi mức nằm trong std seed của nhau. [toàn văn ở dưới](#q12) | `configs/best_marginal_nodp.yaml`, `results/reports/mg_nodp.md` | ĐÃ GHI |
+| Q1.3 | R4 (giá và lợi của DP) chỉ đo được cho CVAE, so với B3 | <a id="row-q13"></a>**Giá DP của FedDP-Marginal so với chính nó** (luật R1: bootstrap ghép cặp + std seed, RF / MLP): ε 1 −0,055 / −0,063, ε 5 −0,036 / −0,043, ε 10 −0,031 / −0,016 → kém hơn ở 5/6 phép so (ε 10 MLP: không tác dụng); recall lớp hiếm −0,004 đến −0,115. [toàn văn ở dưới](#q13) | `results/mg_nodp.json`, `results/mia_marginal.json` | ĐÃ GHI |
+| Q1.4 | Báo cáo, bảng điểm, `recommend` (Phase 12, O0, O4) | <a id="row-q14"></a>**Không đưa vào ma trận R1-R6:** hai lượt công bố cùng dữ liệu nên sẽ bị đếm hai lần, và R1-R6 giữ ma trận của spec (các số như "RF 1/13 bộ sinh" không đổi). [toàn văn ở dưới](#q14) | ở dưới | ĐÃ GHI |
 
 #### Q1.1
 
@@ -1734,6 +1912,8 @@ Người dùng duyệt (2026-10-12) chạy hai ô còn trống của ma trận b
 
 **Bằng chứng:** `models/marginal.py`, `fl/mg_app.py`, `fl/secagg.py`, `mia_marginal.py`, `mg_nodp.py`, `tests/test_mg_nodp.py` (7 test)
 
+[quay lại dòng trong bảng](#row-q11)
+
 #### Q1.2
 
 Bin thô không DP, lưới {4, 8, 16, 32, 64} (64 = không gộp bin), macro-F1 val trung bình 3 seed: 0,406 / 0,394 / **0,408** / 0,398 / 0,402 (std
@@ -1743,6 +1923,8 @@ Chạy cuối 3 seed qua Flower thật: `MGs-nodp` và `MGp-nodp` TSTR macro-F1 
 tổng chính xác\| = 0 ở mọi vòng; **bảng và dữ liệu sinh giống hệt từng bit ở 3/3 seed**; byte 0,174 so với 0,129 MB/vòng (**1,34×**), thời gian 23,1
 so với 21,1 s cho ba vòng (**1,10×**)
 
+[quay lại dòng trong bảng](#row-q12)
+
 #### Q1.3
 
 **Giá DP của FedDP-Marginal so với chính nó** (luật R1: bootstrap ghép cặp + std seed, RF / MLP): ε 1 −0,055 / −0,063, ε 5 −0,036 / −0,043, ε 10
@@ -1751,6 +1933,8 @@ so với 21,1 s cho ba vòng (**1,10×**)
 **MIA lên bảng công bố:** không DP 0,560 (lớp hiếm 0,582, TPR 1,6 % ở FPR 1 %), vượt ngưỡng 0,55; DP 0,514 / 0,522 / 0,531 (ε 1 / 5 / 10); đối chứng
 không nhiễu trên nửa dữ liệu 0,583. Khác CVAE (MIA ở mức ngẫu nhiên kể cả ε = ∞), ở đây phép tấn công tách được bản không DP với các bản có DP. **So
 với B3** (CVAE không DP, TSTR): RF +0,048, MLP +0,024 (hơn)
+
+[quay lại dòng trong bảng](#row-q13)
 
 #### Q1.4
 
@@ -1769,6 +1953,8 @@ với B3** (CVAE không DP, TSTR): RF +0,048, MLP +0,024 (hơn)
 
 **Bằng chứng:** `interpret_report.py`, `scorecard.py`, `recommend.py`, `aggregate.py`
 
+[quay lại dòng trong bảng](#row-q14)
+
 ## Phase 17 - Nguồn gốc dữ liệu thô: CSV Normal trích từ PCAP
 
 Người dùng yêu cầu (2026-10-13) chứng minh CSV Normal mà nhóm trích từ PCAP là chuẩn, vì bản phát hành trên Kaggle chỉ có CSV cho các capture tấn
@@ -1782,10 +1968,10 @@ dưới đây ở `results/data_provenance.json` và `results/reports/data_prove
 
 | # | Spec nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| 17.1 | Phase 1: Normal đọc từ `normal_csv_dir` (spec coi như đã có CSV) | **Nguồn và tính đầy đủ.** [toàn văn ở dưới](#171) | mục 0, 2, 3 của `data_provenance.md` | ĐÃ GHI |
-| 17.2 | (spec không có) | **Quy trình so với CSV của tác giả.** [toàn văn ở dưới](#172) | mục 1 | ĐÃ GHI |
-| 17.3 | (spec không có) | **Tái tạo thiết lập xuất của tác giả.** [toàn văn ở dưới](#173) | mục 4 | ĐÃ GHI |
-| 17.4 | (spec không có) | **Ảnh hưởng lên kết quả.** [toàn văn ở dưới](#174) | mục 5; `limitations.py`; `tests/test_extraction_check.py` | ĐÃ GHI (trích lại: làm ở Phase 18) |
+| 17.1 | Phase 1: Normal đọc từ `normal_csv_dir` (spec coi như đã có CSV) | <a id="row-171"></a>**Nguồn và tính đầy đủ.** [toàn văn ở dưới](#171) | mục 0, 2, 3 của `data_provenance.md` | ĐÃ GHI |
+| 17.2 | (spec không có) | <a id="row-172"></a>**Quy trình so với CSV của tác giả.** [toàn văn ở dưới](#172) | mục 1 | ĐÃ GHI |
+| 17.3 | (spec không có) | <a id="row-173"></a>**Tái tạo thiết lập xuất của tác giả.** [toàn văn ở dưới](#173) | mục 4 | ĐÃ GHI |
+| 17.4 | (spec không có) | <a id="row-174"></a>**Ảnh hưởng lên kết quả.** [toàn văn ở dưới](#174) | mục 5; `limitations.py`; `tests/test_extraction_check.py` | ĐÃ GHI (trích lại: làm ở Phase 18) |
 
 #### 17.1
 
@@ -1800,6 +1986,8 @@ dưới đây ở `results/data_provenance.json` và `results/reports/data_prove
   50 cho 20, 5, 3 phần giống từng byte (SHA-256).
 - Tổng 45.580.102 + 14.044.724 dòng tấn công = 59.624.826, đúng `expected_counts` của Phase 1
 
+[quay lại dòng trong bảng](#row-171)
+
 #### 17.2
 
 **Quy trình so với CSV của tác giả.**
@@ -1810,6 +1998,8 @@ dưới đây ở `results/data_provenance.json` và `results/reports/data_prove
   ở SYN_DDoS-AD_1), 0/26.213 gói không IP; trong CSV của tác giả, "time delta" bằng khoảng cách tới gói **được giữ** liền trước ở 100 % số dòng mọi
   capture, tức CSV được xuất qua bộ lọc hiển thị.
 - CSV Normal giữ mọi gói: 44,8 % dòng là gói broker gửi, 0,5 % không IP
+
+[quay lại dòng trong bảng](#row-172)
 
 #### 17.3
 
@@ -1825,6 +2015,8 @@ dưới đây ở `results/data_provenance.json` và `results/reports/data_prove
   `info` 19 % (khác cách viết, ví dụ mũi tên cổng).
 - **Kết luận:** mọi khác biệt có ảnh hưởng (tập dòng, `time_delta`, `irtt`) đến từ hai thiết lập xuất của tác giả; phần còn lại do khác phiên bản
   Wireshark (0,04 % dòng) hoặc nằm ở cột không dùng
+
+[quay lại dòng trong bảng](#row-173)
 
 #### 17.4
 
@@ -1845,6 +2037,8 @@ dưới đây ở `results/data_provenance.json` và `results/reports/data_prove
   sung của spec v1.5.
 - Trích lại Normal bằng `-2 -Y "ip.dst==192.168.80.49"` rồi chạy lại toàn bộ (ước tính 25-40 giờ máy) để sau
 
+[quay lại dòng trong bảng](#row-174)
+
 ## Phase 18 - Vòng R: trích lại Normal theo thiết lập của tác giả và chạy lại toàn bộ nghiên cứu
 
 Người dùng duyệt (2026-10-15) phương án A **bản đầy đủ** (chạy lại cả các tìm kiếm của CVAE), cùng: giữ SYN_DDoS-AD_1 như bản Kaggle (tác giả giữ cả
@@ -1856,22 +2050,22 @@ git (commit `a4c4601` trở về trước).
 
 | # | Spec nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| R.1 | Phase 1: `normal_csv_dir` = CSV Normal đã có | **R0, trích lại.** [toàn văn ở dưới](#r1) | ở dưới | ĐÃ GHI |
-| R.2 | Phase 1-5 trên dữ liệu cũ | **R1, chuẩn bị dữ liệu.** [toàn văn ở dưới](#r2) | ở dưới | ĐÃ GHI |
-| R.3 | Phase 6-11 (ma trận CVAE, G4) | **R2** (2026-10-15 18:27 → 10-16 00:53, script `artifacts/_round_r/r2.sh`, cùng lệnh và cùng thứ tự như nghiên cứu thứ nhất): `baseline`, `tune` (30 thử nghiệm), `b2`, `benchmark`, `b3`, `m1`, `tune-dp` (24), `verify-dp` với 4 thử nghiệm tốt nhất trên proxy (18, 13, 10, 23; luật 9.12), `m1 --tuned`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run --stage trial`. [toàn văn ở dưới](#r3) | ở dưới | ĐÃ GHI |
-| R.4 | Phase 13+ và O0-O1 | **R2b + R3** (10-16 01:07 → 14:03, `artifacts/_round_r/r2b_r3.sh`, người dùng duyệt chạy liền) … [toàn văn ở dưới](#r4) | ở dưới | ĐÃ GHI |
-| R.5 | O3 (lưới 1 seed), cấu hình chính MG-eps1/5/10 = MGr-eps1, MGs-eps5, MGs-eps10 (spec v1.5) | **Giai đoạn 4 của vòng R** (10-16 14:06 → 20:49, `artifacts/_round_r/r4.sh`): lưới O3.1 nay chọn bằng **trung bình 3 seed** trên val (`tune_marginal.search(seeds=(0, 1, 2))`), cho ε 0,5 / 1 / 2 / 5 / 10 / 20 (thêm ba mức theo duyệt): chọn 8 bin (0,15/0,05/0,8), 16 (0,3/0,1/0,6), 32 (0,15/0,05/0,8), 16 (0,15/0,05/0,8), 8 (0,5/0,1/0,4), 8 (0,5/0,1/0,4). [toàn văn ở dưới](#r5) | ở dưới | ĐÃ GHI |
-| R.6 | Mở rộng A2, A3 (11.9), SMOTE liên kết (13.10) chưa làm | **Chạy lại theo luật mới và giai đoạn 5** (10-16 21:06 → 22:58, `artifacts/_round_r/r4b_r5.sh`). [toàn văn ở dưới](#r6) | ở dưới | ĐÃ GHI |
-| R.7 | Hạn chế "What was not compared": chưa thử bộ phân loại huấn luyện bằng FL với DP phân tán | **Sau vòng R (2026-10-17, người dùng duyệt bản gọn, rồi duyệt thêm tinh chỉnh từng ε và đối chứng không nhiễu).** [toàn văn ở dưới](#r7) | ở dưới | ĐÃ GHI |
-| R.8 | Một spec và một nhật ký, bằng tiếng Việt; khối `results` của README giống hệt và bằng tiếng Anh ở hai README (13.11) | **Tài liệu sau vòng R (người dùng duyệt 2026-10-21; rà soát đồng bộ 2026-10-25).** [toàn văn ở dưới](#r8) | ở dưới | ĐÃ GHI |
-| R.9 | Báo cáo: "Not tested here" của 9.10, đoạn cách đánh giá một chênh lệch, gạch đầu dòng độ nhạy (9.0 và hai README), tiêu đề 8c | **Câu lỗi thời sau vòng R (phát hiện 2026-10-28 khi giải thích phần dữ liệu cho người dùng; người dùng yêu cầu sửa ngay).** [toàn văn ở dưới](#r9) | ở dưới | ĐÃ SỬA |
-| R.10 | Hạn chế "Non-private tuning" (mục 10 của báo cáo, hai README) | **Hạn chế ghi thiếu (phát hiện 2026-11-05 khi giải thích bước chọn cấu hình cho người dùng; người dùng yêu cầu sửa ngay).** [toàn văn ở dưới](#r10) | ở dưới | ĐÃ SỬA |
-| R.11 | Báo cáo chưa đối chiếu kết quả với công bố nào trên bộ dữ liệu này | **Thêm mục 9.13 (2026-11-09, người dùng yêu cầu và duyệt: mục trong báo cáo, script và số trong repo, chỉ giữ bài đã đọc toàn văn).** [toàn văn ở dưới](#r11) | ở dưới | ĐÃ GHI |
-| R.12 | Báo cáo có nói 8 trên 11 lớp con được kiểm tra trên một khối của chính capture huấn luyện, nhưng chưa đo việc đó làm điểm thay đổi bao nhiêu | **Thêm mục 9.14 (2026-11-17, người dùng yêu cầu và duyệt sau khi giảng viên hỏi cách chia dữ liệu ảnh hưởng thế nào đến tính tổng quát).** [toàn văn ở dưới](#r12) | ở dưới | ĐÃ GHI |
-| R.13 | Một bản review luận văn từ bên ngoài (2026-11-22) chỉ ra hai chỗ code làm khác với luận văn: route CVAE dùng để so với FedDP-Marginal được chọn theo macro-F1 trên tập **test**, và các lần chạy t = 2 của vòng ngưỡng gateway trung thực dùng ngưỡng khôi phục Shamir **3**, trong khi luận văn viết t = 2 cần 4 | **Đã sửa cả hai trong code (2026-11-23, người dùng yêu cầu sửa mọi điểm của bản review).** [toàn văn ở dưới](#r13) | ở dưới | ĐÃ SỬA |
-| R.14 | `requirements-lock.txt`, file mà README bảo người đọc cài để có "đúng các phiên bản đã dùng cho kết quả", là toàn bộ `pip freeze` của máy: 175 gói, trong đó 70 gói không liên quan đến nghiên cứu (ví dụ `yt-dlp`, `weasyprint`, họ `mkdocs`, `pyinstaller`) | **Đã sửa (2026-11-23, phát hiện khi rà repo, người dùng yêu cầu sửa).** [toàn văn ở dưới](#r14) | ở dưới | ĐÃ SỬA |
-| R.15 | Sau khi chuyển sang FedDP-Marginal (spec v1.5), bộ sinh của khung là FedDP-Marginal và CVAE là đường cơ sở; bộ sinh báo cáo của Phase 12 và demo của Phase 13 được viết cho CVAE, và code của chúng coi mọi mục DP là M1 | **Đã sửa (2026-11-26, người dùng phát hiện trong demo; người dùng yêu cầu rà soát toàn bộ dự án và duyệt sửa mọi điểm tìm được).** [toàn văn ở dưới](#r15) | ở dưới | ĐÃ SỬA |
-| R.16 | Demo trộn hai ngôn ngữ: giao diện riêng của nó (tên trang, tiêu đề, ô chọn, chú thích trợ giúp, bảng mô hình đe dọa, thanh bên) bằng tiếng Việt, còn mọi đoạn trích từ báo cáo (mục 9.0-9.10b, các hạn chế, bảng R6) bằng tiếng Anh; trang tương tác `recommend.html` mà trang 3 của demo trỏ tới cũng bằng tiếng Việt | **Đã sửa (2026-11-26, người dùng yêu cầu demo chỉ dùng tiếng Anh).** [toàn văn ở dưới](#r16) | ở dưới | ĐÃ SỬA |
+| R.1 | Phase 1: `normal_csv_dir` = CSV Normal đã có | <a id="row-r1"></a>**R0, trích lại.** [toàn văn ở dưới](#r1) | ở dưới | ĐÃ GHI |
+| R.2 | Phase 1-5 trên dữ liệu cũ | <a id="row-r2"></a>**R1, chuẩn bị dữ liệu.** [toàn văn ở dưới](#r2) | ở dưới | ĐÃ GHI |
+| R.3 | Phase 6-11 (ma trận CVAE, G4) | <a id="row-r3"></a>**R2** (2026-10-15 18:27 → 10-16 00:53, script `artifacts/_round_r/r2.sh`, cùng lệnh và cùng thứ tự như nghiên cứu thứ nhất): `baseline`, `tune` (30 thử nghiệm), `b2`, `benchmark`, `b3`, `m1`, `tune-dp` (24), `verify-dp` với 4 thử nghiệm tốt nhất trên proxy (18, 13, 10, 23; luật 9.12), `m1 --tuned`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run --stage trial`. [toàn văn ở dưới](#r3) | ở dưới | ĐÃ GHI |
+| R.4 | Phase 13+ và O0-O1 | <a id="row-r4"></a>**R2b + R3** (10-16 01:07 → 14:03, `artifacts/_round_r/r2b_r3.sh`, người dùng duyệt chạy liền) … [toàn văn ở dưới](#r4) | ở dưới | ĐÃ GHI |
+| R.5 | O3 (lưới 1 seed), cấu hình chính MG-eps1/5/10 = MGr-eps1, MGs-eps5, MGs-eps10 (spec v1.5) | <a id="row-r5"></a>**Giai đoạn 4 của vòng R** (10-16 14:06 → 20:49, `artifacts/_round_r/r4.sh`): lưới O3.1 nay chọn bằng **trung bình 3 seed** trên val (`tune_marginal.search(seeds=(0, 1, 2))`), cho ε 0,5 / 1 / 2 / 5 / 10 / 20 (thêm ba mức theo duyệt): chọn 8 bin (0,15/0,05/0,8), 16 (0,3/0,1/0,6), 32 (0,15/0,05/0,8), 16 (0,15/0,05/0,8), 8 (0,5/0,1/0,4), 8 (0,5/0,1/0,4). [toàn văn ở dưới](#r5) | ở dưới | ĐÃ GHI |
+| R.6 | Mở rộng A2, A3 (11.9), SMOTE liên kết (13.10) chưa làm | <a id="row-r6"></a>**Chạy lại theo luật mới và giai đoạn 5** (10-16 21:06 → 22:58, `artifacts/_round_r/r4b_r5.sh`). [toàn văn ở dưới](#r6) | ở dưới | ĐÃ GHI |
+| R.7 | Hạn chế "What was not compared": chưa thử bộ phân loại huấn luyện bằng FL với DP phân tán | <a id="row-r7"></a>**Sau vòng R (2026-10-17, người dùng duyệt bản gọn, rồi duyệt thêm tinh chỉnh từng ε và đối chứng không nhiễu).** [toàn văn ở dưới](#r7) | ở dưới | ĐÃ GHI |
+| R.8 | Một spec và một nhật ký, bằng tiếng Việt; khối `results` của README giống hệt và bằng tiếng Anh ở hai README (13.11) | <a id="row-r8"></a>**Tài liệu sau vòng R (người dùng duyệt 2026-10-21; rà soát đồng bộ 2026-10-25).** [toàn văn ở dưới](#r8) | ở dưới | ĐÃ GHI |
+| R.9 | Báo cáo: "Not tested here" của 9.10, đoạn cách đánh giá một chênh lệch, gạch đầu dòng độ nhạy (9.0 và hai README), tiêu đề 8c | <a id="row-r9"></a>**Câu lỗi thời sau vòng R (phát hiện 2026-10-28 khi giải thích phần dữ liệu cho người dùng; người dùng yêu cầu sửa ngay).** [toàn văn ở dưới](#r9) | ở dưới | ĐÃ SỬA |
+| R.10 | Hạn chế "Non-private tuning" (mục 10 của báo cáo, hai README) | <a id="row-r10"></a>**Hạn chế ghi thiếu (phát hiện 2026-11-05 khi giải thích bước chọn cấu hình cho người dùng; người dùng yêu cầu sửa ngay).** [toàn văn ở dưới](#r10) | ở dưới | ĐÃ SỬA |
+| R.11 | Báo cáo chưa đối chiếu kết quả với công bố nào trên bộ dữ liệu này | <a id="row-r11"></a>**Thêm mục 9.13 (2026-11-09, người dùng yêu cầu và duyệt: mục trong báo cáo, script và số trong repo, chỉ giữ bài đã đọc toàn văn).** [toàn văn ở dưới](#r11) | ở dưới | ĐÃ GHI |
+| R.12 | Báo cáo có nói 8 trên 11 lớp con được kiểm tra trên một khối của chính capture huấn luyện, nhưng chưa đo việc đó làm điểm thay đổi bao nhiêu | <a id="row-r12"></a>**Thêm mục 9.14 (2026-11-17, người dùng yêu cầu và duyệt sau khi giảng viên hỏi cách chia dữ liệu ảnh hưởng thế nào đến tính tổng quát).** [toàn văn ở dưới](#r12) | ở dưới | ĐÃ GHI |
+| R.13 | Một bản review luận văn từ bên ngoài (2026-11-22) chỉ ra hai chỗ code làm khác với luận văn: route CVAE dùng để so với FedDP-Marginal được chọn theo macro-F1 trên tập **test**, và các lần chạy t = 2 của vòng ngưỡng gateway trung thực dùng ngưỡng khôi phục Shamir **3**, trong khi luận văn viết t = 2 cần 4 | <a id="row-r13"></a>**Đã sửa cả hai trong code (2026-11-23, người dùng yêu cầu sửa mọi điểm của bản review).** [toàn văn ở dưới](#r13) | ở dưới | ĐÃ SỬA |
+| R.14 | `requirements-lock.txt`, file mà README bảo người đọc cài để có "đúng các phiên bản đã dùng cho kết quả", là toàn bộ `pip freeze` của máy: 175 gói, trong đó 70 gói không liên quan đến nghiên cứu (ví dụ `yt-dlp`, `weasyprint`, họ `mkdocs`, `pyinstaller`) | <a id="row-r14"></a>**Đã sửa (2026-11-23, phát hiện khi rà repo, người dùng yêu cầu sửa).** [toàn văn ở dưới](#r14) | ở dưới | ĐÃ SỬA |
+| R.15 | Sau khi chuyển sang FedDP-Marginal (spec v1.5), bộ sinh của khung là FedDP-Marginal và CVAE là đường cơ sở; bộ sinh báo cáo của Phase 12 và demo của Phase 13 được viết cho CVAE, và code của chúng coi mọi mục DP là M1 | <a id="row-r15"></a>**Đã sửa (2026-11-26, người dùng phát hiện trong demo; người dùng yêu cầu rà soát toàn bộ dự án và duyệt sửa mọi điểm tìm được).** [toàn văn ở dưới](#r15) | ở dưới | ĐÃ SỬA |
+| R.16 | Demo trộn hai ngôn ngữ: giao diện riêng của nó (tên trang, tiêu đề, ô chọn, chú thích trợ giúp, bảng mô hình đe dọa, thanh bên) bằng tiếng Việt, còn mọi đoạn trích từ báo cáo (mục 9.0-9.10b, các hạn chế, bảng R6) bằng tiếng Anh; trang tương tác `recommend.html` mà trang 3 của demo trỏ tới cũng bằng tiếng Việt | <a id="row-r16"></a>**Đã sửa (2026-11-26, người dùng yêu cầu demo chỉ dùng tiếng Anh).** [toàn văn ở dưới](#r16) | ở dưới | ĐÃ SỬA |
 
 #### R.1
 
@@ -1888,6 +2082,8 @@ git (commit `a4c4601` trở về trước).
     cho gói SYN)
 
 **Bằng chứng:** `data/normal_extract.py`, `results/reports/data_provenance.md` mục 6, `tests/test_extraction_check.py`
+
+[quay lại dòng trong bảng](#row-r1)
 
 #### R.2
 
@@ -1906,6 +2102,8 @@ git (commit `a4c4601` trở về trước).
 **Bằng chứng:** `configs/default.yaml`, `configs/label_map.yaml`, `configs/feature_decisions.yaml`, `results/reports/leakage_report.md`,
 `results/reports/g1_feature_review.md`, `results/manifests/split_manifest_*.json`
 
+[quay lại dòng trong bảng](#row-r2)
+
 #### R.3
 
 **R2** (2026-10-15 18:27 → 10-16 00:53, script `artifacts/_round_r/r2.sh`, cùng lệnh và cùng thứ tự như nghiên cứu thứ nhất): `baseline`, `tune` (30
@@ -1921,6 +2119,8 @@ từng phase
 
 **Bằng chứng:** `results/reports/g4_trial.md`, `configs/best_cvae.yaml`, `configs/best_cvae_dp.yaml`, `results/reports/m1_dp*.md`,
 `results/reports/m2_m3_secagg.md`
+
+[quay lại dòng trong bảng](#row-r3)
 
 #### R.4
 
@@ -1943,6 +2143,8 @@ DP-FedSGD và quét bit SecAgg cho CVAE không chạy, như lần đầu. Thử 
 
 **Bằng chứng:** `results/reports/scorecard.md`, `results/scorecard_baseline.json`, `configs/best_cvae_dp_full.yaml`, `results/fed_classifier.json`,
 `results/sensitivity.json`, `results/mia_model.json`
+
+[quay lại dòng trong bảng](#row-r4)
 
 #### R.5
 
@@ -1972,6 +2174,8 @@ lệ
 
 **Bằng chứng:** `configs/best_marginal*.yaml`, `results/scorecard.json`, `results/recommend.json`, `src/ppfeddata/tune_marginal.py`
 
+[quay lại dòng trong bảng](#row-r5)
+
 #### R.6
 
 **Chạy lại theo luật mới và giai đoạn 5** (10-16 21:06 → 22:58, `artifacts/_round_r/r4b_r5.sh`).
@@ -1995,6 +2199,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 
 **Bằng chứng:** `results/privacy_units.json`, `results/robustness.json`, `results/sensitivity.json`, `results/fed_classifier.json`,
 `src/ppfeddata/fed_classifier.py`, `src/ppfeddata/sensitivity.py`, `tests/test_fed_classifier.py`
+
+[quay lại dòng trong bảng](#row-r6)
 
 #### R.7
 
@@ -2035,6 +2241,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 **Bằng chứng:** `results/fed_classifier.json` (khối `distributed`, `compact`, `nonoise_comparison`), `artifacts/fed_distributed.log`,
 `artifacts/fed_distributed_pereps.log`, `src/ppfeddata/fed_distributed.py`, `tests/test_fed_distributed.py`
 
+[quay lại dòng trong bảng](#row-r7)
+
 #### R.8
 
 **Tài liệu sau vòng R (người dùng duyệt 2026-10-21; rà soát đồng bộ 2026-10-25).**
@@ -2066,6 +2274,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 **Bằng chứng:** `docs/*.md`, `README.md`, `README.vi.md`, `src/ppfeddata/readme_gen.py`, `tests/test_demo.py`, `tests/test_docs.py`,
 `results/reports/dod_checklist.md`
 
+[quay lại dòng trong bảng](#row-r8)
+
 #### R.9
 
 **Câu lỗi thời sau vòng R (phát hiện 2026-10-28 khi giải thích phần dữ liệu cho người dùng; người dùng yêu cầu sửa ngay).**
@@ -2084,6 +2294,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 **Bằng chứng:** `src/ppfeddata/interpret_report.py`, `src/ppfeddata/aggregate.py`, `tests/test_fed_classifier.py` (1 test mới, 1 test mở rộng),
 `results/reports/final_report.md`, `README.md`, `README.vi.md`
 
+[quay lại dòng trong bảng](#row-r9)
+
 #### R.10
 
 **Hạn chế ghi thiếu (phát hiện 2026-11-05 khi giải thích bước chọn cấu hình cho người dùng; người dùng yêu cầu sửa ngay).**
@@ -2098,6 +2310,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 - Chạy lại `aggregate`: chỉ hạn chế này đổi trong `final_report.md` và hai README
 
 **Bằng chứng:** `src/ppfeddata/limitations.py`, `tests/test_accept.py` (1 test mới), `results/reports/final_report.md`, `README.md`, `README.vi.md`
+
+[quay lại dòng trong bảng](#row-r10)
 
 #### R.11
 
@@ -2124,6 +2338,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 `configs/published_results.yaml`, `results/compare_published.json`, `results/reports/compare_published.md`, `results/reports/final_report.md`,
 `tests/test_compare_published.py`
 
+[quay lại dòng trong bảng](#row-r11)
+
 #### R.12
 
 **Thêm mục 9.14 (2026-11-17, người dùng yêu cầu và duyệt sau khi giảng viên hỏi cách chia dữ liệu ảnh hưởng thế nào đến tính tổng quát).**
@@ -2145,6 +2361,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 
 **Bằng chứng:** `src/ppfeddata/split_check.py`, `src/ppfeddata/cli.py`, `src/ppfeddata/interpret_report.py`, `src/ppfeddata/aggregate.py`,
 `results/split_check.json`, `results/reports/split_check.md`, `results/reports/final_report.md`, `tests/test_split_check.py`
+
+[quay lại dòng trong bảng](#row-r12)
 
 #### R.13
 
@@ -2179,6 +2397,8 @@ Báo cáo, hạn chế "What was not compared" và mục 9.9 nay nói SMOTE liê
 **Bằng chứng:** `src/ppfeddata/interpret_report.py`, `src/ppfeddata/fl/mg_app.py`, `tests/test_marginal.py` (1 test mới), `results/runs.csv` (không có
 trong git), `results/summary.csv`, `results/scorecard.json`, `results/privacy_units.json`, `results/reports/*.md`, `README.md`, `README.vi.md`
 
+[quay lại dòng trong bảng](#row-r13)
+
 #### R.14
 
 **Đã sửa (2026-11-23, phát hiện khi rà repo, người dùng yêu cầu sửa).**
@@ -2196,6 +2416,8 @@ trong git), `results/summary.csv`, `results/scorecard.json`, `results/privacy_un
 
 **Bằng chứng:** `src/ppfeddata/package.py`, `src/ppfeddata/readme_gen.py`, `requirements.txt`, `requirements-lock.txt`, `results/repro/`,
 `tests/test_demo.py` (3 test mới, 1 test sửa), `README.md`, `README.vi.md`
+
+[quay lại dòng trong bảng](#row-r14)
 
 #### R.15
 
@@ -2236,6 +2458,8 @@ thấy:
 `results/reports/dod_checklist.md` (350 hàm test), `results/figures/` (3 hình), `tests/test_interpret.py` (2 test mới, 2 test sửa),
 `tests/test_demo.py` (1 test mới, 3 test sửa), `README.md`, `README.vi.md`
 
+[quay lại dòng trong bảng](#row-r15)
+
 #### R.16
 
 **Đã sửa (2026-11-26, người dùng yêu cầu demo chỉ dùng tiếng Anh).**
@@ -2250,6 +2474,8 @@ thấy:
 **Bằng chứng:** `demo/app.py`, `demo/README.md`, `src/ppfeddata/recommend.py`, `results/reports/recommend.html`, `results/reports/dod_checklist.md`
 (351 hàm test), `tests/test_demo.py` (1 test mới, 3 test sửa, tên các trang), `tests/test_recommend.py` (1 test sửa), `README.md`, `README.vi.md`,
 spec (Phase 13, demo)
+
+[quay lại dòng trong bảng](#row-r16)
 
 ## Phase 19 - Căn cứ của mọi con số của FedDP-Marginal và dữ liệu dùng trước các lần công bố liên kết
 
@@ -2267,31 +2493,32 @@ kiểm tra ở các giá trị lân cận).
 
 | # | Spec nói | Thực tế / thay đổi | Bằng chứng | Trạng thái |
 |---|---|---|---|---|
-| C.1 | Phase 4: `Preprocessor` chỉ fit trên train; luận văn liệt kê thống kê chuẩn hóa, lựa chọn log(1+x), danh sách danh mục và mặt nạ danh mục không dùng là thông tin công khai ngoài ε | **Hai khoảng trống, đã kiểm tra trong code và dữ liệu (2026-12-08).** [toàn văn ở dưới](#c1) | ở dưới | ĐÃ GHI |
-| C.2 | (không có trong spec) Cấu hình FedDP-Marginal chọn bằng lưới O3.1, O3(b) và O3.3 trên tập validation thật với 3 seed và ba quy tắc khác nhau (C.1 (6)); quy tắc quyết định R1 của spec v1.3 | **Quy tắc của thử nghiệm, quyết định trước khi chạy (viết lại ngày 2026-12-09 theo chuẩn ngày 2026-12-08; thay bản đầu của dòng này).** [toàn văn ở dưới](#c2) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.3 | Bảng quota, quy tắc chia, ε ∈ {1, 5, 10}, δ = 10⁻⁵, K = 5 gateway, Dirichlet α = 0,5, `min_client_size` 500, mọi gateway trung thực | **Tham số của câu hỏi: được quét hoặc chứng minh không ảnh hưởng, không bao giờ được chọn (2026-12-09).** [toàn văn ở dưới](#c3) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.4 | (không có trong spec) `FINE` = 64; bin thô và cách chia ω từ lưới O3.1; các tuỳ chọn cấu trúc (`rare_limit` 5.000, `bins_rare`) từ O3(b); pseudo-count, gộp ước lượng và gốc từ O3.3 | **Các con số của bộ sinh (2026-12-09).** [toàn văn ở dưới](#c4) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.5 | `eval.rf` 200 cây, `tune.rf_trees` 100, các thiết lập RF khác để mặc định của scikit-learn; `tune.syn_per_class` 5.000; chọn trên tập validation thật đã gộp | **Bộ phân loại, hàng tổng hợp, chọn liên kết và các nhánh (2026-12-09).** [toàn văn ở dưới](#c5) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.6 | Phase 4: `Preprocessor` fit trên train (C.1 (1)); `postprocess` cắt về min và max thô của train (C.1 (3)) | **Phase 0: mã hoá không dùng thống kê nào của dữ liệu (2026-12-09).** [toàn văn ở dưới](#c6) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.7 | (không có trong spec) C.2 đến C.6 như bản viết đầu (2026-12-09); C.6 (f) (iii) nói rằng bản sao thứ hai của trường được export hai lần bị bỏ | **Hiện thực C.2 đến C.6, quyết định trước khi chạy phần chọn (2026-12-09).** [toàn văn ở dưới](#c7) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.8 | C.5 (b): số dòng sinh mỗi lớp nhân đôi đến khi lỗi out-of-bag của rừng trên dòng sinh thôi giảm quá một sai số chuẩn; C.7 (k) tìm nó cùng các thiết lập khác của rừng | **Số dòng sinh mỗi lớp chọn trên validation, như các con số loại O khác (quyết định của người dùng, 2026-12-09).** [toàn văn ở dưới](#c8) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.9 | C.8 (d), (h): rừng của một tác vụ seed được scikit-learn huấn luyện một lần, nên bộ nhớ của nó tăng theo số cây và số cây dừng ở số lớn nhất còn vừa ngân sách bộ nhớ; C.5 (a), C.7 (k): điểm out-of-bag theo cách scikit-learn tính | **Rừng huấn luyện theo từng đợt cây, và điểm out-of-bag tính trên các dòng có phiếu (quyết định của người dùng, 2026-12-09).** [toàn văn ở dưới](#c9) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
-| C.10 | C.3 (a), C.7 (l): lưới ε mở rộng từ 1 bằng cách nhân đôi và chia đôi cho tới khi mọi nhánh tới các điểm dừng của nó, rồi đến 5, 10 và các trung điểm; H4 đến H6 (C.3 (f), C.4 (i)) ở ε 1, 5 và 10 và ở mọi điểm của lưới; các kiểm tra của C.4 (g), (h) ở điểm gần ε 5 nhất và ở 1, 5 và 10 | **Thu phạm vi về điểm ε = 1 (quyết định của người dùng, 2026-12-10).** [toàn văn ở dưới](#c10) | ở dưới | ĐÃ DUYỆT |
-| C.11 | C.2 (d), (f): bootstrap phân tầng của các dòng giữ dưới dạng bội số [n, B] (uint8), rút một lần cho mỗi lớp, và các ma trận nhầm lẫn tính bằng một phép nhân với cả B lần lấy mẫu lại đổi sang float32; C.10 (e): bootstrap theo cả luồng mở rộng thành một bội số cho mỗi dòng | **Các lần lấy mẫu lại của bootstrap được rút và cộng theo khối: cùng các con số trong bộ nhớ có giới hạn (2026-12-10).** [toàn văn ở dưới](#c11) | ở dưới | ĐÃ SỬA |
-| C.12 | C.5 (g): một lần trên test, cấu hình mỗi nhánh đã chọn và ứng viên chọn-cái-tốt-nhất của nó | **Các lần chạy test dùng các thiết lập như đã lưu trong trạng thái, với 8 chữ số thập phân (2026-12-10).** [toàn văn ở dưới](#c12) | ở dưới | ĐÃ GHI |
-| C.13 | C.2 đến C.10: phép chọn ở ε = 1 như đã quyết trước khi chạy; C.4 (i): H3 và H7 được xét theo từng điểm | **Kết quả ở ε = 1 (2026-12-10).** [toàn văn ở dưới](#c13) | ở dưới | ĐÃ GHI |
-| C.14 | R.11 (1): mục 9.13 dẫn các nghiên cứu của một lần lấy danh sách trích dẫn ngày 2026-11-09, không theo hệ thống: 3 nghiên cứu đọc toàn văn, 3 nghiên cứu nêu tên không kèm điểm | **Kết quả đã công bố lấy từ lượt tìm C của phần tìm kiếm tài liệu (2026-12-13, người dùng duyệt).** [toàn văn ở dưới](#c14) | ở dưới | ĐÃ DUYỆT |
-| C.15 | Báo cáo chỉ giải thích bằng lời vì sao FedDP-Marginal giữ được nhiều lớp hiếm hơn CVAE với DP-SGD ở cùng epsilon; chưa có con số nào về cơ chế | **Nhiễu so với tín hiệu, từ những gì các lần chạy đã ghi (2026-12-14, người dùng yêu cầu).** [toàn văn ở dưới](#c15) | ở dưới | ĐÃ DUYỆT |
-| C.16 | 3.2, 6.2: các tệp dữ liệu và run id mang chế độ nhãn để 6 lớp và 11 lớp không ghi đè nhau; báo cáo B3 và các hình của nó dùng một tên cho cả hai chế độ | **Lần chạy B3 11 lớp đã ghi đè báo cáo và hình phân chia của nghiên cứu chính (phát hiện 2026-12-16).** [toàn văn ở dưới](#c16) | ở dưới | ĐÃ SỬA |
-| C.17 | 8.5: kiểm tra một client (FedAvg với một client giữ mọi dòng so với B2 tập trung, val loss chênh dưới 5 %); ở vòng R kiểm tra này không đạt (C.16 (d)) và nguyên nhân chưa được xem xét | **Vì sao kiểm tra một client không đạt ở vòng R (xem xét 2026-12-16, người dùng yêu cầu).** [toàn văn ở dưới](#c17) | ở dưới | ĐÃ DUYỆT |
-| C.18 | R.16: demo chỉ bằng tiếng Anh; các lệnh của nghiên cứu chỉ in một dòng khi xong một bước, còn đầu ra của Flower nằm trong `fl.log` | **Demo chạy trực tiếp trong terminal bằng hai ngôn ngữ (2026-12-18, người dùng yêu cầu): cách nhẹ để xem khung hoạt động mà không phải chạy cả nghiên cứu.** [toàn văn ở dưới](#c18) | `demo/live_demo.py`, `tests/test_live_demo.py`, `demo/README.md` | ĐÃ DUYỆT |
-| C.19 | R.16, C.18: kết quả chỉ xem được bằng hình tĩnh, trong demo Streamlit hoặc trong terminal, hai cách sau đều phải cài đặt; `results/reports/recommend.html` là trang tương tác duy nhất và chỉ có phần chọn cấu hình | **Trang tương tác của nghiên cứu trong một file HTML (2026-12-21, người dùng yêu cầu): framework hoạt động có chuyển động và kết quả bằng biểu đồ, cho người đọc kho mã mà không cài gì.** [toàn văn ở dưới](#c19) | ở dưới | ĐÃ DUYỆT |
-| C.20 | R.16, C.19: demo Streamlit dùng giao diện mặc định của Streamlit, không giống trang tương tác | **Demo có giao diện giống trang tương tác (2026-12-21, người dùng yêu cầu).** [toàn văn ở dưới](#c20) | ở dưới | ĐÃ DUYỆT |
-| C.21 | C.19: mỗi README dài gần 500 dòng, người đọc phải lướt qua mọi mục để tới mục cần đọc | **Các mục dài để tra cứu của README đóng mở được (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c21) | `README.md`, `README.vi.md`, `tests/test_docs.py` | ĐÃ DUYỆT |
-| C.22 | C.2 đến C.9, C.19, R.14: một lần rà soát toàn bộ kho mã (2026-12-22) thấy các đoạn chữ không còn khớp với mã hoặc với tình trạng của nghiên cứu | **Các đoạn chữ được sửa cho khớp với mã (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c22) | ở dưới | ĐÃ SỬA |
-| C.23 | C.21: các bảng của hai README bẻ nhãn ngắn, tiêu đề cột và lệnh thành nhiều dòng ở bề rộng mà GitHub dành cho chúng | **Bảng xuống dòng ở chỗ hợp lý (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c23) | ở dưới | ĐÃ SỬA |
-| C.24 | C.23: các bảng của `final_report.md` và `recommend.md` bẻ một giá trị như 0.964 ± 0.000 thành hai hoặc ba dòng, và bảng rộng nhất có 17 cột | **Bảng báo cáo giữ nguyên từng giá trị (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c24) | ở dưới | ĐÃ SỬA |
-| C.25 | (không có trong spec) Báo cáo, README, spec và nhật ký này có những đoạn văn, mục danh sách và ô bảng dài tới 13.800 ký tự trong một khối | **Tài liệu và báo cáo được trình bày cho dễ đọc (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c25) | ở dưới | ĐÃ SỬA |
+| C.1 | Phase 4: `Preprocessor` chỉ fit trên train; luận văn liệt kê thống kê chuẩn hóa, lựa chọn log(1+x), danh sách danh mục và mặt nạ danh mục không dùng là thông tin công khai ngoài ε | <a id="row-c1"></a>**Hai khoảng trống, đã kiểm tra trong code và dữ liệu (2026-12-08).** [toàn văn ở dưới](#c1) | ở dưới | ĐÃ GHI |
+| C.2 | (không có trong spec) Cấu hình FedDP-Marginal chọn bằng lưới O3.1, O3(b) và O3.3 trên tập validation thật với 3 seed và ba quy tắc khác nhau (C.1 (6)); quy tắc quyết định R1 của spec v1.3 | <a id="row-c2"></a>**Quy tắc của thử nghiệm, quyết định trước khi chạy (viết lại ngày 2026-12-09 theo chuẩn ngày 2026-12-08; thay bản đầu của dòng này).** [toàn văn ở dưới](#c2) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.3 | Bảng quota, quy tắc chia, ε ∈ {1, 5, 10}, δ = 10⁻⁵, K = 5 gateway, Dirichlet α = 0,5, `min_client_size` 500, mọi gateway trung thực | <a id="row-c3"></a>**Tham số của câu hỏi: được quét hoặc chứng minh không ảnh hưởng, không bao giờ được chọn (2026-12-09).** [toàn văn ở dưới](#c3) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.4 | (không có trong spec) `FINE` = 64; bin thô và cách chia ω từ lưới O3.1; các tuỳ chọn cấu trúc (`rare_limit` 5.000, `bins_rare`) từ O3(b); pseudo-count, gộp ước lượng và gốc từ O3.3 | <a id="row-c4"></a>**Các con số của bộ sinh (2026-12-09).** [toàn văn ở dưới](#c4) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.5 | `eval.rf` 200 cây, `tune.rf_trees` 100, các thiết lập RF khác để mặc định của scikit-learn; `tune.syn_per_class` 5.000; chọn trên tập validation thật đã gộp | <a id="row-c5"></a>**Bộ phân loại, hàng tổng hợp, chọn liên kết và các nhánh (2026-12-09).** [toàn văn ở dưới](#c5) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.6 | Phase 4: `Preprocessor` fit trên train (C.1 (1)); `postprocess` cắt về min và max thô của train (C.1 (3)) | <a id="row-c6"></a>**Phase 0: mã hoá không dùng thống kê nào của dữ liệu (2026-12-09).** [toàn văn ở dưới](#c6) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.7 | (không có trong spec) C.2 đến C.6 như bản viết đầu (2026-12-09); C.6 (f) (iii) nói rằng bản sao thứ hai của trường được export hai lần bị bỏ | <a id="row-c7"></a>**Hiện thực C.2 đến C.6, quyết định trước khi chạy phần chọn (2026-12-09).** [toàn văn ở dưới](#c7) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.8 | C.5 (b): số dòng sinh mỗi lớp nhân đôi đến khi lỗi out-of-bag của rừng trên dòng sinh thôi giảm quá một sai số chuẩn; C.7 (k) tìm nó cùng các thiết lập khác của rừng | <a id="row-c8"></a>**Số dòng sinh mỗi lớp chọn trên validation, như các con số loại O khác (quyết định của người dùng, 2026-12-09).** [toàn văn ở dưới](#c8) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.9 | C.8 (d), (h): rừng của một tác vụ seed được scikit-learn huấn luyện một lần, nên bộ nhớ của nó tăng theo số cây và số cây dừng ở số lớn nhất còn vừa ngân sách bộ nhớ; C.5 (a), C.7 (k): điểm out-of-bag theo cách scikit-learn tính | <a id="row-c9"></a>**Rừng huấn luyện theo từng đợt cây, và điểm out-of-bag tính trên các dòng có phiếu (quyết định của người dùng, 2026-12-09).** [toàn văn ở dưới](#c9) | ở dưới | ĐÃ QUYẾT; đã chạy ở ε = 1 (C.13), phần còn lại chưa chạy (C.10 (c)) |
+| C.10 | C.3 (a), C.7 (l): lưới ε mở rộng từ 1 bằng cách nhân đôi và chia đôi cho tới khi mọi nhánh tới các điểm dừng của nó, rồi đến 5, 10 và các trung điểm; H4 đến H6 (C.3 (f), C.4 (i)) ở ε 1, 5 và 10 và ở mọi điểm của lưới; các kiểm tra của C.4 (g), (h) ở điểm gần ε 5 nhất và ở 1, 5 và 10 | <a id="row-c10"></a>**Thu phạm vi về điểm ε = 1 (quyết định của người dùng, 2026-12-10).** [toàn văn ở dưới](#c10) | ở dưới | ĐÃ DUYỆT |
+| C.11 | C.2 (d), (f): bootstrap phân tầng của các dòng giữ dưới dạng bội số [n, B] (uint8), rút một lần cho mỗi lớp, và các ma trận nhầm lẫn tính bằng một phép nhân với cả B lần lấy mẫu lại đổi sang float32; C.10 (e): bootstrap theo cả luồng mở rộng thành một bội số cho mỗi dòng | <a id="row-c11"></a>**Các lần lấy mẫu lại của bootstrap được rút và cộng theo khối: cùng các con số trong bộ nhớ có giới hạn (2026-12-10).** [toàn văn ở dưới](#c11) | ở dưới | ĐÃ SỬA |
+| C.12 | C.5 (g): một lần trên test, cấu hình mỗi nhánh đã chọn và ứng viên chọn-cái-tốt-nhất của nó | <a id="row-c12"></a>**Các lần chạy test dùng các thiết lập như đã lưu trong trạng thái, với 8 chữ số thập phân (2026-12-10).** [toàn văn ở dưới](#c12) | ở dưới | ĐÃ GHI |
+| C.13 | C.2 đến C.10: phép chọn ở ε = 1 như đã quyết trước khi chạy; C.4 (i): H3 và H7 được xét theo từng điểm | <a id="row-c13"></a>**Kết quả ở ε = 1 (2026-12-10).** [toàn văn ở dưới](#c13) | ở dưới | ĐÃ GHI |
+| C.14 | R.11 (1): mục 9.13 dẫn các nghiên cứu của một lần lấy danh sách trích dẫn ngày 2026-11-09, không theo hệ thống: 3 nghiên cứu đọc toàn văn, 3 nghiên cứu nêu tên không kèm điểm | <a id="row-c14"></a>**Kết quả đã công bố lấy từ lượt tìm C của phần tìm kiếm tài liệu (2026-12-13, người dùng duyệt).** [toàn văn ở dưới](#c14) | ở dưới | ĐÃ DUYỆT |
+| C.15 | Báo cáo chỉ giải thích bằng lời vì sao FedDP-Marginal giữ được nhiều lớp hiếm hơn CVAE với DP-SGD ở cùng epsilon; chưa có con số nào về cơ chế | <a id="row-c15"></a>**Nhiễu so với tín hiệu, từ những gì các lần chạy đã ghi (2026-12-14, người dùng yêu cầu).** [toàn văn ở dưới](#c15) | ở dưới | ĐÃ DUYỆT |
+| C.16 | 3.2, 6.2: các tệp dữ liệu và run id mang chế độ nhãn để 6 lớp và 11 lớp không ghi đè nhau; báo cáo B3 và các hình của nó dùng một tên cho cả hai chế độ | <a id="row-c16"></a>**Lần chạy B3 11 lớp đã ghi đè báo cáo và hình phân chia của nghiên cứu chính (phát hiện 2026-12-16).** [toàn văn ở dưới](#c16) | ở dưới | ĐÃ SỬA |
+| C.17 | 8.5: kiểm tra một client (FedAvg với một client giữ mọi dòng so với B2 tập trung, val loss chênh dưới 5 %); ở vòng R kiểm tra này không đạt (C.16 (d)) và nguyên nhân chưa được xem xét | <a id="row-c17"></a>**Vì sao kiểm tra một client không đạt ở vòng R (xem xét 2026-12-16, người dùng yêu cầu).** [toàn văn ở dưới](#c17) | ở dưới | ĐÃ DUYỆT |
+| C.18 | R.16: demo chỉ bằng tiếng Anh; các lệnh của nghiên cứu chỉ in một dòng khi xong một bước, còn đầu ra của Flower nằm trong `fl.log` | <a id="row-c18"></a>**Demo chạy trực tiếp trong terminal bằng hai ngôn ngữ (2026-12-18, người dùng yêu cầu): cách nhẹ để xem khung hoạt động mà không phải chạy cả nghiên cứu.** [toàn văn ở dưới](#c18) | `demo/live_demo.py`, `tests/test_live_demo.py`, `demo/README.md` | ĐÃ DUYỆT |
+| C.19 | R.16, C.18: kết quả chỉ xem được bằng hình tĩnh, trong demo Streamlit hoặc trong terminal, hai cách sau đều phải cài đặt; `results/reports/recommend.html` là trang tương tác duy nhất và chỉ có phần chọn cấu hình | <a id="row-c19"></a>**Trang tương tác của nghiên cứu trong một file HTML (2026-12-21, người dùng yêu cầu): framework hoạt động có chuyển động và kết quả bằng biểu đồ, cho người đọc kho mã mà không cài gì.** [toàn văn ở dưới](#c19) | ở dưới | ĐÃ DUYỆT |
+| C.20 | R.16, C.19: demo Streamlit dùng giao diện mặc định của Streamlit, không giống trang tương tác | <a id="row-c20"></a>**Demo có giao diện giống trang tương tác (2026-12-21, người dùng yêu cầu).** [toàn văn ở dưới](#c20) | ở dưới | ĐÃ DUYỆT |
+| C.21 | C.19: mỗi README dài gần 500 dòng, người đọc phải lướt qua mọi mục để tới mục cần đọc | <a id="row-c21"></a>**Các mục dài để tra cứu của README đóng mở được (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c21) | `README.md`, `README.vi.md`, `tests/test_docs.py` | ĐÃ DUYỆT |
+| C.22 | C.2 đến C.9, C.19, R.14: một lần rà soát toàn bộ kho mã (2026-12-22) thấy các đoạn chữ không còn khớp với mã hoặc với tình trạng của nghiên cứu | <a id="row-c22"></a>**Các đoạn chữ được sửa cho khớp với mã (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c22) | ở dưới | ĐÃ SỬA |
+| C.23 | C.21: các bảng của hai README bẻ nhãn ngắn, tiêu đề cột và lệnh thành nhiều dòng ở bề rộng mà GitHub dành cho chúng | <a id="row-c23"></a>**Bảng xuống dòng ở chỗ hợp lý (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c23) | ở dưới | ĐÃ SỬA |
+| C.24 | C.23: các bảng của `final_report.md` và `recommend.md` bẻ một giá trị như 0.964 ± 0.000 thành hai hoặc ba dòng, và bảng rộng nhất có 17 cột | <a id="row-c24"></a>**Bảng báo cáo giữ nguyên từng giá trị (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c24) | ở dưới | ĐÃ SỬA |
+| C.25 | (không có trong spec) Báo cáo, README, spec và nhật ký này có những đoạn văn, mục danh sách và ô bảng dài tới 13.800 ký tự trong một khối | <a id="row-c25"></a>**Tài liệu và báo cáo được trình bày cho dễ đọc (2026-12-22, người dùng yêu cầu).** [toàn văn ở dưới](#c25) | ở dưới | ĐÃ SỬA |
+| C.26 | (không có trong spec) Có link từ dòng của nhật ký này tới toàn văn (C.25), nhưng không có link quay lại | **Mỗi mục toàn văn kết thúc bằng một link quay lại dòng của nó (2026-12-22, người dùng yêu cầu).** Các tài liệu khác không thêm: vài link trong trang của chúng dẫn tới mục đọc tiếp, không rời khỏi một bảng | cả hai nhật ký, `tests/test_docs.py` | ĐÃ SỬA |
 
 #### C.1
 
@@ -2336,6 +2563,8 @@ kiểm tra ở các giá trị lân cận).
 
 **Bằng chứng:** `data/preprocess.py`, `results/manifests/feature_schema_6class.json`, `models/marginal.py`, `models/generate.py`, `tune_marginal.py`,
 `configs/feature_decisions.yaml`, `configs/best_marginal.yaml`, `configs/best_marginal_bn.yaml`, `configs/best_marginal_refine.yaml`, git log
+
+[quay lại dòng trong bảng](#row-c1)
 
 #### C.2
 
@@ -2382,6 +2611,8 @@ kiểm tra ở các giá trị lân cận).
 
 **Bằng chứng:** `tune_marginal.py` (`search`, `search_bn`, `search_refine`), `configs/best_marginal.yaml`, `configs/best_marginal_bn.yaml`,
 `configs/best_marginal_refine.yaml`, spec v1.3 (R1)
+
+[quay lại dòng trong bảng](#row-c2)
 
 #### C.3
 
@@ -2439,6 +2670,8 @@ kiểm tra ở các giá trị lân cận).
 
 **Bằng chứng:** `models/marginal.py` (`noise_scales`, `eps_honest_curve`), `fl/mg_app.py`, `configs/default.yaml` (`secagg`), `results/runs.csv`
 (`sa_max_abs_diff`), `results/summary.csv`, `results/reports/split_check.md`
+
+[quay lại dòng trong bảng](#row-c3)
 
 #### C.4
 
@@ -2498,6 +2731,8 @@ kiểm tra ở các giá trị lân cận).
 
 **Bằng chứng:** `models/marginal.py`, `models/marginal_bn.py`, `tune_marginal.py`, `configs/best_marginal.yaml`
 
+[quay lại dòng trong bảng](#row-c4)
+
 #### C.5
 
 **Bộ phân loại, hàng tổng hợp, chọn liên kết và các nhánh (2026-12-09).**
@@ -2535,6 +2770,8 @@ kiểm tra ở các giá trị lân cận).
   v1.3 (bootstrap ghép cặp, độ lệch chuẩn seed)
 
 **Bằng chứng:** `eval/utility.py` (`make_classifier`), `configs/default.yaml` (`eval`, `tune`), `tune_marginal.py`
+
+[quay lại dòng trong bảng](#row-c5)
 
 #### C.6
 
@@ -2607,6 +2844,8 @@ kiểm tra ở các giá trị lân cận).
 
 **Bằng chứng:** `data/preprocess.py`, `models/generate.py`, `results/manifests/feature_schema_6class.json`, `configs/feature_decisions.yaml`,
 `tools/extract_normal_pcap.py` (chỉ đọc), 362 file capture (chỉ đọc)
+
+[quay lại dòng trong bảng](#row-c6)
 
 #### C.7
 
@@ -2741,6 +2980,8 @@ kiểm tra ở các giá trị lân cận).
 **Bằng chứng:** `mg_select.py`, `data/phase0.py`, `models/marginal.py` (các hằng số có tên, `class_totals`, `fit_codes` với `scales` và
 `fine_tables`), `models/marginal_bn.py`, `cli.py` (`mg-select`), `tests/test_phase0.py`, `tests/test_mg_select.py`
 
+[quay lại dòng trong bảng](#row-c7)
+
 #### C.8
 
 **Số dòng sinh mỗi lớp chọn trên validation, như các con số loại O khác (quyết định của người dùng, 2026-12-09).**
@@ -2821,6 +3062,8 @@ kiểm tra ở các giá trị lân cận).
 `calibrate_mu`, `Runner.task_bytes`, `fits_budget`, `jobs_for`, `jobs_wait`, `max_rows`, `_end_idle_workers`), `cli.py` (`mg-select`),
 `tests/test_mg_select.py`
 
+[quay lại dòng trong bảng](#row-c8)
+
 #### C.9
 
 **Rừng huấn luyện theo từng đợt cây, và điểm out-of-bag tính trên các dòng có phiếu (quyết định của người dùng, 2026-12-09).**
@@ -2884,6 +3127,8 @@ kiểm tra ở các giá trị lân cận).
 **Bằng chứng:** `mg_select.py` (`chunked_forest`, `_seed_task`, `_oob`, `FOREST_VERSION`, `Runner._bytes`, `chunk_trees`, `var_bytes`, `fits_budget`,
 `max_rows`, `tune_rf`), `cli.py` (`mg-select`), `tests/test_mg_select.py`
 
+[quay lại dòng trong bảng](#row-c9)
+
 #### C.10
 
 **Thu phạm vi về điểm ε = 1 (quyết định của người dùng, 2026-12-10).**
@@ -2914,6 +3159,8 @@ kiểm tra ở các giá trị lân cận).
 **Bằng chứng:** `mg_select.py` (`points_run`, `run_test`, `StreamBoot`, `compare`, `report`, `report_md`, stream của mọi dòng trong dữ liệu), `cli.py`
 (`mg-select`), `tests/test_mg_select.py`
 
+[quay lại dòng trong bảng](#row-c10)
+
 #### C.11
 
 **Các lần lấy mẫu lại của bootstrap được rút và cộng theo khối: cùng các con số trong bộ nhớ có giới hạn (2026-12-10).**
@@ -2939,6 +3186,8 @@ kiểm tra ở các giá trị lân cận).
   - Phép chọn, các điểm dừng và mọi con số đã có trong trạng thái không đổi.
 
 **Bằng chứng:** `mg_select.py` (`BOOT_BYTES`, `Boot`, `StreamBoot`, `Runner.FB`, `_with_streams`), `tests/test_mg_select.py`
+
+[quay lại dòng trong bảng](#row-c11)
 
 #### C.12
 
@@ -2968,6 +3217,8 @@ kiểm tra ở các giá trị lân cận).
   không làm tròn, để bản được test là bản đã chọn.
 
 **Bằng chứng:** `mg_select.py` (`save_state`, `_gen_of`, `run_test`, `report`), `interpret.py` (`to_jsonable`)
+
+[quay lại dòng trong bảng](#row-c12)
 
 #### C.13
 
@@ -3014,6 +3265,8 @@ kiểm tra ở các giá trị lân cận).
 
 **Bằng chứng:** `results/mg_select.json`, `results/reports/mg_select.md`, `results/figures/mg_select_bins.png`
 
+[quay lại dòng trong bảng](#row-c13)
+
 #### C.14
 
 **Kết quả đã công bố lấy từ lượt tìm C của phần tìm kiếm tài liệu (2026-12-13, người dùng duyệt).**
@@ -3035,6 +3288,8 @@ kiểm tra ở các giá trị lân cận).
 **Bằng chứng:** `configs/published_results.yaml`, `src/ppfeddata/compare_published.py`, `tests/test_compare_published.py`,
 `results/compare_published.json`, `results/reports/compare_published.md`, `results/reports/final_report.md`
 
+[quay lại dòng trong bảng](#row-c14)
+
 #### C.15
 
 **Nhiễu so với tín hiệu, từ những gì các lần chạy đã ghi (2026-12-14, người dùng yêu cầu).**
@@ -3055,6 +3310,8 @@ kiểm tra ở các giá trị lân cận).
   thấy độ lớn của hai loại nhiễu; chúng không kiểm chứng riêng nguyên nhân
 
 **Bằng chứng:** `src/ppfeddata/noise_signal.py`, `tests/test_noise_signal.py`, `results/noise_signal.json`, `results/reports/noise_signal.md`
+
+[quay lại dòng trong bảng](#row-c15)
 
 #### C.16
 
@@ -3087,6 +3344,8 @@ kiểm tra ở các giá trị lân cận).
 **Bằng chứng:** `src/ppfeddata/fl/b3.py`, `src/ppfeddata/cli.py`, `tests/test_fl.py`, `results/reports/b3_fl.md`, `results/reports/b3_fl_11class.md`,
 `results/figures/partition_alpha0.5_seed0.png`, `results/figures/partition_alpha0.5_seed0_11class.png`, `artifacts/b3_sanity_6class.json`
 
+[quay lại dòng trong bảng](#row-c16)
+
 #### C.17
 
 **Vì sao kiểm tra một client không đạt ở vòng R (xem xét 2026-12-16, người dùng yêu cầu).**
@@ -3116,6 +3375,8 @@ kiểm tra ở các giá trị lân cận).
 **Bằng chứng:** `src/ppfeddata/fl/k1_check.py`, `src/ppfeddata/fl/b3.py`, `src/ppfeddata/cli.py`, `tests/test_k1_check.py`,
 `results/b3_k1_check.json`, `results/reports/b3_k1_check.md`, `results/reports/b3_fl.md`
 
+[quay lại dòng trong bảng](#row-c17)
+
 #### C.18
 
 **Demo chạy trực tiếp trong terminal bằng hai ngôn ngữ (2026-12-18, người dùng yêu cầu): cách nhẹ để xem khung hoạt động mà không phải chạy cả nghiên
@@ -3129,6 +3390,8 @@ cứu.**
 - (d) Demo Streamlit vẫn bằng tiếng Anh (R.16).
 - (e) `--wait N` tự đi tiếp sau N giây thay cho phím Enter. Khi một tiến trình của mô phỏng bị chết (đã gặp một lần, ở vòng 17 của M3), M3 chạy tiếp
   từ checkpoint gần nhất và FedDP-Marginal chạy lại các lần công bố, tối đa ba lần thử
+
+[quay lại dòng trong bảng](#row-c18)
 
 #### C.19
 
@@ -3189,6 +3452,8 @@ người đọc kho mã mà không cài gì.**
 `src/ppfeddata/interpret_report.py`, `tests/test_explorer.py`, `results/explorer.json`, `docs/index.html`, `docs/.nojekyll`,
 `src/ppfeddata/explorer_svg.py`, `docs/how_it_works.svg`, `docs/how_it_works.vi.svg`
 
+[quay lại dòng trong bảng](#row-c19)
+
 #### C.20
 
 **Demo có giao diện giống trang tương tác (2026-12-21, người dùng yêu cầu).**
@@ -3207,6 +3472,8 @@ người đọc kho mã mà không cài gì.**
 **Bằng chứng:** `.streamlit/config.toml`, `.streamlit/README.md`, `.streamlit/page_1_data.png`, `.streamlit/page_3_recommendation.png`,
 `.streamlit/page_4_samples_dark.png`, `demo/app.py`, `demo/style.css`, `docs/logo.svg`, `tests/test_demo.py`
 
+[quay lại dòng trong bảng](#row-c20)
+
 #### C.21
 
 **Các mục dài để tra cứu của README đóng mở được (2026-12-22, người dùng yêu cầu).**
@@ -3216,6 +3483,8 @@ người đọc kho mã mà không cài gì.**
 - Phần người đọc cần thấy vẫn để mở: phần giới thiệu, Tóm tắt, Bắt đầu nhanh, Cách hoạt động, Kết quả và Hạn chế, cùng các mục ngắn ở
   cuối.
 - Tiêu đề vẫn là tiêu đề Markdown, nên mục lục của GitHub, link tới một mục, các khối tự sinh và `accept` chạy như trước
+
+[quay lại dòng trong bảng](#row-c21)
 
 #### C.22
 
@@ -3241,6 +3510,8 @@ người đọc kho mã mà không cài gì.**
 `AGENTS.md`, `literature_search/scripts/a_extract.py`, `literature_search/A_extraction.csv`, `src/ppfeddata/explorer_page.html`,
 `src/ppfeddata/acceptance.py`, `docs/index.html`, `results/explorer.json`, `results/reports/dod_checklist.md`
 
+[quay lại dòng trong bảng](#row-c22)
+
 #### C.23
 
 **Bảng xuống dòng ở chỗ hợp lý (2026-12-22, người dùng yêu cầu).** Mọi bảng của hai README và của USAGE được dựng bằng chính bộ render Markdown của
@@ -3256,6 +3527,8 @@ GitHub và đo ở bề rộng của trang.
 
 **Bằng chứng:** `src/ppfeddata/readme_gen.py`, `README.md`, `README.vi.md`, `docs/USAGE.md`, `docs/USAGE.vi.md`, `tests/test_demo.py`
 
+[quay lại dòng trong bảng](#row-c23)
+
 #### C.24
 
 **Bảng báo cáo giữ nguyên từng giá trị (2026-12-22, người dùng yêu cầu).**
@@ -3270,6 +3543,8 @@ GitHub và đo ở bề rộng của trang.
 
 **Bằng chứng:** `src/ppfeddata/eval/baselines.py`, `aggregate.py`, `interpret_report.py`, `recommend.py`, `sensitivity.py`,
 `results/reports/final_report.md`, `recommend.md`, `sensitivity.md`, `README.md`, `README.vi.md`, `tests/test_aggregate.py`
+
+[quay lại dòng trong bảng](#row-c24)
 
 #### C.25
 
@@ -3290,3 +3565,5 @@ GitHub và đo ở bề rộng của trang.
 
 **Bằng chứng:** `src/ppfeddata/md_layout.py`, `src/ppfeddata/recommend.py`, `src/ppfeddata/readme_gen.py`, `src/ppfeddata/demo_lib.py`, mọi chỗ ghi
 báo cáo, `results/reports/`, các tài liệu Markdown, `tests/test_md_layout.py`
+
+[quay lại dòng trong bảng](#row-c25)

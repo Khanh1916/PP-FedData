@@ -66,7 +66,7 @@ Not deviations from the spec yet, but things Phase 4 must handle (measured on `d
 
 | # | Spec v1.1 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 4.5 | `<col>_is_na` flag only when the empty share lies in (0.5%; 99.5%); fill 0, then log1p and standardise over the whole column | **Ultra-sparse** columns (empty ≥ 99.5% but not 100%) use the statistics of the rows where they apply, empty rows = 0 after standardisation, and **get a flag**. [full text below](#45) | below | OWN CHOICE |
+| 4.5 | `<col>_is_na` flag only when the empty share lies in (0.5%; 99.5%); fill 0, then log1p and standardise over the whole column | <a id="row-45"></a>**Ultra-sparse** columns (empty ≥ 99.5% but not 100%) use the statistics of the rows where they apply, empty rows = 0 after standardisation, and **get a flag**. [full text below](#45) | below | OWN CHOICE |
 | 4.6 | `multi_value: first+count`, `sum` | `first_only` for every column (already in 2.4); `n_mqtt_msgs` not produced | `parse_multi.first_values` | APPROVED (G1) |
 | 4.7 | Write `data/processed/{train,val,test}.npz` | Write `data/processed/<label_mode>/`, with `X_diag` (`diagnostic` columns), `stream_id`, `class11`, `feature_schema.json`, `label_map.json`, `preprocessor.joblib` | `preprocess.run_preprocess` | OWN CHOICE |
 | 4.8 | `feature_schema.json` lists the numeric/binary/categorical/na-flag blocks | Contiguous column layout: `[numeric][binary][na_flag][categorical]`, every block with `start`, `width`, so that the CVAE output splits by type (MSE, BCE, CE) | `feature_schema.json` | OWN CHOICE |
@@ -84,6 +84,8 @@ WILL_DDoS and WILL_DoS) merged into one. Switch: `preprocess.ultra_sparse_fix` (
 Applies to `will_message_length`, `will_topic_length` (99.9% empty)
 
 **Evidence:** `feature_schema.json` (`ultra_sparse`), `test_ultra_sparse_keeps_distinct_values`
+
+[back to the row in the table](#row-45)
 
 ## Phase 5 - Leakage checks (C1-C5)
 
@@ -113,13 +115,13 @@ Applies to `will_message_length`, `will_topic_length` (99.9% empty)
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 7.1 | Generation: numeric columns taken from the decoder (MSE) | The MSE decoder outputs the mean, so the generated data shrink in variance and fall between the discrete values (`calculated_window_size`: 80 real values, 3,387 generated values; `keep_alive` 3 against 357). [full text below](#71) | below | OWN CHOICE |
+| 7.1 | Generation: numeric columns taken from the decoder (MSE) | <a id="row-71"></a>The MSE decoder outputs the mean, so the generated data shrink in variance and fall between the discrete values (`calculated_window_size`: 80 real values, 3,387 generated values; `keep_alive` 3 against 357). [full text below](#71) | below | OWN CHOICE |
 | 7.2 | `generate` draws the categorical columns from the softmax | Categories with 0 train rows (dead OTHER/NONE) are excluded with `dead_category_mask`; tested | `tests/test_models.py::test_generation_is_valid_and_counts_exact` | OWN CHOICE |
 | 7.3 | Optuna 30 trials, fitness TSTR macro-F1 on val | Run twice. Run 1 (no noise): best 0.4098 (default 0.3912), saved to `artifacts/best_cvae_nonoise.yaml`, `artifacts/optuna_cvae_6class_nonoise.db`. Run 2 after adding the noise (the final generation path): best 0.4141 at trial 1 (default 0.3653) -> `configs/best_cvae.yaml`. The differences between the best trials are small next to the noise of 1 seed per trial; trial 0 is the default configuration, as a reference | `tune.py`, `configs/best_cvae.yaml` | RECORDED |
 | 7.4 | Early stopping on the val loss | Yes (`cvae.patience: 5`, counted only after the beta warm-up), but training runs at most 30 epochs (exactly the tuned number) instead of the 50 of the original config; `best_cvae.yaml` records `epochs: 30` | `models/train.py` | OWN CHOICE |
 | 7.5 | TSTR: `syn_per_class` | Uses `tune.syn_per_class` = 5000 per class (the same value as the Optuna fitness); TAug raises every class to `generate.target_per_class` = 20000 | `models/b2.py` | OWN CHOICE |
 | 7.6 | Gate: C2ST < 0.95 | **FAILED**: C2ST ≈ 1.000 for all 3 seeds (the RF tells real from fake almost perfectly). Single columns alone already reach 0.82-0.90 (TCP window, frame length, time within the stream) because the frequencies of the discrete values and the time distributions do not match. Dup rate (0.0001-0.0004 < 0.01) and DCR ratio (0.94-0.96 > 0.5) pass | `results/reports/b2_cvae.md` | CLOSED (failed; spec v1.3 removes C2ST from the blocking conditions, the result is recorded in the limitation "Synthetic rows remain distinguishable") |
-| 7.7 | MIA positive control with an overfitted CVAE (item 6.3) | Done: a CVAE overfitted on 498 samples (1500 epochs, batch 32, beta 0.01, no DP) gives AUC 0.519, **not detected**. [full text below](#77) | below | RECORDED (a limitation the final report must state) |
+| 7.7 | MIA positive control with an overfitted CVAE (item 6.3) | <a id="row-77"></a>Done: a CVAE overfitted on 498 samples (1500 epochs, batch 32, beta 0.01, no DP) gives AUC 0.519, **not detected**. [full text below](#77) | below | RECORDED (a limitation the final report must state) |
 | 7.8 | Libraries | Installed `torch 2.14.1+cpu` (no CUDA), `optuna 5.0.0`, `opacus 1.6.0`; `numpy 2.3.2` and the Phase 3-6 libraries unchanged. The model is Opacus-compatible (`ModuleValidator` without errors, grad_sample for every parameter, tested). `flwr` and `ray` are installed in Phase 8, `requirements-lock.txt` settled (see 8.1) | `pip` | CLOSED in Phase 8 |
 | 7.9 | Benchmark 7.4 | Measured on the CPU (10 threads): a DP-SGD epoch costs 6.5-9.0 times a plain epoch across the measurements (machine noise; the last measurement 9.0); the extrapolated core matrix + Optuna ≈ 3.5-3.8 hours, no cuts needed. `compute.budget_hours` not set, the cryptographic cost of SecAgg not counted yet | `results/reports/compute_budget.md` | RECORDED |
 
@@ -135,6 +137,8 @@ Also tried snapping to the set of seen values (`snap_support`): val TSTR falls t
 
 **Evidence:** `models/generate.py` (`GenStats`, `fit_gen_stats`), diagnostic script in the session
 
+[back to the row in the table](#row-71)
+
 #### 7.7
 
 Done: a CVAE overfitted on 498 samples (1500 epochs, batch 32, beta 0.01, no DP) gives AUC 0.519, **not detected**. Tried beta 0, 600-1500 epochs: AUC
@@ -145,6 +149,8 @@ absence of memorisation
 
 **Evidence:** `results/reports/b2_cvae.md`, `artifacts/B2_positive_control_6class.json`
 
+[back to the row in the table](#row-77)
+
 ## Phase 8 - Non-IID FL (B3)
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
@@ -154,7 +160,7 @@ absence of memorisation
 | 8.3 | FedAvg weighted by sample count | Yes; the client uses a fresh Adam every round (no state kept), the beta warm-up follows the global epoch `(round-1)*local_epochs+e`. The replies are aggregated in client-id order: without a fixed order two runs with the same seed diverge from round 3 (float32 summation order); after the fix two runs are bit-identical (weight difference 0.0) | `fl/app.py::RoundStrategy.aggregate_train`, `tests/test_fl.py` | FIXED |
 | 8.4 | ELBO evaluation every 5 rounds | Yes (`eval_every=5`, plus round 0 and the last round); the per-round log is in `artifacts/<run_id>/rounds.jsonl` (round time, per-client time, bytes per round, server peak RAM, per-client step counters) | `fl/app.py` | |
 | 8.5 | Test "1 client is equivalent to B2 (val loss differs by < 5%)" | 1 client x 30 rounds x 1 epoch: val loss 1.7236 against B2 1.7862, a 3.5 % difference (pass). Note that B2 stops early while FL re-initialises Adam every round | `results/reports/b3_fl.md` | RECORDED |
-| 8.6 | IID expected to converge faster than non-IID; explain the opposite | **The opposite**: val loss after 30 rounds 1.9075 (alpha=100) against 1.7638 (alpha=0.5). [full text below](#86) | `results/reports/b3_fl.md`, `results/figures/fl_convergence.png` | RECORDED |
+| 8.6 | IID expected to converge faster than non-IID; explain the opposite | <a id="row-86"></a>**The opposite**: val loss after 30 rounds 1.9075 (alpha=100) against 1.7638 (alpha=0.5). [full text below](#86) | `results/reports/b3_fl.md`, `results/figures/fl_convergence.png` | RECORDED |
 | 8.7 | Resume: stop at round 10, resume to 20 | Pass: weight difference 0.0, 20 log lines, equal per-client step counters. A checkpoint every 5 rounds, the 2 latest kept, with the RNG state and a `dp_steps` field (empty, Phase 9 fills it) | `tests/test_fl.py`, B3 report | RECORDED |
 | 8.8 | Data-generation statistics | **`residual_std` (per-class noise, 7.1) and the B3 data-generation set-up are computed from the whole train pool at the (simulated) server**; in real FL these are statistics aggregated from the clients (n, per-class sum of squared residuals) and are not covered by DP-SGD. Phase 9 must handle it: either release them through a separate DP mechanism or use public constants | `models/generate.py::gen_stats_from_cfg` | HANDLED in Phase 9 (see 9.4) |
 | 8.9 | Client data | Split by row, not by TCP stream, so a stream can sit on several clients; the client sizes are very uneven (seed 1: one client holds 79 % of the rows) | `data/partitions/*.json`, B3 report | RECORDED (limitation) |
@@ -170,23 +176,25 @@ absence of memorisation
 - An IID control with 4 local epochs (281 effective steps) gives 1.7669, close to non-IID.
 - Consistent with the explanation; the effect of the label skew cannot be separated
 
+[back to the row in the table](#row-86)
+
 ## Phase 9 - Client-side DP (M1)
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 9.1 | Opacus API of the installed version | Opacus 1.6.0: `get_noise_multiplier(target_epsilon, target_delta, sample_rate, steps, accountant="rdp")`, `PrivacyEngine.make_private(..., noise_multiplier, max_grad_norm, poisson_sampling=True, noise_generator)`. [full text below](#91) | `fl/dp_utils.py`, `tests/test_dp.py` | RECORDED |
+| 9.1 | Opacus API of the installed version | <a id="row-91"></a>Opacus 1.6.0: `get_noise_multiplier(target_epsilon, target_delta, sample_rate, steps, accountant="rdp")`, `PrivacyEngine.make_private(..., noise_multiplier, max_grad_norm, poisson_sampling=True, noise_generator)`. [full text below](#91) | `fl/dp_utils.py`, `tests/test_dp.py` | RECORDED |
 | 9.2 | ε computed with RDP from the total steps, not the per-round `get_epsilon` | Yes: the engine is re-created every round, ε is recomputed from (σ_i, q_i, the steps counted from the log/checkpoint, `dp_steps` in the checkpoint). σ_i is computed once for the whole plan; **a resume that changes the plan (rounds, ε, δ) changes σ and is refused** (`RuntimeError`); `stop_after` simulates an interruption | `fl/run.py::run_fl`, `tests/test_dp.py` | RECORDED |
 | 9.3 | The configuration's ε = max_i ε_i | Yes. ε_i ≤ 1.02 × the target for every client in all 9 runs: max ε 0.997-1.000; 4.996-4.999; 9.997-10.000. σ_i from 0.62 to 9.22 depending on the client size and ε | `results/reports/m1_dp.md` | RECORDED |
 | 9.4 | (Phase 8 item 8.8) the per-class residual noise is not protected by DP | Every DP model is evaluated two ways: `-plain` (the decoder alone, entirely within ε, the MAIN variant of the utility-privacy curve) and the variant with residual noise (78 noise scales computed from the whole train pool, NOT within ε, for comparison only). B3 is also re-evaluated as `B3-plain` | `fl/m1.py` | HANDLED |
 | 9.5 | Hyper-parameters | Uses `best_cvae.yaml` as it is (tuned without DP, centralised) and the default C = 1.0 for DP; no re-tuning for DP, no sweep over C. May be one of the causes of the low DP quality | `configs/default.yaml` | PARTLY HANDLED: see 9.11-9.14 |
 | 9.6 | Expected trend: TSTR macro-F1 falls as ε falls | **Not seen in macro-F1**: TSTR-rf 0.201 / 0.189 / 0.198 (ε = 1/5/10) against 0.386 without DP; the differences between the ε lie within the std across seeds (up to 0.05), i.e. the floor is already reached at ε = 10. **Clearly seen in the val ELBO**: 9.16 / 6.64 / 6.36 against 2.31 without DP. MIA AUC 0.490 at every ε (also without DP), so it cannot separate them; the MIA positive control is weak anyway (item 7.7) | `results/reports/m1_dp.md` | RECORDED |
 | 9.7 | TAug results | TAug-rf of M1 ≈ B3 ≈ B0 (0.447-0.448, every ε, CI contains 0): DP does not lower TAug **because in B2/B3 the generated data do not improve on B0 either**, not because DP is harmless. Only TAug-mlp has a small significant difference, not in the same direction across seeds | M1 report | RECORDED |
-| 9.8 | Stability of the simulation | A Ray actor died mid-run twice (the first time when the command was moved to the background after 10 minutes; the second in the sanity run `M1-r20_0`, with no event on my side); the first time Flower carried on for 10 rounds with only 1 of the 5 clients without any error (that run was deleted, not used). [full text below](#98) | `fl/app.py`, `fl/run.py`, round logs | FIXED |
+| 9.8 | Stability of the simulation | <a id="row-98"></a>A Ray actor died mid-run twice (the first time when the command was moved to the background after 10 minutes; the second in the sanity run `M1-r20_0`, with no event on my side); the first time Flower carried on for 10 rounds with only 1 of the 5 clients without any error (that run was deleted, not used). [full text below](#98) | `fl/app.py`, `fl/run.py`, round logs | FIXED |
 | 9.9 | Cost | A DP round takes a median of ~20 seconds against 1.8 seconds for B3 (~11 times; the single-client epoch measured in 7.4 was 6.5-9 times); each DP run ~10-13 minutes. The 9 main runs + 3 sanity runs + the evaluation of both variants ≈ 4.5 hours on this machine | `results/reports/m1_dp.md` | RECORDED |
 | 9.10 | Sanity | σ = 0, C = 1e6 against B3: val loss 1.8028 against 1.7638, a 2.2 % difference (< 5 %, pass). DP resume (stop at round 10 of a 20-round plan, then continue): weight difference 0.0, equal step counters, equal ε (4.9993) | M1 report | RECORDED |
-| 9.11 | DP-specific hyper-parameter search (following the request to improve DP) | Diagnosis first: the per-sample gradients have norms 4-40 (median 9-17), so with C = 1 every sample is clipped; the noise per step ~ σ·√d/B ≈ 1.9 exceeds the maximum signal 1 (d = 105k parameters). [full text below](#911) | `tune_dp.py`, `configs/best_cvae_dp.yaml` | RECORDED |
-| 9.12 | Verification in real FL | 4 candidates (trials 18, 21, 17, 7) run in real FL at ε = 5, seed 0; selection rule fixed in advance: max val macro-F1 of TSTR-rf, within 0.01 pick the lower val ELBO (test not used). [full text below](#912) | `fl/m1.py::verify_dp_candidates`, `choose_dp_candidate` | RECORDED |
-| 9.13 | Results after tuning (3 seeds, plain decoder, RF TSTR) | Val F1: 0.193 -> 0.217 (ε=1), 0.189 -> 0.239 (ε=5), 0.209 -> 0.231 (ε=10); test F1: 0.201 -> 0.227, 0.189 -> 0.245, 0.198 -> 0.229. [full text below](#913) | `results/reports/m1_dp_tuned.md` | RECORDED |
+| 9.11 | DP-specific hyper-parameter search (following the request to improve DP) | <a id="row-911"></a>Diagnosis first: the per-sample gradients have norms 4-40 (median 9-17), so with C = 1 every sample is clipped; the noise per step ~ σ·√d/B ≈ 1.9 exceeds the maximum signal 1 (d = 105k parameters). [full text below](#911) | `tune_dp.py`, `configs/best_cvae_dp.yaml` | RECORDED |
+| 9.12 | Verification in real FL | <a id="row-912"></a>4 candidates (trials 18, 21, 17, 7) run in real FL at ε = 5, seed 0; selection rule fixed in advance: max val macro-F1 of TSTR-rf, within 0.01 pick the lower val ELBO (test not used). [full text below](#912) | `fl/m1.py::verify_dp_candidates`, `choose_dp_candidate` | RECORDED |
+| 9.13 | Results after tuning (3 seeds, plain decoder, RF TSTR) | <a id="row-913"></a>Val F1: 0.193 -> 0.217 (ε=1), 0.189 -> 0.239 (ε=5), 0.209 -> 0.231 (ε=10); test F1: 0.201 -> 0.227, 0.189 -> 0.245, 0.198 -> 0.229. [full text below](#913) | `results/reports/m1_dp_tuned.md` | RECORDED |
 | 9.14 | Limitations of the tuning | Hyper-parameters chosen with real, non-private val data, not counted in ε (as the Phase 7 tuning); one seed per trial; a one-client proxy; one ε. Must be stated in the final report. Cost: the tuned set uses batch 512, so only 10,500 DP steps per run and 4-5 minutes per run (old configuration 20,880 steps, 10-13 minutes) | `m1_dp_tuned.md` | RECORDED |
 
 #### 9.1
@@ -197,6 +205,8 @@ Opacus 1.6.0: `get_noise_multiplier(target_epsilon, target_delta, sample_rate, s
 The sampling rate of the Poisson loader is `q = 1/ceil(n/B)` and every epoch has `ceil(n/B)` steps (not the raw `B/n` and `n/B`); checked by a test
 with the real `DPDataLoader`. Widening the range of RDP orders (up to 512) does not change ε, so the current bound is tight for these configurations
 
+[back to the row in the table](#row-91)
+
 #### 9.8
 
 A Ray actor died mid-run twice (the first time when the command was moved to the background after 10 minutes; the second in the sanity run `M1-r20_0`,
@@ -205,6 +215,8 @@ used).
 
 Added: stop immediately when a round misses a reply (`require_all_replies`) and `run_fl` reruns from the checkpoint at most 2 times (the resumed
 result matches exactly, checked). All 9 main runs have 5/5 clients in every round (checked from the logs)
+
+[back to the row in the table](#row-98)
 
 #### 9.11
 
@@ -215,6 +227,8 @@ Optuna 24 trials (`tune_dp.py`, simulating one client with 20 % of the data on t
 plain decoder, val only). The proxy reproduces the problem: the original trial gives val F1 0.2075 and ELBO 5.99 (real FL 0.19-0.20 and 6.6). Best:
 hidden (128, 64), batch 512, lr 3.9e-3, C = 5.87, β = 0.33
 
+[back to the row in the table](#row-911)
+
 #### 9.12
 
 4 candidates (trials 18, 21, 17, 7) run in real FL at ε = 5, seed 0; selection rule fixed in advance: max val macro-F1 of TSTR-rf, within 0.01 pick
@@ -222,6 +236,8 @@ the lower val ELBO (test not used). Trial 21 wins (val F1 0.242, ELBO 4.90 again
 
 Trial 7 (batch 1024, width 256) lost a Ray actor at round 4 in all 3 attempts, not diagnosed (possibly the memory for the per-sample gradients of 5
 clients running at once), dropped
+
+[back to the row in the table](#row-912)
 
 #### 9.13
 
@@ -234,22 +250,24 @@ the "in-sample" point of the tuning.
 Still far below no DP (TSTR-rf 0.386, ELBO 2.31): the floor is not due to untuned hyper-parameters but to the nature of DP noise on a 100k-parameter
 model with small clients
 
+[back to the row in the table](#row-913)
+
 ## Phase 10 - SecAgg (M2) and DP + SecAgg (M3)
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 10.1 | `SecAggPlusWorkflow` on the server and `secaggplus_mod` on the client, starting from the example `flwr new @flwrlabs/flower-secure-aggregation`; API to be verified on the installed version | Flower 1.39.0 has both (`flwr.server.workflow.SecAggPlusWorkflow`, `flwr.client.mod.secaggplus_mod`), but the workflow belongs to the **old API** (it needs `LegacyContext`, an old `Strategy`, `GridClientProxy`, the old FitIns/FitRes record layout), while B3/M1 use the new message API. [full text below](#101) | `fl/secagg.py`, `fl/app.py::train_secagg`, `tests/test_secagg.py` | RECORDED |
-| 10.2 | `num_shares` = the number of clients, `reconstruction_threshold` = 3; the other parameters at their defaults, then checked | From the source code: `num_shares` = the number of secret shares of every client (= the number of neighbours; with 5 clients and 5 shares the neighbour graph is complete, as in the original SecAgg), `threshold` = the minimum number of shares to reconstruct (constraints: threshold < num_shares, num_shares > 2), so 5/3 tolerates at most 2 dropped clients per round. [full text below](#102) | below | RECORDED |
-| 10.3 | Check max abs(w) < `clipping_range`, raise it or warn when exceeded | First run with the default 8: M2 seed 1 has \|w\| up to **11.37** (`out.weight`; 49/150 updates exceed 8 by the spec's raw criterion). [full text below](#103) | below | FIXED |
-| 10.4 | T-SA1: max abs(Δ) ≤ 1e-4; macro-F1 difference within the std across seeds | **One aggregation, same inputs** (the clients write their true update to a separate file outside the protocol; the server compares with the float64 weighted mean): the largest error over 30 rounds × 105,564 parameters = **3.6e-5** (bound 4.3e-5). [full text below](#104) | report section T-SA1 | RECORDED |
-| 10.5 | T-SA2: the masked vector has \|ρ\| < 0.05 with the true update and is approximately uniform (KS) | Hooked (a `TapGrid` grid wrapper keeps the vectors the server receives in stage 2 for rounds 1-3, 5 clients, 15 vectors × 105,564 parameters): largest \|ρ\| **0.0070**; largest KS statistic **0.0039** (a uniform sample of the same size gives ~0.0027), smallest p 0.08. [full text below](#105) | report section T-SA2, `tests/test_secagg.py` | RECORDED |
-| 10.6 | T-SA3 (optional): one client drops, the aggregation still completes if ≥ the threshold remain | Pass in the real Flower simulation: client 3 raises an exception in round 2 → clients per round [5, 4, 5], error against the weighted mean of the 4 remaining clients 4.3e-5 (bound 5.1e-5). [full text below](#106) | report section T-SA3 | RECORDED |
-| 10.7 | Overhead = time per SecAgg round ÷ time per plain round; bytes per round | Median of rounds 2+ over 3 seeds: B3 1.82 s, M2 2.07 s (**×1.14**, heuristic threshold 3.0). [full text below](#107) | report section Cost | RECORDED |
-| 10.8 | M3 = DP (Phase 9) + SecAgg, record the achieved ε | Uses the chosen DP hyper-parameter set (M1d-t21, item 9.12) at ε = 5, 3 seeds: max ε **4.996 / 4.998 / 4.999** (target 5; the counted steps are identical to M1, SecAgg does not enter the ε ledger, no privacy amplification claimed). [full text below](#108) | report section M3 | RECORDED (limitation stated) |
-| 10.9 | What Flower sends in the clear | `num_examples` and the metrics dict of FitRes travel **unencrypted** in Flower's implementation (the server knows `n_i`, public in this study). [full text below](#109) | `fl/secagg.py`, `fl/app.py` | RECORDED |
+| 10.1 | `SecAggPlusWorkflow` on the server and `secaggplus_mod` on the client, starting from the example `flwr new @flwrlabs/flower-secure-aggregation`; API to be verified on the installed version | <a id="row-101"></a>Flower 1.39.0 has both (`flwr.server.workflow.SecAggPlusWorkflow`, `flwr.client.mod.secaggplus_mod`), but the workflow belongs to the **old API** (it needs `LegacyContext`, an old `Strategy`, `GridClientProxy`, the old FitIns/FitRes record layout), while B3/M1 use the new message API. [full text below](#101) | `fl/secagg.py`, `fl/app.py::train_secagg`, `tests/test_secagg.py` | RECORDED |
+| 10.2 | `num_shares` = the number of clients, `reconstruction_threshold` = 3; the other parameters at their defaults, then checked | <a id="row-102"></a>From the source code: `num_shares` = the number of secret shares of every client (= the number of neighbours; with 5 clients and 5 shares the neighbour graph is complete, as in the original SecAgg), `threshold` = the minimum number of shares to reconstruct (constraints: threshold < num_shares, num_shares > 2), so 5/3 tolerates at most 2 dropped clients per round. [full text below](#102) | below | RECORDED |
+| 10.3 | Check max abs(w) < `clipping_range`, raise it or warn when exceeded | <a id="row-103"></a>First run with the default 8: M2 seed 1 has \|w\| up to **11.37** (`out.weight`; 49/150 updates exceed 8 by the spec's raw criterion). [full text below](#103) | below | FIXED |
+| 10.4 | T-SA1: max abs(Δ) ≤ 1e-4; macro-F1 difference within the std across seeds | <a id="row-104"></a>**One aggregation, same inputs** (the clients write their true update to a separate file outside the protocol; the server compares with the float64 weighted mean): the largest error over 30 rounds × 105,564 parameters = **3.6e-5** (bound 4.3e-5). [full text below](#104) | report section T-SA1 | RECORDED |
+| 10.5 | T-SA2: the masked vector has \|ρ\| < 0.05 with the true update and is approximately uniform (KS) | <a id="row-105"></a>Hooked (a `TapGrid` grid wrapper keeps the vectors the server receives in stage 2 for rounds 1-3, 5 clients, 15 vectors × 105,564 parameters): largest \|ρ\| **0.0070**; largest KS statistic **0.0039** (a uniform sample of the same size gives ~0.0027), smallest p 0.08. [full text below](#105) | report section T-SA2, `tests/test_secagg.py` | RECORDED |
+| 10.6 | T-SA3 (optional): one client drops, the aggregation still completes if ≥ the threshold remain | <a id="row-106"></a>Pass in the real Flower simulation: client 3 raises an exception in round 2 → clients per round [5, 4, 5], error against the weighted mean of the 4 remaining clients 4.3e-5 (bound 5.1e-5). [full text below](#106) | report section T-SA3 | RECORDED |
+| 10.7 | Overhead = time per SecAgg round ÷ time per plain round; bytes per round | <a id="row-107"></a>Median of rounds 2+ over 3 seeds: B3 1.82 s, M2 2.07 s (**×1.14**, heuristic threshold 3.0). [full text below](#107) | report section Cost | RECORDED |
+| 10.8 | M3 = DP (Phase 9) + SecAgg, record the achieved ε | <a id="row-108"></a>Uses the chosen DP hyper-parameter set (M1d-t21, item 9.12) at ε = 5, 3 seeds: max ε **4.996 / 4.998 / 4.999** (target 5; the counted steps are identical to M1, SecAgg does not enter the ε ledger, no privacy amplification claimed). [full text below](#108) | report section M3 | RECORDED (limitation stated) |
+| 10.9 | What Flower sends in the clear | <a id="row-109"></a>`num_examples` and the metrics dict of FitRes travel **unencrypted** in Flower's implementation (the server knows `n_i`, public in this study). [full text below](#109) | `fl/secagg.py`, `fl/app.py` | RECORDED |
 | 10.10 | Reproducibility | Flower's quantisation uses stochastic rounding from numpy's global RNG; the client reseeds this RNG from (seed, round, client) right before the mod runs. Result: the random masks (`os.urandom`) cancel exactly, so a SecAgg run reproduces bit for bit (M2 seed 0 val loss identical across two runs: 1.7772) and a resume matches exactly (simulation test, difference < 1e-6) | `tests/test_secagg.py` | RECORDED |
-| 10.11 | Bug found during the checks | `run_fl` overwrote the `spec.json` of a **finished** run with the new spec, so the spec of the noise-control run recorded a wrong σ (found through a mismatch between the JSON and the spec). [full text below](#1011) | `fl/run.py`, `tests/test_fl.py`, `tests/test_secagg.py` | FIXED |
-| 10.12 | Limitations to state in the final report | (1) SecAgg protects each client's update from an honest-but-curious server; it does not reduce the leakage from the global model (that is DP's job); M2 has no formal guarantee. [full text below](#1012) | report section Limitations | RECORDED |
+| 10.11 | Bug found during the checks | <a id="row-1011"></a>`run_fl` overwrote the `spec.json` of a **finished** run with the new spec, so the spec of the noise-control run recorded a wrong σ (found through a mismatch between the JSON and the spec). [full text below](#1011) | `fl/run.py`, `tests/test_fl.py`, `tests/test_secagg.py` | FIXED |
+| 10.12 | Limitations to state in the final report | <a id="row-1012"></a>(1) SecAgg protects each client's update from an honest-but-curious server; it does not reduce the leakage from the global model (that is DP's job); M2 has no formal guarantee. [full text below](#1012) | report section Limitations | RECORDED |
 
 #### 10.1
 
@@ -261,6 +279,8 @@ through a minimal old `Strategy` (`secagg.run_rounds`); the client uses the same
 
 Runs in the Ray simulation on Windows, so **the `secagg_sim.py` fallback is not needed**. `flwr new @flwrlabs/flower-secure-aggregation` was not run
 (it downloads the template from the network); instead the source code of the installed workflow and mod was read to build the loop
+
+[back to the row in the table](#row-101)
 
 #### 10.2
 
@@ -277,6 +297,8 @@ gate)
 
 **Evidence:** `configs/default.yaml`, `secagg.quantization_error_bound`, `tests/test_secagg.py`
 
+[back to the row in the table](#row-102)
+
 #### 10.3
 
 First run with the default 8: M2 seed 1 has \|w\| up to **11.37** (`out.weight`; 49/150 updates exceed 8 by the spec's raw criterion). The quantised
@@ -290,6 +312,8 @@ Following the spec's rule, `clipping_range` was raised to **16** and the whole o
 Every update of every round is checked and written to a file outside the protocol
 
 **Evidence:** `results/reports/m2_m3_secagg.md`, `artifacts/<run>/clip_check_c*.jsonl`
+
+[back to the row in the table](#row-103)
 
 #### 10.4
 
@@ -308,6 +332,8 @@ So FL training here is **very sensitive** to noise of 1e-5 (Adam re-initialised 
 Per seed the TSTR-rf differences are +0.028 / 0.000 / −0.023 (the bootstrap CI excludes 0 for 2 seeds, with opposite signs); at seed 0 the runs that
 differ only by the noise also differ by +0.037 and +0.028 from B3
 
+[back to the row in the table](#row-104)
+
 #### 10.5
 
 Hooked (a `TapGrid` grid wrapper keeps the vectors the server receives in stage 2 for rounds 1-3, 5 clients, 15 vectors × 105,564 parameters): largest
@@ -317,6 +343,8 @@ Positive control: the unmasked vector gives ρ = 1.0000 and KS ≈ 1, so the tes
 noise (the private masks are not removed until the unmask stage), checked by a test. Limitation: only a statistical check on the simulation, not a
 security proof
 
+[back to the row in the table](#row-105)
+
 #### 10.6
 
 Pass in the real Flower simulation: client 3 raises an exception in round 2 → clients per round [5, 4, 5], error against the weighted mean of the 4
@@ -325,6 +353,8 @@ dropping 3 stops the protocol.
 
 In the main experiments a round with a missing client **stops the run**, which then resumes from the checkpoint (so that the DP plan and ε ledger stay
 as designed)
+
+[back to the row in the table](#row-106)
 
 #### 10.7
 
@@ -337,6 +367,8 @@ grid (read from the source code), not a cryptographic cost; the stage that carri
 Bytes measured on the grid (protobuf size): M2 6.40 MB per round against the 4.22 MB float32 payload of B3 (×1.52); Flower sends the masked vector as
 int64 (8 bytes per parameter) although the modulus 2^32 needs only 4 bytes. One-machine simulation: no network latency measured; the absolute times
 are specific to this machine
+
+[back to the row in the table](#row-107)
 
 #### 10.8
 
@@ -352,6 +384,8 @@ Val ELBO matches at seeds 0 and 2 (4.87 against 4.90; 5.36 against 5.35) but at 
 7.6e-6 (no SecAgg) gives 8.04, so DP with a client holding 79 % of the data also reacts strongly to noise of 1e-5; only one control draw, so it is not
 settled whether 9.24 lies within that spread. M3 not run with the Phase 7 hyper-parameters (M3d only)
 
+[back to the row in the table](#row-108)
+
 #### 10.9
 
 `num_examples` and the metrics dict of FitRes travel **unencrypted** in Flower's implementation (the server knows `n_i`, public in this study). The
@@ -361,6 +395,8 @@ client sends only the partition id, the number of steps and the time; **it does 
 Two diagnostic channels outside the protocol exist only in the simulation: the clipping-check file (every run) and the true-update file (only the
 check runs `*-chk`, `*-drop`)
 
+[back to the row in the table](#row-109)
+
 #### 10.11
 
 `run_fl` overwrote the `spec.json` of a **finished** run with the new spec, so the spec of the noise-control run recorded a wrong σ (found through a
@@ -368,6 +404,8 @@ mismatch between the JSON and the spec). Fixed (a finished run keeps the spec it
 
 Also noted: the T-SA2 statistical test with a small vector (1,545 parameters) is unstable (random masks, standard error of ρ ~ 0.025), so the test
 uses a 100,500-parameter vector like the real model
+
+[back to the row in the table](#row-1011)
 
 #### 10.12
 
@@ -379,19 +417,21 @@ uses a 100,500-parameter vector like the real model
 - (5) FL training is sensitive to noise of 1e-5, so any two runs that are not bit-identical (different hardware, thread count) differ by about ±0.03
   TSTR macro-F1; the std across seeds already includes this
 
+[back to the row in the table](#row-1012)
+
 ## Phase 11 - Experiment orchestration and aggregation (G4)
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 11.1 | `configs/exp/`: 1 file per experiment configuration (B0..M3) | 20 files created: the 10 configurations of the spec's matrix (B0, B1a, B1b, B2, B3, M1-eps1/5/10, M2, M3), the `reference` group (B3-plain = the ε = ∞ point; `M1p7-eps*` = the Phase 7 hyper-parameter family) and the `extension` group (A1 with α = 0.1 and 10 has a runner; A2-A5 marked `needs_data`, no runner yet because Phases 3-4 must be rerun). [full text below](#111) | `configs/exp/*.yaml`, `tests/test_experiment.py` | RECORDED |
-| 11.2 | `run_experiment.py` writes `results/runs.csv`, resume skips finished runs and reloads unfinished ones | The run ledger exists since Phase 6 (item 6.5), so `run_experiment.py` is the orchestration layer … [full text below](#112) | `run_experiment.py`, `tests/test_experiment.py` | RECORDED |
+| 11.1 | `configs/exp/`: 1 file per experiment configuration (B0..M3) | <a id="row-111"></a>20 files created: the 10 configurations of the spec's matrix (B0, B1a, B1b, B2, B3, M1-eps1/5/10, M2, M3), the `reference` group (B3-plain = the ε = ∞ point; `M1p7-eps*` = the Phase 7 hyper-parameter family) and the `extension` group (A1 with α = 0.1 and 10 has a runner; A2-A5 marked `needs_data`, no runner yet because Phases 3-4 must be rerun). [full text below](#111) | `configs/exp/*.yaml`, `tests/test_experiment.py` | RECORDED |
+| 11.2 | `run_experiment.py` writes `results/runs.csv`, resume skips finished runs and reloads unfinished ones | <a id="row-112"></a>The run ledger exists since Phase 6 (item 6.5), so `run_experiment.py` is the orchestration layer … [full text below](#112) | `run_experiment.py`, `tests/test_experiment.py` | RECORDED |
 | 11.3 | The matrix lists M1-ε1/5/10 and M3 | The main DP family of the matrix is the one with DP-specific hyper-parameters (`M1d-t21`, `M3d-t21`; items 9.11-9.14) because it is cheaper and slightly better; the Phase 7 family (`M1-eps*`) is kept as a reference table. M3 runs only this family (not run with the Phase 7 hyper-parameters). Every DP model has two evaluation variants: `plain` (the main number, within ε) and with residual noise (outside ε) | `configs/exp/M1-eps*.yaml`, `M3.yaml`, final report sections 7-8 | OWN CHOICE (stated as the default at the end of Phase 10; the user answered "continue") |
-| 11.4 | G4: a 1-seed trial of every configuration, the full 3 seeds only after the user agrees | All 3 seeds of every configuration were already run in Phases 6-10 (each phase had its own gate), so G4 no longer protects against a broken 3-seed run. [full text below](#114) | `results/reports/g4_trial.md` | DECIDED: the user chose to keep the existing results (seeds 1-2 not rerun) and to run A1; A2-A5 not run |
-| 11.5 | `config_hash` in the ledger | The ledger has 5 (hash, commit) pairs because the config file grew phase by phase: B0/B1 (`9481b098ba11`, commit 49ace43) ran before `cvae.patience`, `generate.residual_noise/snap_*`, `eval.smote`, `tune.epochs`, `compute.runs_csv`, `secagg.max_weight` were added and `secagg.clipping_range` changed; the git diff shows only new keys, and the keys B0/B1 read (`eval.rf`, `eval.mlp`, `generate.target_per_class`) did not change. [full text below](#115) | final report section 1, `g4_trial.md` | RECORDED |
-| 11.6 | (trial result) | Trial seed 0, all 10 configurations, **39.9 minutes** (B0 0.5; B1a 0.0; B1b 1.4; B2 2.0; B3 3.0; M2 3.3; M1-eps1 8.9 including the B3-plain evaluation; M1-eps5 6.6; M1-eps10 7.1; M3 7.1), 0 errors. [full text below](#116) | `results/reports/g4_trial.md` | RECORDED |
+| 11.4 | G4: a 1-seed trial of every configuration, the full 3 seeds only after the user agrees | <a id="row-114"></a>All 3 seeds of every configuration were already run in Phases 6-10 (each phase had its own gate), so G4 no longer protects against a broken 3-seed run. [full text below](#114) | `results/reports/g4_trial.md` | DECIDED: the user chose to keep the existing results (seeds 1-2 not rerun) and to run A1; A2-A5 not run |
+| 11.5 | `config_hash` in the ledger | <a id="row-115"></a>The ledger has 5 (hash, commit) pairs because the config file grew phase by phase: B0/B1 (`9481b098ba11`, commit 49ace43) ran before `cvae.patience`, `generate.residual_noise/snap_*`, `eval.smote`, `tune.epochs`, `compute.runs_csv`, `secagg.max_weight` were added and `secagg.clipping_range` changed; the git diff shows only new keys, and the keys B0/B1 read (`eval.rf`, `eval.mlp`, `generate.target_per_class`) did not change. [full text below](#115) | final report section 1, `g4_trial.md` | RECORDED |
+| 11.6 | (trial result) | <a id="row-116"></a>Trial seed 0, all 10 configurations, **39.9 minutes** (B0 0.5; B1a 0.0; B1b 1.4; B2 2.0; B3 3.0; M2 3.3; M1-eps1 8.9 including the B3-plain evaluation; M1-eps5 6.6; M1-eps10 7.1; M3 7.1), 0 errors. [full text below](#116) | `results/reports/g4_trial.md` | RECORDED |
 | 11.7 | Time per round | In the trial the rounds are 3-14 % faster than in the earlier phases (B3 1.41 against 1.64 s; M2 1.68 against 1.85; M1 6.7-7.2 against 7.0-8.2; M3 7.31 against 7.53), so the M2/B3 ratio is 1.19 in the trial and 1.13 in the old runs: the overhead ratio varies by about ±0.05 between sessions; small scripts and tests ran alongside the trial, so these are indicative numbers only | `g4_trial.md` | RECORDED |
-| 11.8 | `aggregate.py`: `summary.csv`, 6 figures, `final_report.md` generated automatically | Done: `results/summary.csv` (85 ledger configurations, mean ± std ddof = 0 over seeds, plus the median round time from the FL round logs), 6 figures (macro-F1 per configuration; rare-class recall = classes with ≤ 5000 train rows; utility-privacy with MIA and DCR by ε; fidelity by ε; overhead; Pareto with point size = time per round relative to B3), `final_report.md` (tables and figures from the ledger/logs/config, no number typed by hand). [full text below](#118) | below | RECORDED |
-| 11.9 | Extensions A1-A5 (only if time remains) | **A1 run** after G4 (`run --stage full --groups extension --only A1-a0.1 A1-a10 --approve-g4`): `A1-a0.1` and `A1-a10` x 3 seeds, 6 entries `done`, 18.5 minutes (3.0 / 3.8 / 3.4 / 2.5 / 2.7 / 3.1), 24 new ledger rows (239 up to 263), none of the 239 old rows changed any value, no column added; config hash `d94d6fe867ac`, commit `252df9f`. [full text below](#119) | below | A1, A4, A5 DONE (13.17); A3 for FedDP-Marginal and B0 (O4.2b), for the CVAE (R.6); A2 DONE (R.6) |
+| 11.8 | `aggregate.py`: `summary.csv`, 6 figures, `final_report.md` generated automatically | <a id="row-118"></a>Done: `results/summary.csv` (85 ledger configurations, mean ± std ddof = 0 over seeds, plus the median round time from the FL round logs), 6 figures (macro-F1 per configuration; rare-class recall = classes with ≤ 5000 train rows; utility-privacy with MIA and DCR by ε; fidelity by ε; overhead; Pareto with point size = time per round relative to B3), `final_report.md` (tables and figures from the ledger/logs/config, no number typed by hand). [full text below](#118) | below | RECORDED |
+| 11.9 | Extensions A1-A5 (only if time remains) | <a id="row-119"></a>**A1 run** after G4 (`run --stage full --groups extension --only A1-a0.1 A1-a10 --approve-g4`): `A1-a0.1` and `A1-a10` x 3 seeds, 6 entries `done`, 18.5 minutes (3.0 / 3.8 / 3.4 / 2.5 / 2.7 / 3.1), 24 new ledger rows (239 up to 263), none of the 239 old rows changed any value, no column added; config hash `d94d6fe867ac`, commit `252df9f`. [full text below](#119) | below | A1, A4, A5 DONE (13.17); A3 for FedDP-Marginal and B0 (O4.2b), for the CVAE (R.6); A2 DONE (R.6) |
 
 #### 11.1
 
@@ -401,6 +441,8 @@ runner yet because Phases 3-4 must be rerun).
 
 `load_matrix` checks the schema (id = file name, valid kind, group); every file records `est_minutes` (a rough estimate, replaced by the ledger's
 measurement when available)
+
+[back to the row in the table](#row-111)
 
 #### 11.2
 
@@ -412,6 +454,8 @@ cheapest first, every configuration calls the runner of its phase (resume at the
 
 `run_b2_seed` replaces `run_b2`: the MIA positive control is a one-off per label mode, not per seed
 
+[back to the row in the table](#row-112)
+
 #### 11.4
 
 All 3 seeds of every configuration were already run in Phases 6-10 (each phase had its own gate), so G4 no longer protects against a broken 3-seed
@@ -422,6 +466,8 @@ run. Handling:
 - (2) trial = rerun the whole seed-0 matrix **from scratch** with one command, then compare with the existing ledger;
 - (3) the G4 question becomes: keep the existing results or rerun seeds 1-2 in a clean workspace, and which extensions to run
 
+[back to the row in the table](#row-114)
+
 #### 11.5
 
 The ledger has 5 (hash, commit) pairs because the config file grew phase by phase: B0/B1 (`9481b098ba11`, commit 49ace43) ran before `cvae.patience`,
@@ -430,6 +476,8 @@ the git diff shows only new keys, and the keys B0/B1 read (`eval.rf`, `eval.mlp`
 
 Every configuration has exactly one hash and one commit over its 3 seeds (the final report checks and prints it). The trial uses a single hash
 (`cc0e8aceeaa8`)
+
+[back to the row in the table](#row-115)
 
 #### 11.6
 
@@ -442,6 +490,8 @@ DCR, duplicates, MIA, ε, σ) and **the final weights of all 6 FL runs are exact
 The only difference: the bytes counted on the wire for the SecAgg runs differ by at most 33 bytes (5e-6 relative) because the message size depends on
 the random keys and the node ids. Conclusion: the whole pipeline reproduces bit for bit from scratch with one command
 
+[back to the row in the table](#row-116)
+
 #### 11.8
 
 Done: `results/summary.csv` (85 ledger configurations, mean ± std ddof = 0 over seeds, plus the median round time from the FL round logs), 6 figures
@@ -453,6 +503,8 @@ smaller than the B3/M2 model. The "Interpretation" section (R1-R6, red flags, re
 report says so
 
 **Evidence:** `aggregate.py`, `results/reports/final_report.md`, `tests/test_aggregate.py`
+
+[back to the row in the table](#row-118)
 
 #### 11.9
 
@@ -491,20 +543,22 @@ Per seed (TSTR-rf): alpha 0.1 is below B3 at all 3 seeds (differences -0.022, -0
 **Evidence:** `results/reports/final_report.md` section 8b, `artifacts/experiment_status_6class.json`, `configs/exp/A*.yaml`,
 `tests/test_experiment.py`, `tests/test_aggregate.py`
 
+[back to the row in the table](#row-119)
+
 ## Phase 12 - Interpretation rules, red flags, recommendation
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 12.1 | Thresholds live in `thresholds` (🔶 heuristics, settled by the user) | Added 4 keys to the `thresholds` of `configs/default.yaml`: `eps_max_recommend: 5.0` (recommendation rule; the spec writes the number 5 directly), `seed_std_redflag: 0.05` (red flag on the std across seeds; the existing `seed_std_max: 0.02` stays as the soft note level), `f1_near_one: 0.95` (red flag macro-F1 ≈ 1.00), `eps_recompute_rtol: 0.10` (red flag when the reported ε is far from the recomputed ε: 10 %). [full text below](#121) | `configs/default.yaml` | APPROVED (the user confirmed 2026-10-05) |
-| 12.2 | R1, R2: "the paired-bootstrap CI of Δ excludes 0 and abs(Δ) > the std across seeds" | The spec left three points open; defined: (1) Δ = the mean over seeds of the macro-F1 (or recall) difference between two configurations with the same seed … [full text below](#122) | `eval/compare.py`, `interpret.py`, `tests/test_interpret.py` | RECORDED |
-| 12.3 | (not in the spec) | Added a **stream bootstrap** as a sensitivity check: packets of the same stream are correlated (a known limitation), so the row CI is too narrow. [full text below](#123) | `eval/compare.py` (mode `streams`), report section 9 | OWN CHOICE |
-| 12.4 | R3, R4, R5 | R3: only the loss B2 − B3 is reported, the conclusion column is for reference. [full text below](#124) | `interpret.py` sections R3-R5 | RECORDED |
-| 12.5 | R6: the recommendation rule | Applied to the letter: MIA ≤ 0.55, ε (max over clients and seeds) ≤ 5 if DP, time per round ≤ 3 × B3, then the highest TAug macro-F1 (RF, mean over seeds). [full text below](#125) | `interpret.py` (`r6`), report section 9.6 | APPROVED (the user confirmed the two additions 2026-10-05; section 9.10 adds the guide by requirement next to this rule, see 13.12) |
-| 12.6 | Red flags F1-F4 | F1 (macro-F1 ≈ 1): B0-RF 0.4472, highest 0.5043 → not raised. [full text below](#126) | `interpret.py` (`flag_*`) | RECORDED (F2, F4 raised, waiting for the user to read them) |
-| 12.7 | Red flag F5: "the reported ε is far from the independently recomputed ε" | ε recomputed with hand-written code, without Opacus: the RDP of the Poisson-subsampled Gaussian mechanism at integer orders 2-256, the Balle 2020 conversion as in Opacus. [full text below](#127) | `eval/dp_check.py`, `fl/dp_utils.py`, `tests/test_interpret.py` | RECORDED |
-| 12.8 | `final_report.md` generated automatically, every number with a source | `aggregate` adds an interpretation step (about 30 seconds: reads 147 prediction files, 1000-resample bootstrap in two modes), writes section 9 of `final_report.md` and `results/interpretation.json` (machine-readable numbers for Phase 13). [full text below](#128) | below | RECORDED |
-| 12.9 | Interpretation results (real numbers) | R1: RF 0/7 generators improve (Δ −0.0005 to +0.0011), MLP 6/7 (+0.007 to +0.030), against SMOTE +0.057 (RF) and +0.140 (MLP); rare-class recall changes by at most 0.009 (RF). [full text below](#129) | below | RECORDED |
-| 12.10 | (not required by the spec) Justification for using the CVAE | The user pointed out that the report recommends a CVAE configuration (M2) without explaining why the CVAE is still used when R1, R2 do not support it. [full text below](#1210) | below | RECORDED (following the user's feedback) |
+| 12.1 | Thresholds live in `thresholds` (🔶 heuristics, settled by the user) | <a id="row-121"></a>Added 4 keys to the `thresholds` of `configs/default.yaml`: `eps_max_recommend: 5.0` (recommendation rule; the spec writes the number 5 directly), `seed_std_redflag: 0.05` (red flag on the std across seeds; the existing `seed_std_max: 0.02` stays as the soft note level), `f1_near_one: 0.95` (red flag macro-F1 ≈ 1.00), `eps_recompute_rtol: 0.10` (red flag when the reported ε is far from the recomputed ε: 10 %). [full text below](#121) | `configs/default.yaml` | APPROVED (the user confirmed 2026-10-05) |
+| 12.2 | R1, R2: "the paired-bootstrap CI of Δ excludes 0 and abs(Δ) > the std across seeds" | <a id="row-122"></a>The spec left three points open; defined: (1) Δ = the mean over seeds of the macro-F1 (or recall) difference between two configurations with the same seed … [full text below](#122) | `eval/compare.py`, `interpret.py`, `tests/test_interpret.py` | RECORDED |
+| 12.3 | (not in the spec) | <a id="row-123"></a>Added a **stream bootstrap** as a sensitivity check: packets of the same stream are correlated (a known limitation), so the row CI is too narrow. [full text below](#123) | `eval/compare.py` (mode `streams`), report section 9 | OWN CHOICE |
+| 12.4 | R3, R4, R5 | <a id="row-124"></a>R3: only the loss B2 − B3 is reported, the conclusion column is for reference. [full text below](#124) | `interpret.py` sections R3-R5 | RECORDED |
+| 12.5 | R6: the recommendation rule | <a id="row-125"></a>Applied to the letter: MIA ≤ 0.55, ε (max over clients and seeds) ≤ 5 if DP, time per round ≤ 3 × B3, then the highest TAug macro-F1 (RF, mean over seeds). [full text below](#125) | `interpret.py` (`r6`), report section 9.6 | APPROVED (the user confirmed the two additions 2026-10-05; section 9.10 adds the guide by requirement next to this rule, see 13.12) |
+| 12.6 | Red flags F1-F4 | <a id="row-126"></a>F1 (macro-F1 ≈ 1): B0-RF 0.4472, highest 0.5043 → not raised. [full text below](#126) | `interpret.py` (`flag_*`) | RECORDED (F2, F4 raised, waiting for the user to read them) |
+| 12.7 | Red flag F5: "the reported ε is far from the independently recomputed ε" | <a id="row-127"></a>ε recomputed with hand-written code, without Opacus: the RDP of the Poisson-subsampled Gaussian mechanism at integer orders 2-256, the Balle 2020 conversion as in Opacus. [full text below](#127) | `eval/dp_check.py`, `fl/dp_utils.py`, `tests/test_interpret.py` | RECORDED |
+| 12.8 | `final_report.md` generated automatically, every number with a source | <a id="row-128"></a>`aggregate` adds an interpretation step (about 30 seconds: reads 147 prediction files, 1000-resample bootstrap in two modes), writes section 9 of `final_report.md` and `results/interpretation.json` (machine-readable numbers for Phase 13). [full text below](#128) | below | RECORDED |
+| 12.9 | Interpretation results (real numbers) | <a id="row-129"></a>R1: RF 0/7 generators improve (Δ −0.0005 to +0.0011), MLP 6/7 (+0.007 to +0.030), against SMOTE +0.057 (RF) and +0.140 (MLP); rare-class recall changes by at most 0.009 (RF). [full text below](#129) | below | RECORDED |
+| 12.10 | (not required by the spec) Justification for using the CVAE | <a id="row-1210"></a>The user pointed out that the report recommends a CVAE configuration (M2) without explaining why the CVAE is still used when R1, R2 do not support it. [full text below](#1210) | below | RECORDED (following the user's feedback) |
 
 #### 12.1
 
@@ -513,6 +567,8 @@ Added 4 keys to the `thresholds` of `configs/default.yaml`: `eps_max_recommend: 
 flag macro-F1 ≈ 1.00), `eps_recompute_rtol: 0.10` (red flag when the reported ε is far from the recomputed ε: 10 %).
 
 Changing the config changes the `config_hash` of later runs; no run was made after this phase
+
+[back to the row in the table](#row-121)
 
 #### 12.2
 
@@ -525,6 +581,8 @@ The spec left three points open; defined:
   sign of Δ is on the same side as the CI. Cross-checked with independent code (sklearn, another RNG): the per-seed Δ match to 5 digits, the row CI to
   4 digits. The macro-F1 recomputed from 147 prediction files matches the run ledger to 8e-17
 
+[back to the row in the table](#row-122)
+
 #### 12.3
 
 Added a **stream bootstrap** as a sensitivity check: packets of the same stream are correlated (a known limitation), so the row CI is too narrow.
@@ -534,6 +592,8 @@ stream CI is about 1.4 times wider for the B2 and B1b pairs.
 
 Example of a changed conclusion: the Δ mean recall of the 4 rare classes for B3 − B0 (RF) is "better" by row (+0.0015 [+0.0003, +0.0028]) but "no
 difference" by stream. Neither CI reflects the choice of capture groups (11 groups in test, A4 not run yet), and there are only 3 seeds
+
+[back to the row in the table](#row-123)
 
 #### 12.4
 
@@ -547,6 +607,8 @@ CVAE fails (AUC 0.519, `b2_cvae.md`; only the raw copier is detected: AUC 0.977 
 0.5 is 0.0099 at ε = ∞ and 0.0080 at ε = 1, std 0.0049). The benefit of DP is then only the formal guarantee.
 
 R5: "within the noise" = the conclusion "no effect" under the R1 rule
+
+[back to the row in the table](#row-124)
 
 #### 12.5
 
@@ -563,6 +625,8 @@ seeds). **Two additions of mine that the spec does not state:**
     not by performance.
   - The "DP guarantee required" branch: dropping only the overhead condition, the rule picks M1-ε1 (tied with M1-ε5, M3-ε5) with TSTR-RF 0.227 and
     ×4.37 the time
+
+[back to the row in the table](#row-125)
 
 #### 12.6
 
@@ -583,6 +647,8 @@ exactly 5000 rows per class" control. F3: maximum duplicates 0.00077, smallest D
 F4: **raised on 2 rows outside the matrix** (the Phase 7 family: M1-ε1 TSTR-MLP 0.0575; M1-ε10-plain TSTR-MLP 0.0511); inside the matrix the largest
 std is 0.0370 (M1d-t21-ε1 TSTR-RF); 19 configurations exceed 0.02 (14 M1, 3 M3, 2 A1), all TSTR rows
 
+[back to the row in the table](#row-126)
+
 #### 12.7
 
 ε recomputed with hand-written code, without Opacus: the RDP of the Poisson-subsampled Gaussian mechanism at integer orders 2-256, the Balle 2020
@@ -598,6 +664,8 @@ are affected).
 The reported ε uses the counted steps, so it is still correct; only the σ of that client was calibrated for 1 extra step per epoch (slightly
 conservative). Fixed the docstring of `fl/dp_utils.py` (it said "ceil(n/B) steps per epoch"); behaviour unchanged
 
+[back to the row in the table](#row-127)
+
 #### 12.8
 
 `aggregate` adds an interpretation step (about 30 seconds: reads 147 prediction files, 1000-resample bootstrap in two modes), writes section 9 of
@@ -611,6 +679,8 @@ predictions match the ledger; fixed
 
 **Evidence:** `interpret.py`, `interpret_report.py`, `aggregate.py`, `cli.py`, `tests/test_interpret.py`, `tests/test_aggregate.py`
 
+[back to the row in the table](#row-128)
+
 #### 12.9
 
 R1: RF 0/7 generators improve (Δ −0.0005 to +0.0011), MLP 6/7 (+0.007 to +0.030), against SMOTE +0.057 (RF) and +0.140 (MLP); rare-class recall
@@ -621,6 +691,8 @@ R4: DP lowers TSTR by 0.13-0.18 at every ε, TAug unchanged; flat curve; no bene
 overhead ×1.12 time and ×1.52 bytes per parameter. R6: M2 (tied with B3). F2, F4 raised and investigated; F1, F3, F5 not
 
 **Evidence:** `results/reports/final_report.md` section 9, `results/interpretation.json`
+
+[back to the row in the table](#row-129)
 
 #### 12.10
 
@@ -645,32 +717,34 @@ ranking row by TSTR and the paragraph "What R6 does not say". Content:
 
 **Evidence:** `interpret.py` (`why`, `r6`), `interpret_report.py` (`_why_cvae`), `tests/test_interpret.py`
 
+[back to the row in the table](#row-1210)
+
 ## Phase 13 - Demo, packaging, acceptance
 
 | # | Spec v1.2 says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 13.1 | `streamlit` (demo), pin the version after installing (section 1); `requirements.txt` says `streamlit>=1.28` | Streamlit was not installed. [full text below](#131) | `requirements.txt`, `requirements-lock.txt` (git diff) | RECORDED |
-| 13.2 | `demo/app.py` (Streamlit): (1) data overview and class distribution, (2) tables and figures from `summary.csv`, (3) utility-privacy-overhead and recommendation, (4) sampling (configuration + class + count, table, CSV download), (5) threat model and limitations | Exactly 5 pages, chosen in the sidebar. [full text below](#132) | below | RECORDED |
-| 13.3 | Sampling: choose configuration + class + count | Samples come from the trained model (`B2: model.pt`; `B3, M1, M2, M3: final_state.pt + spec.json`) through `models.generate.generate`, **the same code path as the evaluation**, then are brought back to the original units with `Preprocessor.inverse_transform` (empty cell = feature not applicable; integer columns rounded; numeric columns clamped to the range seen in train). [full text below](#133) | `demo_lib.sample`, `tests/test_demo.py` | RECORDED |
-| 13.4 | `README.md`: installation, how to run every Phase, how to reproduce (`python -m ppfeddata.cli ...`), folder layout, library versions, reference running times | Written in Vietnamese (like the spec). [full text below](#134) | `README.md`, `readme_gen.py`, `tests/test_demo.py` | RECORDED |
-| 13.5 | DoD: "The limitations list covers" (17 items) | **Found: section 10 of the final report (Phases 11-12) had only 8 of the 17 items** (missing: the time features depend on the export, standardisation uses centralised statistics, the thresholds are heuristics, 8/11 subclasses with one capture file and the share of dropped streams, the protocol filter, only the first element of a multi-value cell, the `time_delta` tail clipped at 5σ, ultra-sparse columns, DoS/DDoS merged), and it held a few typed numbers. [full text below](#135) | `limitations.py`, `results/reports/final_report.md` section 10 | RECORDED |
-| 13.6 | "Save `pip freeze`, `configs/`, `split_manifest.json`, `feature_schema.json` with the results for reproduction" | New command `ppfeddata package` writes `results/repro/`: `pip_freeze.txt`, a copy of `configs/*.yaml` and `configs/exp/*.yaml` (25 files, **not** `local.yaml` because it holds the machine's data path), `environment.json` (Python, platform, versions of 17 main libraries, git commit, whether the tree is clean, config hash, seeds), `MANIFEST.json` (SHA-256 and size of the run ledger, summary, interpretation, final report, split manifest, feature schema, configs, lock; relative paths, no machine path exposed). [full text below](#136) | `package.py`, `results/repro/`, `tests/test_demo.py` | RECORDED |
-| 13.7 | Final acceptance checklist (Definition of Done, 10 boxes) | New command `ppfeddata accept` checks every box against the repository files and writes `results/reports/dod_checklist.md` (PASS / PARTIAL / MANUAL / FAIL with evidence; a missing file is FAIL, never PASS; exit code 1 if any FAIL). [full text below](#137) | below | RECORDED (1 FAIL and 1 PARTIAL still open) |
-| 13.8 | (not mentioned) Small changes to the code of earlier Phases | (a) The "Why a CVAE at all?" sentence in section 9.0 (and the README) adds the sentence **"Not tested, so the CVAE is not shown to be the best option even there: training the classifier itself by FL, federated class weights or SMOTE, other generators"** … [full text below](#138) | git diff | RECORDED |
-| 13.9 | Phase 13 gate: `pytest -q` green; the demo runs | `python -m pytest -q`: **342 passed**, 8 warnings (pre-existing, from Opacus/PyTorch), 590.7 seconds, exit code 0 (the first run had 339 passed, before 3 tests were added: two for `requirements.txt`/lock and one for the demo on a clone without data). [full text below](#139) | `results/reports/dod_checklist.md` | RECORDED |
-| 13.10 | Work still open after Phase 13 | (1) **D6c** now PASSES through the attack with model access (13.19); the attack on the generated data still does not. [full text below](#1310) |  | MOSTLY CLOSED: (1) 13.19, (2) O5.2, (3) 2026-10-05; (4) A2 and the federated SMOTE of (5) done in round R (R.6); the other comparisons not done (recorded in the limitation "What was not compared"); (6), (7) not needed |
-| 13.11 | `README.md`: one version (Vietnamese, 13.4) | At the user's request (2026-10-05): two versions. [full text below](#1311) | below | RECORDED (at the user's request) |
-| 13.12 | (not in the spec) Comparison of M1, M2, M3 by requirement, with the IoT/MQTT particulars | The user pointed out that the original idea was to compare the three configurations to know which particular need calls for which configuration, paying attention to IoT/MQTT and rarity. [full text below](#1312) | below | RECORDED (following the user's feedback) |
-| 13.13 | (old statement of Phases 9, 12) "packets of the same TCP stream are strongly correlated" | Measured on train: a stream has on average **1.0-1.2 rows** (at most 190 in NORMAL, 11 in BCF, 9 in SYN, ≤ 6 in the other classes) because the sample is drawn at random from very large captures and `max_rows_per_stream` is off; the correlated unit in the data is the **capture group** (one group holds up to 63-188 rows of a rare class, 147 groups in train). [full text below](#1313) | below | RECORDED |
-| 13.14 | Checks after the changes 13.11-13.13 | `python -m pytest -q`: **355 passed**, 8 warnings (pre-existing, from Opacus/PyTorch), 645 seconds, exit code 0 (before: 342; 13 tests added: 4 for section 9.10, 1 for page 3 of the demo, 1 for the limitation item, 2 for the bilingual README, the README tests run for both files). [full text below](#1314) | `results/reports/dod_checklist.md`, `results/repro/` | RECORDED |
+| 13.1 | `streamlit` (demo), pin the version after installing (section 1); `requirements.txt` says `streamlit>=1.28` | <a id="row-131"></a>Streamlit was not installed. [full text below](#131) | `requirements.txt`, `requirements-lock.txt` (git diff) | RECORDED |
+| 13.2 | `demo/app.py` (Streamlit): (1) data overview and class distribution, (2) tables and figures from `summary.csv`, (3) utility-privacy-overhead and recommendation, (4) sampling (configuration + class + count, table, CSV download), (5) threat model and limitations | <a id="row-132"></a>Exactly 5 pages, chosen in the sidebar. [full text below](#132) | below | RECORDED |
+| 13.3 | Sampling: choose configuration + class + count | <a id="row-133"></a>Samples come from the trained model (`B2: model.pt`; `B3, M1, M2, M3: final_state.pt + spec.json`) through `models.generate.generate`, **the same code path as the evaluation**, then are brought back to the original units with `Preprocessor.inverse_transform` (empty cell = feature not applicable; integer columns rounded; numeric columns clamped to the range seen in train). [full text below](#133) | `demo_lib.sample`, `tests/test_demo.py` | RECORDED |
+| 13.4 | `README.md`: installation, how to run every Phase, how to reproduce (`python -m ppfeddata.cli ...`), folder layout, library versions, reference running times | <a id="row-134"></a>Written in Vietnamese (like the spec). [full text below](#134) | `README.md`, `readme_gen.py`, `tests/test_demo.py` | RECORDED |
+| 13.5 | DoD: "The limitations list covers" (17 items) | <a id="row-135"></a>**Found: section 10 of the final report (Phases 11-12) had only 8 of the 17 items** (missing: the time features depend on the export, standardisation uses centralised statistics, the thresholds are heuristics, 8/11 subclasses with one capture file and the share of dropped streams, the protocol filter, only the first element of a multi-value cell, the `time_delta` tail clipped at 5σ, ultra-sparse columns, DoS/DDoS merged), and it held a few typed numbers. [full text below](#135) | `limitations.py`, `results/reports/final_report.md` section 10 | RECORDED |
+| 13.6 | "Save `pip freeze`, `configs/`, `split_manifest.json`, `feature_schema.json` with the results for reproduction" | <a id="row-136"></a>New command `ppfeddata package` writes `results/repro/`: `pip_freeze.txt`, a copy of `configs/*.yaml` and `configs/exp/*.yaml` (25 files, **not** `local.yaml` because it holds the machine's data path), `environment.json` (Python, platform, versions of 17 main libraries, git commit, whether the tree is clean, config hash, seeds), `MANIFEST.json` (SHA-256 and size of the run ledger, summary, interpretation, final report, split manifest, feature schema, configs, lock; relative paths, no machine path exposed). [full text below](#136) | `package.py`, `results/repro/`, `tests/test_demo.py` | RECORDED |
+| 13.7 | Final acceptance checklist (Definition of Done, 10 boxes) | <a id="row-137"></a>New command `ppfeddata accept` checks every box against the repository files and writes `results/reports/dod_checklist.md` (PASS / PARTIAL / MANUAL / FAIL with evidence; a missing file is FAIL, never PASS; exit code 1 if any FAIL). [full text below](#137) | below | RECORDED (1 FAIL and 1 PARTIAL still open) |
+| 13.8 | (not mentioned) Small changes to the code of earlier Phases | <a id="row-138"></a>(a) The "Why a CVAE at all?" sentence in section 9.0 (and the README) adds the sentence **"Not tested, so the CVAE is not shown to be the best option even there: training the classifier itself by FL, federated class weights or SMOTE, other generators"** … [full text below](#138) | git diff | RECORDED |
+| 13.9 | Phase 13 gate: `pytest -q` green; the demo runs | <a id="row-139"></a>`python -m pytest -q`: **342 passed**, 8 warnings (pre-existing, from Opacus/PyTorch), 590.7 seconds, exit code 0 (the first run had 339 passed, before 3 tests were added: two for `requirements.txt`/lock and one for the demo on a clone without data). [full text below](#139) | `results/reports/dod_checklist.md` | RECORDED |
+| 13.10 | Work still open after Phase 13 | <a id="row-1310"></a>(1) **D6c** now PASSES through the attack with model access (13.19); the attack on the generated data still does not. [full text below](#1310) |  | MOSTLY CLOSED: (1) 13.19, (2) O5.2, (3) 2026-10-05; (4) A2 and the federated SMOTE of (5) done in round R (R.6); the other comparisons not done (recorded in the limitation "What was not compared"); (6), (7) not needed |
+| 13.11 | `README.md`: one version (Vietnamese, 13.4) | <a id="row-1311"></a>At the user's request (2026-10-05): two versions. [full text below](#1311) | below | RECORDED (at the user's request) |
+| 13.12 | (not in the spec) Comparison of M1, M2, M3 by requirement, with the IoT/MQTT particulars | <a id="row-1312"></a>The user pointed out that the original idea was to compare the three configurations to know which particular need calls for which configuration, paying attention to IoT/MQTT and rarity. [full text below](#1312) | below | RECORDED (following the user's feedback) |
+| 13.13 | (old statement of Phases 9, 12) "packets of the same TCP stream are strongly correlated" | <a id="row-1313"></a>Measured on train: a stream has on average **1.0-1.2 rows** (at most 190 in NORMAL, 11 in BCF, 9 in SYN, ≤ 6 in the other classes) because the sample is drawn at random from very large captures and `max_rows_per_stream` is off; the correlated unit in the data is the **capture group** (one group holds up to 63-188 rows of a rare class, 147 groups in train). [full text below](#1313) | below | RECORDED |
+| 13.14 | Checks after the changes 13.11-13.13 | <a id="row-1314"></a>`python -m pytest -q`: **355 passed**, 8 warnings (pre-existing, from Opacus/PyTorch), 645 seconds, exit code 0 (before: 342; 13 tests added: 4 for section 9.10, 1 for page 3 of the demo, 1 for the limitation item, 2 for the bilingual README, the README tests run for both files). [full text below](#1314) | `results/reports/dod_checklist.md`, `results/repro/` | RECORDED |
 | 13.15 | Spec v1.3 | At the user's request, the changes of Phases 6-13 were folded into `PP-FedData_Implementation_Spec.md` (v1.3; the "**v1.3:**" paragraphs and the Change history section); the spec holds only rules, the measurements and results stay in this file and in `results/`. This file is **kept** as the evidence log because the code, the reports and the tests cite its row numbers; the note at the top says which rows were folded in | `PP-FedData_Implementation_Spec.md`, top of `SPEC_DEVIATIONS.md` | RECORDED |
-| 13.16 | (not in the spec) A classifier trained directly by FL (the "not tested" option of 12.10) | New command `ppfeddata fed-baseline` (`fed_classifier.py`, plain PyTorch running in-process, not through Flower, so only the utility is measured) … [full text below](#1316) | below | RECORDED |
-| 13.17 | A4, A5 (extensions without a runner, 11.9) | New command `ppfeddata sensitivity` (`sensitivity.py`): every scenario is a separate "world" (`data/_sens/<tag>`, `artifacts/_sens/<tag>`, its own manifest; the inventory and the raw-data scan cache are copied, so the raw files are not read again) that reruns Phases 3-4, B0, B3 (and M1-ε5 of the DP-tuned family for A5) with 3 seeds and the same hyper-parameters … [full text below](#1317) | below | RECORDED (A2 and A3 for the CVAE: R.6; A3 for FedDP-Marginal and B0: O4.2b) |
-| 13.18 | D10: the README is enough to rerun from scratch | Tried on a **clean venv** (Python 3.13.5): `pip install -r requirements-lock.txt` and `pip install -e .` exit 0, `--help`, `pytest -q` **346 passed, 9 skipped** (954.6 seconds; the skipped cases need processed data or models), `run --stage trial --dry-run` prints the plan of 10 configurations without errors. [full text below](#1318) | `results/reports/clean_install.md`, `acceptance.py` | RECORDED (D10 PASS after O5.2) |
-| 13.19 | D6c: MIA with a positive control (FAIL in 13.7, 7.7) | New command `ppfeddata mia` (`mia_model.py`): an attack **with access to the released model** (score = the negative −ELBO of a record under the class-conditional CVAE, 8 z samples; calibrated score = ELBO of the reference model − ELBO of the target model, the reference model trained with the same recipe on the other half of the train pool). [full text below](#1319) | below | RECORDED (D6c PASS through the attack with model access) |
-| 13.20 | Fairness of the 13.16 comparison (the direct classifier untuned, without DP/SecAgg, while the CVAE was tuned and has both) | Command `ppfeddata fed-baseline --protected` (`fed_protected.py`) … [full text below](#1320) | below | RECORDED |
-| 13.21 | Checks after 13.19-13.20 | `python -m pytest -q`: **376 passed**, 8 warnings (pre-existing), 583 seconds, exit code 0 (365 before; 11 tests added in `tests/test_mia.py`: half train pools, AUC per class, the calibrated score removes the record's difficulty, deterministic −ELBO, the attack detects an overfitted CVAE and does not separate two identical models, the mean over seeds, the SecAgg+ quantiser matches the weighted mean within the quantisation bound, the MLP DP-SGD counts steps and reproduces, the report paragraphs, D6c). [full text below](#1321) | `results/reports/dod_checklist.md`, `results/repro/` | RECORDED |
-| 13.22 | "Never commit data" (public repository) | `.gitignore` blocked only `data/inventory/`, `interim/`, `processed/`, `partitions/`, so **`data/_sens/` (1,635 files: the `train/val/test.parquet` of A4-s1, A4-s2, A5-cap20 and the scan cache `_scan/*.npz`) slipped into commit `1d67fda` and was pushed**; `data/_mia/` (126 MB) was not blocked. [full text below](#1322) | `.gitignore`, `git ls-files data` lists only `data/.gitkeep` | DECIDED (the user chose not to rewrite the git history, 2026-10-08) |
+| 13.16 | (not in the spec) A classifier trained directly by FL (the "not tested" option of 12.10) | <a id="row-1316"></a>New command `ppfeddata fed-baseline` (`fed_classifier.py`, plain PyTorch running in-process, not through Flower, so only the utility is measured) … [full text below](#1316) | below | RECORDED |
+| 13.17 | A4, A5 (extensions without a runner, 11.9) | <a id="row-1317"></a>New command `ppfeddata sensitivity` (`sensitivity.py`): every scenario is a separate "world" (`data/_sens/<tag>`, `artifacts/_sens/<tag>`, its own manifest; the inventory and the raw-data scan cache are copied, so the raw files are not read again) that reruns Phases 3-4, B0, B3 (and M1-ε5 of the DP-tuned family for A5) with 3 seeds and the same hyper-parameters … [full text below](#1317) | below | RECORDED (A2 and A3 for the CVAE: R.6; A3 for FedDP-Marginal and B0: O4.2b) |
+| 13.18 | D10: the README is enough to rerun from scratch | <a id="row-1318"></a>Tried on a **clean venv** (Python 3.13.5): `pip install -r requirements-lock.txt` and `pip install -e .` exit 0, `--help`, `pytest -q` **346 passed, 9 skipped** (954.6 seconds; the skipped cases need processed data or models), `run --stage trial --dry-run` prints the plan of 10 configurations without errors. [full text below](#1318) | `results/reports/clean_install.md`, `acceptance.py` | RECORDED (D10 PASS after O5.2) |
+| 13.19 | D6c: MIA with a positive control (FAIL in 13.7, 7.7) | <a id="row-1319"></a>New command `ppfeddata mia` (`mia_model.py`): an attack **with access to the released model** (score = the negative −ELBO of a record under the class-conditional CVAE, 8 z samples; calibrated score = ELBO of the reference model − ELBO of the target model, the reference model trained with the same recipe on the other half of the train pool). [full text below](#1319) | below | RECORDED (D6c PASS through the attack with model access) |
+| 13.20 | Fairness of the 13.16 comparison (the direct classifier untuned, without DP/SecAgg, while the CVAE was tuned and has both) | <a id="row-1320"></a>Command `ppfeddata fed-baseline --protected` (`fed_protected.py`) … [full text below](#1320) | below | RECORDED |
+| 13.21 | Checks after 13.19-13.20 | <a id="row-1321"></a>`python -m pytest -q`: **376 passed**, 8 warnings (pre-existing), 583 seconds, exit code 0 (365 before; 11 tests added in `tests/test_mia.py`: half train pools, AUC per class, the calibrated score removes the record's difficulty, deterministic −ELBO, the attack detects an overfitted CVAE and does not separate two identical models, the mean over seeds, the SecAgg+ quantiser matches the weighted mean within the quantisation bound, the MLP DP-SGD counts steps and reproduces, the report paragraphs, D6c). [full text below](#1321) | `results/reports/dod_checklist.md`, `results/repro/` | RECORDED |
+| 13.22 | "Never commit data" (public repository) | <a id="row-1322"></a>`.gitignore` blocked only `data/inventory/`, `interim/`, `processed/`, `partitions/`, so **`data/_sens/` (1,635 files: the `train/val/test.parquet` of A4-s1, A4-s2, A5-cap20 and the scan cache `_scan/*.npz`) slipped into commit `1d67fda` and was pushed**; `data/_mia/` (126 MB) was not blocked. [full text below](#1322) | `.gitignore`, `git ls-files data` lists only `data/.gitkeep` | DECIDED (the user chose not to rewrite the git history, 2026-10-08) |
 
 #### 13.1
 
@@ -691,6 +765,8 @@ module imports).
 
 `requirements-lock.txt` rewritten by `ppfeddata package` (only 7 lines added against the committed version: the 6 packages above and one comment line)
 
+[back to the row in the table](#row-131)
+
 #### 13.2
 
 Exactly 5 pages, chosen in the sidebar. **The logic is outside the Streamlit script** (`src/ppfeddata/demo_lib.py`) so it can be tested without
@@ -706,6 +782,8 @@ Added `.streamlit/config.toml` (`gatherUsageStats = false`: no telemetry). Comma
 viewed in a real browser and every page run with `AppTest` (5/5 without errors, pressing "Sinh mẫu" for 600 B2 rows)
 
 **Evidence:** `demo/app.py`, `demo_lib.py`, `tests/test_demo.py` (`test_every_demo_page_runs_without_an_exception`)
+
+[back to the row in the table](#row-132)
 
 #### 13.3
 
@@ -724,6 +802,8 @@ that the plain decoder does not depend on the train set (replacing train with ze
 
 Limit of 50,000 samples per class (for the interface). Warning on the page: configurations without DP have no formal guarantee; the MIA and the
 duplicate rate are only weak evidence
+
+[back to the row in the table](#row-133)
 
 #### 13.4
 
@@ -744,6 +824,8 @@ Tests: the README matches what the generator writes from the committed `interpre
 
 The CVAE justification (premise, the negative R1/R2 numbers, what remains, not tested) is in the results block and the limitations block
 
+[back to the row in the table](#row-134)
+
 #### 13.5
 
 **Found: section 10 of the final report (Phases 11-12) had only 8 of the 17 items** (missing: the time features depend on the export, standardisation
@@ -763,6 +845,8 @@ Numbers that exist only in a measurement of an earlier Phase (0.5 % of the Norma
 
 When a source file is missing, the item stays but without the number (tested)
 
+[back to the row in the table](#row-135)
+
 #### 13.6
 
 New command `ppfeddata package` writes `results/repro/`: `pip_freeze.txt`, a copy of `configs/*.yaml` and `configs/exp/*.yaml` (25 files, **not**
@@ -776,6 +860,8 @@ feature schema, configs, lock; relative paths, no machine path exposed).
 `requirements-lock.txt` has the same content as `pip_freeze.txt` (pip's order kept; the editable-install line of the repo itself, which exposes a
 URL/path, is replaced by a comment line). Limitation: `environment.json` records `git_dirty` at run time; for a "clean tree" record, rerun `package`
 after committing
+
+[back to the row in the table](#row-136)
 
 #### 13.7
 
@@ -809,6 +895,8 @@ the MIA as evidence of a DP benefit. `pytest -q` does not run inside this comman
 
 **Evidence:** `acceptance.py`, `results/reports/dod_checklist.md`, `tests/test_accept.py`
 
+[back to the row in the table](#row-137)
+
 #### 13.8
 
 - (a) The "Why a CVAE at all?" sentence in section 9.0 (and the README) adds the sentence **"Not tested, so the CVAE is not shown to be the best
@@ -820,6 +908,8 @@ the MIA as evidence of a DP benefit. `pytest -q` does not run inside this comman
   temporary folder so that the tests do not read the real manifest. Rerunning `aggregate`: `interpretation.json` and the 6 figures **do not change**
   (git sees no edit), `final_report.md` changes only in sections 10, 11 and the sentence in 9.0
 
+[back to the row in the table](#row-138)
+
 #### 13.9
 
 `python -m pytest -q`: **342 passed**, 8 warnings (pre-existing, from Opacus/PyTorch), 590.7 seconds, exit code 0 (the first run had 339 passed,
@@ -828,6 +918,8 @@ before 3 tests were added: two for `requirements.txt`/lock and one for the demo 
 Demo: 5/5 pages run with `AppTest` and viewed in a real browser; pressing "Sinh mẫu" gives 600 rows;
 `python -m ppfeddata.cli demo --headless --port 8766` starts (HTTP 200, `_stcore/health` ok); on a configuration without data, results or artifacts,
 every page only shows which command to run (tested). Acceptance: 10 PASS, 1 PARTIAL, 1 FAIL (13.7)
+
+[back to the row in the table](#row-139)
 
 #### 13.10
 
@@ -844,6 +936,8 @@ every page only shows which command to run (tested). Acceptance: 10 PASS, 1 PART
 - (6) Rerun `benchmark` on Colab if timings there are needed.
 - (7) A Gradio version for Colab: not done (the spec allows replacing Streamlit with Gradio only when running on Colab; the demo runs on the personal
   machine)
+
+[back to the row in the table](#row-1310)
 
 #### 13.11
 
@@ -862,6 +956,8 @@ Tests: the README tests run for both files; added a test that the two READMEs sa
 number of sections, the same blocks, the same paths named before the results block) and a test of `update_readmes`
 
 **Evidence:** `README.md`, `README.vi.md`, `readme_gen.py`, `acceptance.py`, `tests/test_demo.py`, `tests/test_accept.py`
+
+[back to the row in the table](#row-1311)
 
 #### 13.12
 
@@ -904,6 +1000,8 @@ demo):
 
 **Evidence:** `interpret.py` (`guide`), `interpret_report.py` (`_guide`), `demo/app.py`, `tests/test_interpret.py`
 
+[back to the row in the table](#row-1312)
+
 #### 13.13
 
 Measured on train: a stream has on average **1.0-1.2 rows** (at most 190 in NORMAL, 11 in BCF, 9 in SYN, ≤ 6 in the other classes) because the sample
@@ -918,6 +1016,8 @@ the more accurate version
 
 **Evidence:** `interpret.py` (`_privacy_unit`), `interpret_report.py` (`_protection`), `limitations.py`
 
+[back to the row in the table](#row-1313)
+
 #### 13.14
 
 `python -m pytest -q`: **355 passed**, 8 warnings (pre-existing, from Opacus/PyTorch), 645 seconds, exit code 0 (before: 342; 13 tests added: 4 for
@@ -929,6 +1029,8 @@ FAIL (D6c)**; D1 now 338 test functions.
 
 `ppfeddata package` rerun (MANIFEST, environment, lock) because `interpretation.json` and the report changed hash. Page 3 of the demo viewed in a real
 browser: the section "Cấu hình nào cho yêu cầu nào" is there, no error
+
+[back to the row in the table](#row-1314)
 
 #### 13.16
 
@@ -957,6 +1059,8 @@ Limits: one untuned architecture (the CVAE was tuned on val), 3 seeds, no DP/Sec
 
 **Evidence:** `fed_classifier.py`, `results/fed_classifier.json`, `interpret_report.py`, `tests/test_fed_classifier.py`
 
+[back to the row in the table](#row-1316)
+
 #### 13.17
 
 New command `ppfeddata sensitivity` (`sensitivity.py`): every scenario is a separate "world" (`data/_sens/<tag>`, `artifacts/_sens/<tag>`, its own
@@ -980,6 +1084,8 @@ hyper-parameters were tuned only once; A2 (quota) and A3 (11 classes) still not 
 
 **Evidence:** `sensitivity.py`, `results/sensitivity.json`, `results/reports/sensitivity.md`, `tests/test_fed_classifier.py`
 
+[back to the row in the table](#row-1317)
+
 #### 13.18
 
 Tried on a **clean venv** (Python 3.13.5): `pip install -r requirements-lock.txt` and `pip install -e .` exit 0, `--help`, `pytest -q` **346 passed, 9
@@ -989,6 +1095,8 @@ errors.
 The copy holds only the files tracked by git (2.8 MB, no data), taken before the changes 13.16-13.17. Recorded in `results/reports/clean_install.md`
 (written by hand from the log, `accept` reads this file). **Not tested**: Phases 1-5 from the raw data in the clean copy and running the matrix there;
 so D10 stays PARTIAL
+
+[back to the row in the table](#row-1318)
 
 #### 13.19
 
@@ -1022,6 +1130,8 @@ SecAgg is not attacked separately because it does not change the released weight
 AUC per class; the R4 bullet in 9.0, section 9.9 and the limitations list mention the result; `accept` D6c reads this file
 
 **Evidence:** `mia_model.py`, `results/mia_model.json`, `interpret_report.py` (`_mia_block`), `acceptance.py`, `tests/test_mia.py`
+
+[back to the row in the table](#row-1319)
 
 #### 13.20
 
@@ -1059,6 +1169,8 @@ The first two runs crashed (code 139) when run in parallel with `mia` (Opacus + 
 **Evidence:** `fed_protected.py`, `results/fed_classifier.json` (keys `tuning`, `protected`), `interpret_report.py` (`_fed_protected`),
 `tests/test_mia.py`
 
+[back to the row in the table](#row-1320)
+
 #### 13.21
 
 `python -m pytest -q`: **376 passed**, 8 warnings (pre-existing), 583 seconds, exit code 0 (365 before; 11 tests added in `tests/test_mia.py`: half
@@ -1068,6 +1180,8 @@ counts steps and reproduces, the report paragraphs, D6c).
 
 `accept` after the change: **11 PASS, 1 PARTIAL (D10), 0 FAIL** (D6c from FAIL to PASS thanks to 13.19). `package` rerun
 
+[back to the row in the table](#row-1321)
+
 #### 13.22
 
 `.gitignore` blocked only `data/inventory/`, `interim/`, `processed/`, `partitions/`, so **`data/_sens/` (1,635 files: the `train/val/test.parquet` of
@@ -1076,32 +1190,34 @@ A4-s1, A4-s2, A5-cap20 and the scan cache `_scan/*.npz`) slipped into commit `1d
 Now `.gitignore` blocks everything under `data/` except `data/.gitkeep`, and `data/_sens/` is removed from the index (`git rm --cached`, the files on
 disk kept). **The files are still in the git history and on GitHub** until the history is rewritten (not done, waiting for the user's decision)
 
+[back to the row in the table](#row-1322)
+
 ## Phase 14 - Optimisation round of M1, M2, M3 (O0-O5, spec v1.4)
 
 | # | Spec says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| O0.1 | Multi-metric scorecard, Pareto front, baseline (Phase 14, O0) | New command `ppfeddata scorecard` (`scorecard.py`) reads `summary.csv`, `runs.csv` (seed std of the rare-class recall), `mia_model.json`, `fed_classifier.json`; writes `results/scorecard.json` and `results/reports/scorecard.md`; `--freeze-baseline` writes `results/scorecard_baseline.json` once (a second time is refused). [full text below](#o01) | `scorecard.py`, `tests/test_scorecard.py` (10 tests) | RECORDED |
-| O0.2 | Validity rule | **Found while building the scorecard:** the most quoted DP numbers (M1 ε 1/5/10 = 0.266 / 0.285 / 0.292, M3 ε 5 = 0.290, TSTR-MLP) belong to the **residual-noise** variant, whose `residual_std` is computed from train outside ε. [full text below](#o02) | `results/reports/scorecard.md` | RECORDED |
-| O0.3 | Pareto front at the baseline | Pareto front: B3, M2 (no DP), M1-ε1, M1-ε5, M3-ε5. [full text below](#o03) | `results/scorecard_baseline.json` | RECORDED |
-| O1.1 | O1(a): per-class `residual_std` with DP | `fl/dp_stats.py`: after training, every client uses the final model (already DP, so this is post-processing) to compute the residuals on the numeric columns, **clips their L2 norm to `res_clip` = C**, releases (S_c = Σ r⊙r, N_c) for every class with Gaussian noise; the sensitivity of the whole release (adding/removing one record) is √(C⁴ + 1) because ‖r⊙r‖₂ ≤ ‖r‖₂² ≤ C². [full text below](#o11) | below | RECORDED |
-| O1.2 | O1(c): class balancing at the client | Class weights in the loss (`hp.cw_power` = p): w_c = (n / (number of classes present × n_c))^p, clamped at 10, normalised so that the mean over records is 1; computed from the client's own labels (the labels are not protected, as in the whole study). [full text below](#o12) | below | RECORDED |
-| O1.3 | O1(b): tuning at full scale, separately for every ε | `tune_dp_full.py`, command `tune-dp-full`: every trial is one real FL run (Flower, 5 clients, seed 0, the same code path as M1), 30 trials per ε (Optuna TPE, SQLite, resumable), the first trial is the M1d-t21 set-up plus a 5 % statistic. [full text below](#o13) | `tune_dp_full.py`, `configs/best_cvae_dp_full.yaml` | RECORDED (search and final step done 2026-10-08; results in O1.9) |
-| O1.4 | Partial results of O1(b) (the user stopped at 16:35 on 2026-10-07 to switch agents) | **ε = 5 done:** 30 trials, 26 complete, 4 errors. [full text below](#o14) | below | RECORDED (continued in O1.8, O1.9) |
-| O1.5 | O1(b) continued after the hand-over: width 256 dropped, a non-repeating sampler | (1) Trials with width 256 are **pruned at once** (`optuna.TrialPruned`, `tune_dp_full.skip_reason`) instead of running and dying after ~8 minutes for lack of RAM (O1.4). [full text below](#o15) | `tune_dp_full.py`, `tests/test_o1.py` (2 new tests) | RECORDED |
-| O1.8 | Smaller search budget (approved by the user 2026-10-07 23:14) | **Evidence (val, 1 seed, completed trials only):** ε 5: best over time 0.225 (anchor) → 0.236 after 1.5 hours → 0.259 after 2.1 hours → 0.272 after 2.6 hours: a long search helps (+0.047, more than the 0.02-0.04 seed spread of M1 on test). [full text below](#o18) | `tune_dp_full.py`, `tests/test_o1.py`, `artifacts/o1_search.log` | RECORDED |
-| O1.9 | O1 results on test (3 seeds, classifier by val; `results/reports/scorecard.md`, 2026-10-08) | **The CVAE re-tuned per ε at full scale does not improve meaningfully.** [full text below](#o19) | below | RECORDED |
-| O1.6 | Against the baseline (O0) | `vs_baseline` used to compare only the labels present in both tables, so the new rows `M1o-eps<e>`, `M3o-eps<e>` (and `(plain)`) were not compared. [full text below](#o16) | `scorecard.py`, `tests/test_scorecard.py` (1 new test) | RECORDED |
-| O1.7 | New mixing protocol TAugR (approved by the user 2026-10-07) | The TAug of Phase 6 adds generated data to every class up to 20,000 rows, so a rare class (1,000-3,000 real rows) receives up to 19,000 generated rows; the gain over B0 is ≈ 0 for every configuration (O0.3). [full text below](#o17) | below | RUN in O3.2 (B3, M2, MGs, MGb): gain ≈ 0 |
-| O2.1 | O2(a): M3-distributed (the user chose to do both (a) and (b), 2026-10-07) | Distributed DP through SecAgg is not valid for the current M1/M3 (many local DP-SGD steps + Adam at the client: the noise of the other clients has passed through non-linear training before the sum). [full text below](#o21) | below | NOT RUN: change of direction to FedDP-Marginal (2026-10-08, O2.3); code and tests kept |
-| O2.2 | O2: SecAgg+ bandwidth (the user approved patching Flower, 2026-10-07) | **Found:** Flower's SecAgg+ client sends the masked vector as **int64** whatever the modulus (8 bytes per parameter; `secaggplus_mod._collect_masked_vectors`), so changing `quantization_range`/`modulus_range` in the configuration does not reduce the bytes. [full text below](#o22) | below | SWEEP FOR THE CVAE NOT RUN (change of direction); the uint32 encoding is used for FedDP-Marginal in O2.3 |
-| O3.1 | O3: a second generator (the user chose to write it ourselves, 2026-10-07) | `models/marginal.py` (`MG`): 37 attributes (13 numeric columns cut into 64 equal bins on the encoded domain [−5; 5], a public domain because the values are clamped at `clip_sigma`; 19 flags/binaries; 5 categorical columns). [full text below](#o31) | below | GRID SEARCH DONE (val, seed 0: ε 1 0.342 with 32 bins; ε 5 0.407 with 4 bins; ε 10 0.410 with 8 bins; differences within the grid ≈ ±0.02), 3 SEEDS DONE (results in O1.9) |
-| O2.3 | New O2 (after the change of direction): rigorous distributed DP for FedDP-Marginal (approved by the user 2026-10-08) | **Change of direction (2026-10-08):** the framework's main generator is **FedDP-Marginal** (`models/marginal.py`, configurations MGd/MGl/MGs), the CVAE becomes the baseline (evidence O1.9); the DP-FedSGD search and the SecAgg bit sweep for the CVAE are not run. [full text below](#o23) | below | RECORDED |
-| O3.2 | O3: full evaluation and improvement of FedDP-Marginal (approved by the user 2026-10-08) | **(b) Improvements** (`models/marginal_bn.py`: a per-class Bayesian network, the tree being the degree-1 case; every option keeps the number of tables per record of the 3 releases, so the accounting does not change). [full text below](#o32) | below | RECORDED |
-| O3.3 | O3 addition: post-processing of the released tables (approved by the user 2026-10-08) | `marginal.refine` (no extra ε, uses only the released tables) … [full text below](#o33) | below | RECORDED |
-| O4.1 | O4: `ppfeddata recommend` (approved by the user 2026-10-07) | `recommend.py`: the input is the deployment requirement: whether the server can be trusted (not trusted: keep only configurations with SecAgg or local DP), whether clients may collude (yes: distributed DP computes ε with one honest client), the maximum ε, MB per round, total MB, number of rounds, priority (TSTR macro-F1, binary F1, rare-class recall), minimum rare-class recall. [full text below](#o41) | below | CODE DONE (runs once the scorecard has the new rows) |
-| O4.2 | O4: robustness, 11 classes, extended recommend, section 9.10b (the user approved the compact level 2026-10-08) | **(a) Federation (ε 5, `ppfeddata robustness`, `results/reports/robustness.md`):** FedDP-Marginal releases only sums over the clients, so with distributed noise the released tables do not depend on the split; every client's noise is seeded by (seed, release, client id), so α 0.1 and α 10 give **identical results** (TSTR 0.412, binary F1 0.903, rare recall 0.287; 1 seed, as planned). [full text below](#o42) | below | RECORDED |
-| O5.1 | O5: report and packaging (approved by the user 2026-10-08, including the optional part) | **Spec v1.5:** the premise changes (FedDP-Marginal is the main generator, the CVAE the baseline), the O2-O5 rules (distributed Skellam DP through real SecAgg+, ε by number of honest clients, selection on val with 3 seeds, post-processing costs no ε, no lower noise for the rare classes only, robustness, `recommend`), change history. [full text below](#o51) | below | RECORDED |
-| O5.2 | D10: rerun Phases 1-5 from the raw data on a clean copy (approved by the user 2026-10-08) | A copy from `git ls-files -co --exclude-standard` at 1a0c6c8 (214 files, 3.8 MB, no `data/`, `artifacts/`, `configs/local.yaml`), a new venv, installed from `requirements-lock.txt` (523 s), raw data through `PPFEDDATA_RAW_ROOT`; `inventory` 126 s, `harmonize` 2,547 s (full scan, no cache), `sample` 414 s, `preprocess` 14 s, `check` 175 s, every command exit 0. [full text below](#o52) | `results/reports/clean_install.md`, `acceptance.py` | RECORDED |
+| O0.1 | Multi-metric scorecard, Pareto front, baseline (Phase 14, O0) | <a id="row-o01"></a>New command `ppfeddata scorecard` (`scorecard.py`) reads `summary.csv`, `runs.csv` (seed std of the rare-class recall), `mia_model.json`, `fed_classifier.json`; writes `results/scorecard.json` and `results/reports/scorecard.md`; `--freeze-baseline` writes `results/scorecard_baseline.json` once (a second time is refused). [full text below](#o01) | `scorecard.py`, `tests/test_scorecard.py` (10 tests) | RECORDED |
+| O0.2 | Validity rule | <a id="row-o02"></a>**Found while building the scorecard:** the most quoted DP numbers (M1 ε 1/5/10 = 0.266 / 0.285 / 0.292, M3 ε 5 = 0.290, TSTR-MLP) belong to the **residual-noise** variant, whose `residual_std` is computed from train outside ε. [full text below](#o02) | `results/reports/scorecard.md` | RECORDED |
+| O0.3 | Pareto front at the baseline | <a id="row-o03"></a>Pareto front: B3, M2 (no DP), M1-ε1, M1-ε5, M3-ε5. [full text below](#o03) | `results/scorecard_baseline.json` | RECORDED |
+| O1.1 | O1(a): per-class `residual_std` with DP | <a id="row-o11"></a>`fl/dp_stats.py`: after training, every client uses the final model (already DP, so this is post-processing) to compute the residuals on the numeric columns, **clips their L2 norm to `res_clip` = C**, releases (S_c = Σ r⊙r, N_c) for every class with Gaussian noise; the sensitivity of the whole release (adding/removing one record) is √(C⁴ + 1) because ‖r⊙r‖₂ ≤ ‖r‖₂² ≤ C². [full text below](#o11) | below | RECORDED |
+| O1.2 | O1(c): class balancing at the client | <a id="row-o12"></a>Class weights in the loss (`hp.cw_power` = p): w_c = (n / (number of classes present × n_c))^p, clamped at 10, normalised so that the mean over records is 1; computed from the client's own labels (the labels are not protected, as in the whole study). [full text below](#o12) | below | RECORDED |
+| O1.3 | O1(b): tuning at full scale, separately for every ε | <a id="row-o13"></a>`tune_dp_full.py`, command `tune-dp-full`: every trial is one real FL run (Flower, 5 clients, seed 0, the same code path as M1), 30 trials per ε (Optuna TPE, SQLite, resumable), the first trial is the M1d-t21 set-up plus a 5 % statistic. [full text below](#o13) | `tune_dp_full.py`, `configs/best_cvae_dp_full.yaml` | RECORDED (search and final step done 2026-10-08; results in O1.9) |
+| O1.4 | Partial results of O1(b) (the user stopped at 16:35 on 2026-10-07 to switch agents) | <a id="row-o14"></a>**ε = 5 done:** 30 trials, 26 complete, 4 errors. [full text below](#o14) | below | RECORDED (continued in O1.8, O1.9) |
+| O1.5 | O1(b) continued after the hand-over: width 256 dropped, a non-repeating sampler | <a id="row-o15"></a>(1) Trials with width 256 are **pruned at once** (`optuna.TrialPruned`, `tune_dp_full.skip_reason`) instead of running and dying after ~8 minutes for lack of RAM (O1.4). [full text below](#o15) | `tune_dp_full.py`, `tests/test_o1.py` (2 new tests) | RECORDED |
+| O1.8 | Smaller search budget (approved by the user 2026-10-07 23:14) | <a id="row-o18"></a>**Evidence (val, 1 seed, completed trials only):** ε 5: best over time 0.225 (anchor) → 0.236 after 1.5 hours → 0.259 after 2.1 hours → 0.272 after 2.6 hours: a long search helps (+0.047, more than the 0.02-0.04 seed spread of M1 on test). [full text below](#o18) | `tune_dp_full.py`, `tests/test_o1.py`, `artifacts/o1_search.log` | RECORDED |
+| O1.9 | O1 results on test (3 seeds, classifier by val; `results/reports/scorecard.md`, 2026-10-08) | <a id="row-o19"></a>**The CVAE re-tuned per ε at full scale does not improve meaningfully.** [full text below](#o19) | below | RECORDED |
+| O1.6 | Against the baseline (O0) | <a id="row-o16"></a>`vs_baseline` used to compare only the labels present in both tables, so the new rows `M1o-eps<e>`, `M3o-eps<e>` (and `(plain)`) were not compared. [full text below](#o16) | `scorecard.py`, `tests/test_scorecard.py` (1 new test) | RECORDED |
+| O1.7 | New mixing protocol TAugR (approved by the user 2026-10-07) | <a id="row-o17"></a>The TAug of Phase 6 adds generated data to every class up to 20,000 rows, so a rare class (1,000-3,000 real rows) receives up to 19,000 generated rows; the gain over B0 is ≈ 0 for every configuration (O0.3). [full text below](#o17) | below | RUN in O3.2 (B3, M2, MGs, MGb): gain ≈ 0 |
+| O2.1 | O2(a): M3-distributed (the user chose to do both (a) and (b), 2026-10-07) | <a id="row-o21"></a>Distributed DP through SecAgg is not valid for the current M1/M3 (many local DP-SGD steps + Adam at the client: the noise of the other clients has passed through non-linear training before the sum). [full text below](#o21) | below | NOT RUN: change of direction to FedDP-Marginal (2026-10-08, O2.3); code and tests kept |
+| O2.2 | O2: SecAgg+ bandwidth (the user approved patching Flower, 2026-10-07) | <a id="row-o22"></a>**Found:** Flower's SecAgg+ client sends the masked vector as **int64** whatever the modulus (8 bytes per parameter; `secaggplus_mod._collect_masked_vectors`), so changing `quantization_range`/`modulus_range` in the configuration does not reduce the bytes. [full text below](#o22) | below | SWEEP FOR THE CVAE NOT RUN (change of direction); the uint32 encoding is used for FedDP-Marginal in O2.3 |
+| O3.1 | O3: a second generator (the user chose to write it ourselves, 2026-10-07) | <a id="row-o31"></a>`models/marginal.py` (`MG`): 37 attributes (13 numeric columns cut into 64 equal bins on the encoded domain [−5; 5], a public domain because the values are clamped at `clip_sigma`; 19 flags/binaries; 5 categorical columns). [full text below](#o31) | below | GRID SEARCH DONE (val, seed 0: ε 1 0.342 with 32 bins; ε 5 0.407 with 4 bins; ε 10 0.410 with 8 bins; differences within the grid ≈ ±0.02), 3 SEEDS DONE (results in O1.9) |
+| O2.3 | New O2 (after the change of direction): rigorous distributed DP for FedDP-Marginal (approved by the user 2026-10-08) | <a id="row-o23"></a>**Change of direction (2026-10-08):** the framework's main generator is **FedDP-Marginal** (`models/marginal.py`, configurations MGd/MGl/MGs), the CVAE becomes the baseline (evidence O1.9); the DP-FedSGD search and the SecAgg bit sweep for the CVAE are not run. [full text below](#o23) | below | RECORDED |
+| O3.2 | O3: full evaluation and improvement of FedDP-Marginal (approved by the user 2026-10-08) | <a id="row-o32"></a>**(b) Improvements** (`models/marginal_bn.py`: a per-class Bayesian network, the tree being the degree-1 case; every option keeps the number of tables per record of the 3 releases, so the accounting does not change). [full text below](#o32) | below | RECORDED |
+| O3.3 | O3 addition: post-processing of the released tables (approved by the user 2026-10-08) | <a id="row-o33"></a>`marginal.refine` (no extra ε, uses only the released tables) … [full text below](#o33) | below | RECORDED |
+| O4.1 | O4: `ppfeddata recommend` (approved by the user 2026-10-07) | <a id="row-o41"></a>`recommend.py`: the input is the deployment requirement: whether the server can be trusted (not trusted: keep only configurations with SecAgg or local DP), whether clients may collude (yes: distributed DP computes ε with one honest client), the maximum ε, MB per round, total MB, number of rounds, priority (TSTR macro-F1, binary F1, rare-class recall), minimum rare-class recall. [full text below](#o41) | below | CODE DONE (runs once the scorecard has the new rows) |
+| O4.2 | O4: robustness, 11 classes, extended recommend, section 9.10b (the user approved the compact level 2026-10-08) | <a id="row-o42"></a>**(a) Federation (ε 5, `ppfeddata robustness`, `results/reports/robustness.md`):** FedDP-Marginal releases only sums over the clients, so with distributed noise the released tables do not depend on the split; every client's noise is seeded by (seed, release, client id), so α 0.1 and α 10 give **identical results** (TSTR 0.412, binary F1 0.903, rare recall 0.287; 1 seed, as planned). [full text below](#o42) | below | RECORDED |
+| O5.1 | O5: report and packaging (approved by the user 2026-10-08, including the optional part) | <a id="row-o51"></a>**Spec v1.5:** the premise changes (FedDP-Marginal is the main generator, the CVAE the baseline), the O2-O5 rules (distributed Skellam DP through real SecAgg+, ε by number of honest clients, selection on val with 3 seeds, post-processing costs no ε, no lower noise for the rare classes only, robustness, `recommend`), change history. [full text below](#o51) | below | RECORDED |
+| O5.2 | D10: rerun Phases 1-5 from the raw data on a clean copy (approved by the user 2026-10-08) | <a id="row-o52"></a>A copy from `git ls-files -co --exclude-standard` at 1a0c6c8 (214 files, 3.8 MB, no `data/`, `artifacts/`, `configs/local.yaml`), a new venv, installed from `requirements-lock.txt` (523 s), raw data through `PPFEDDATA_RAW_ROOT`; `inventory` 126 s, `harmonize` 2,547 s (full scan, no cache), `sample` 414 s, `preprocess` 14 s, `check` 175 s, every command exit 0. [full text below](#o52) | `results/reports/clean_install.md`, `acceptance.py` | RECORDED |
 
 #### O0.1
 
@@ -1111,6 +1227,8 @@ New command `ppfeddata scorecard` (`scorecard.py`) reads `summary.csv`, `runs.cs
 
 The classifier of every protocol is chosen by **val macro-F1**, so the TSTR numbers of the scorecard may differ from the "MLP" or "RF" numbers of the
 final report
+
+[back to the row in the table](#row-o01)
 
 #### O0.2
 
@@ -1123,6 +1241,8 @@ final report
 - Valid numbers (plain decoder, classifier by val): **M1 ε 1 / 5 / 10 = 0.227 / 0.258 / 0.243, M3 ε 5 = 0.256**; B3 0.420, M2 0.417. So the gap caused
   by DP is 0.16-0.19 macro-F1, not 0.13
 
+[back to the row in the table](#row-o02)
+
 #### O0.3
 
 Pareto front: B3, M2 (no DP), M1-ε1, M1-ε5, M3-ε5. **M1-ε10 is dominated by M1-ε1 and M1-ε5** (a larger ε without better utility): the utility curve
@@ -1131,6 +1251,8 @@ over ε is not monotone, because the DP family was tuned at ε 5 and then used f
 
 The classifier trained directly by FL (reference) under DP: 0.246 / 0.285 / 0.292, **above the valid CVAE route** at the same ε. The MIA with model
 access has not been run for M2 and M3 (n/a)
+
+[back to the row in the table](#row-o03)
 
 #### O1.1
 
@@ -1154,6 +1276,8 @@ combined ε 4.998 (Opacus) and 4.999 (independent)
 
 **Evidence:** `fl/dp_stats.py`, `fl/dp_utils.py`, `eval/dp_check.py`, `tests/test_o1.py`
 
+[back to the row in the table](#row-o11)
+
 #### O1.2
 
 Class weights in the loss (`hp.cw_power` = p): w_c = (n / (number of classes present × n_c))^p, clamped at 10, normalised so that the mean over
@@ -1165,6 +1289,8 @@ samples whose gradient is smaller than C. p = 0 keeps the old behaviour (every e
 Class-balanced sampling is not used: it breaks the uniform Poisson sampling assumption of the accountant
 
 **Evidence:** `fl/core.py` (`class_weights`), `models/cvae.py` (`loss_terms(..., weights)`)
+
+[back to the row in the table](#row-o12)
 
 #### O1.3
 
@@ -1180,6 +1306,8 @@ residual noise; the binary F1 and the val rare-class recall are stored with it. 
 
 Final step (`--final`): the best trial of every ε runs 3 seeds as `M1o-t<n>-eps<e>` and `M3o-...` (same set-up + SecAgg+, every client still adds the
 full noise itself: M3-local), every model evaluated with both variants, both within ε
+
+[back to the row in the table](#row-o13)
 
 #### O1.4
 
@@ -1198,6 +1326,8 @@ full noise itself: M3-local), every model evaluated with both variants, both wit
 
 **Evidence:** `artifacts/optuna_dpfull_eps{5,1}_6class.db`, `artifacts/o1_search.log`, `configs/best_cvae_dp_full.yaml` (ε 5 only)
 
+[back to the row in the table](#row-o14)
+
 #### O1.5
 
 - (1) Trials with width 256 are **pruned at once** (`optuna.TrialPruned`, `tune_dp_full.skip_reason`) instead of running and dying after ~8 minutes
@@ -1211,6 +1341,8 @@ full noise itself: M3-local), every model evaluated with both variants, both wit
   parameters as #1-#4 of ε 5); the sampler is now reset after loading the study with `seed + the number of existing trials`.
   - Consequence: ε 1 (resumed) and ε 10 (new, seed 1 because the anchor was already queued) have starting points different from ε 5; the ε 5 study is
     not affected (already finished)
+
+[back to the row in the table](#row-o15)
 
 #### O1.8
 
@@ -1228,6 +1360,8 @@ full noise itself: M3-local), every model evaluated with both variants, both wit
 - **Search results (val, seed 0):** ε 1: best #33 0.234 (anchor 0.206; latent 8, width 128, batch 256, 30 rounds × 4 epochs, C 0.64, `cw_power` 1,
   `stat_frac` 0.02, `res_clip` 4, plain decoder); ε 5: #27 0.272 (anchor 0.225); ε 10: #12 0.277 (anchor 0.267; latent 8, width 128, batch 256, 30 ×
   2, C 5.3, `cw_power` 0, `stat_frac` 0.05, DP residual noise), 12 trials: 9 complete, 6 pruned by the RAM rule
+
+[back to the row in the table](#row-o18)
 
 #### O1.9
 
@@ -1247,6 +1381,8 @@ full noise itself: M3-local), every model evaluated with both variants, both wit
 
 **Evidence:** `results/reports/scorecard.md`, `results/scorecard.json`, `results/reports/recommend.md`
 
+[back to the row in the table](#row-o19)
+
 #### O1.6
 
 `vs_baseline` used to compare only the labels present in both tables, so the new rows `M1o-eps<e>`, `M3o-eps<e>` (and `(plain)`) were not compared.
@@ -1256,6 +1392,8 @@ has M3 only at ε 5, so M3o at ε 1 and 10 is compared with M1 at the same ε (a
 0.258).
 
 The table "Change against the baseline" gets a `baseline` column naming the baseline row used. The seed rule is unchanged
+
+[back to the row in the table](#row-o16)
 
 #### O1.7
 
@@ -1272,6 +1410,8 @@ O0 baseline has no such axis (n/a in the baseline comparison).
 Limitation: the ratio is chosen on real, non-private val data, like the choice of classifier
 
 **Evidence:** `eval/taug_rare.py`, command `taug-rare`, `scorecard.py`, `aggregate.py`, `tests/test_taug_rare.py` (3 tests)
+
+[back to the row in the table](#row-o17)
 
 #### O2.1
 
@@ -1303,6 +1443,8 @@ Search `tune-fedsgd` (Optuna per ε, the same val scoring as O1, statistic with 
 
 **Evidence:** `fl/dpfedsgd.py`, `tune_fedsgd.py`, `fl/dp_utils.py`, `scorecard.py`, `aggregate.py`, `tests/test_dpfedsgd.py` (8 tests)
 
+[back to the row in the table](#row-o21)
+
 #### O2.2
 
 **Found:**
@@ -1318,6 +1460,8 @@ Search `tune-fedsgd` (Optuna per ε, the same val scoring as O1, statistic with 
 - Configurations `M2-c32`, `M2-c16`, `M3o-t<n>-eps<e>-c16`; command `secagg-bits`. The default (no `compact`) keeps the old behaviour
 
 **Evidence:** `fl/secagg.py`, `fl/app.py`, `fl/bandwidth.py`, `aggregate.py`, `scorecard.py`, `tests/test_secagg_compact.py` (5 tests)
+
+[back to the row in the table](#row-o22)
 
 #### O3.1
 
@@ -1345,6 +1489,8 @@ noise over the clients is **valid**, unlike M1/M3):
 
 **Evidence:** `models/marginal.py`, `tune_marginal.py`, `models/b2.py` (`sample_fn`), `tune_dp_full.val_scores_xy`, `aggregate.py`, `scorecard.py`,
 `tests/test_marginal.py` (9 tests)
+
+[back to the row in the table](#row-o31)
 
 #### O2.3
 
@@ -1378,6 +1524,8 @@ noise over the clients is **valid**, unlike M1/M3):
 - Tests: `tests/test_marginal.py` (13 tests), the full `pytest` 439 passed
 
 **Evidence:** `models/marginal.py`, `fl/mg_app.py`, `tune_marginal.py`, `aggregate.py`, `scorecard.py`, `tests/test_marginal.py`
+
+[back to the row in the table](#row-o23)
 
 #### O3.2
 
@@ -1419,6 +1567,8 @@ detectable, to be stated when recommending ε 10
 **Evidence:** `models/marginal_bn.py`, `mia_marginal.py`, `tune_marginal.py`, `scorecard.py` (C2ST and MIA columns for MG),
 `tests/test_marginal_bn.py` (7 tests), `results/mia_marginal.json`, `results/reports/scorecard.md`
 
+[back to the row in the table](#row-o32)
+
 #### O3.3
 
 `marginal.refine` (no extra ε, uses only the released tables):
@@ -1442,6 +1592,8 @@ detectable, to be stated when recommending ε 10
 
 **Evidence:** `models/marginal.py`, `fl/mg_app.py`, `tune_marginal.py`, `aggregate.py`, `scorecard.py`, `tests/test_marginal.py` (2 new tests)
 
+[back to the row in the table](#row-o33)
+
 #### O4.1
 
 `recommend.py`: the input is the deployment requirement: whether the server can be trusted (not trusted: keep only configurations with SecAgg or local
@@ -1457,6 +1609,8 @@ the seed spread and the command to rerun.
 in a browser). Section 9.10 of the final report will use the same logic in O5
 
 **Evidence:** `recommend.py`, command `recommend`, `tests/test_recommend.py` (5 tests)
+
+[back to the row in the table](#row-o41)
 
 #### O4.2
 
@@ -1483,6 +1637,8 @@ in a browser). Section 9.10 of the final report will use the same logic in O5
 **Evidence:** `robustness.py`, `tune_marginal.py` (`tag`), `tune_dp_full.rare_labels`, `recommend.py`, `scorecard.py`, `aggregate.py`,
 `mia_marginal.py`, `interpret_report.py` (`_guide_o4`), `tests/test_recommend.py`, `tests/test_marginal.py`
 
+[back to the row in the table](#row-o42)
+
 #### O5.1
 
 **Spec v1.5:**
@@ -1507,6 +1663,8 @@ in a browser). Section 9.10 of the final report will use the same logic in O5
 **Evidence:** `PP-FedData_Implementation_Spec.md`, `aggregate.py`, `interpret.py`, `interpret_report.py`, `limitations.py`, `README.md`,
 `README.vi.md`, `demo_lib.py`, `demo/app.py`, `acceptance.py`, `tests/test_demo.py`, `tests/test_accept.py`
 
+[back to the row in the table](#row-o51)
+
 #### O5.2
 
 A copy from `git ls-files -co --exclude-standard` at 1a0c6c8 (214 files, 3.8 MB, no `data/`, `artifacts/`, `configs/local.yaml`), a new venv,
@@ -1520,21 +1678,23 @@ RAM).
 
 Recorded by hand in `results/reports/clean_install.md`; D10 now PASSES. Phases 6-14 were not rerun on the copy
 
+[back to the row in the table](#row-o52)
+
 ## Phase 15 - Next round: group-level DP and the honest-client threshold (P1), IDS side and local augmentation (P2)
 
 The user chose items 1, 2, 5, 6 of the improvement list (2026-10-08): both the stream and the capture as units of protection, t ∈ {3, 2}, the generators for P2 are the main configuration and the baselines. Gate P1 = items 1 + 2, Gate P2 = items 5 + 6.
 
 | # | Spec says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| P1.1 | The ε of FedDP-Marginal is at the record (one packet) level | **Group-level DP (item 1).** [full text below](#p11) | below | RECORDED |
-| P1.2 | Distributed DP: every client adds 1/K of the variance, the target ε holds only when all K clients are honest (O2) | **Honest-client threshold t (item 2).** [full text below](#p12) | below | RECORDED |
-| P1.3 | The scorecard and `recommend` (O0, O4) have only record-level ε | `scorecard`: the MG regex accepts the suffixes `-strm{m}`, `-cap{m}`, `-t{t}`; every row has `unit` (packet / stream / capture, None without DP) and `honest_t`. [full text below](#p13) | below | RECORDED |
-| P2.1 | TSTR: the IDS learns on `tune.syn_per_class` = 5,000 generated rows per class and takes the arg-max probability (Phase 6) | **IDS-side options (item 5)**, the generator unchanged: (a) use all 20,000 stored generated rows per class; (b) multiply the class probabilities by a weight vector chosen on **val** (coordinate search over {0.25; 0.5; 1; 2; 4}, 2 passes, maximising the 3-seed mean val macro-F1), then take the arg-max. [full text below](#p21) | below | RECORDED |
-| P2.2 | TAug (Phase 6): real data + data generated from those same rows, at the server | **Local augmentation at every client (item 6).** [full text below](#p22) | below | RECORDED |
-| P2.3 | Final report and README (approved by the user 2026-10-08) | Report: new section **9.11** (unit of protection, threshold t, IDS-side options, local augmentation; 4 tables) and a bullet 'Follow-up round (9.11)' in 9.0, generated from `results/privacy_units.json` and `results/ids_followup.json` (`interpret_report._followup`, `_followup_bullet`); the 9.0 bullet goes into the results block of both READMEs. [full text below](#p23) | below | RECORDED |
-| P2.4 | Threshold t (P1.2): should t = 3 be the framework's default? | **The user chose option B (2026-10-08):** the default stays t = K (that t = 3 costs no utility was measured only at K = 5; a fixed t gets more expensive as K grows); t is an option that `recommend` chooses by requirement. [full text below](#p24) | below | RECORDED |
-| P2.5 | The generated reports render correctly (Phases 11, 13) | A syntax and rendering check (requested by the user 2026-10-08) on 19 `.md` reports, `recommend.html`, both READMEs, the spec and this log … [full text below](#p25) | below | RECORDED |
-| P2.6 | Phase 13: the README is enough for others to rerun (D10) | **Orientation documents for newcomers (approved by the user 2026-10-09).** [full text below](#p26) | below | RECORDED |
+| P1.1 | The ε of FedDP-Marginal is at the record (one packet) level | <a id="row-p11"></a>**Group-level DP (item 1).** [full text below](#p11) | below | RECORDED |
+| P1.2 | Distributed DP: every client adds 1/K of the variance, the target ε holds only when all K clients are honest (O2) | <a id="row-p12"></a>**Honest-client threshold t (item 2).** [full text below](#p12) | below | RECORDED |
+| P1.3 | The scorecard and `recommend` (O0, O4) have only record-level ε | <a id="row-p13"></a>`scorecard`: the MG regex accepts the suffixes `-strm{m}`, `-cap{m}`, `-t{t}`; every row has `unit` (packet / stream / capture, None without DP) and `honest_t`. [full text below](#p13) | below | RECORDED |
+| P2.1 | TSTR: the IDS learns on `tune.syn_per_class` = 5,000 generated rows per class and takes the arg-max probability (Phase 6) | <a id="row-p21"></a>**IDS-side options (item 5)**, the generator unchanged: (a) use all 20,000 stored generated rows per class; (b) multiply the class probabilities by a weight vector chosen on **val** (coordinate search over {0.25; 0.5; 1; 2; 4}, 2 passes, maximising the 3-seed mean val macro-F1), then take the arg-max. [full text below](#p21) | below | RECORDED |
+| P2.2 | TAug (Phase 6): real data + data generated from those same rows, at the server | <a id="row-p22"></a>**Local augmentation at every client (item 6).** [full text below](#p22) | below | RECORDED |
+| P2.3 | Final report and README (approved by the user 2026-10-08) | <a id="row-p23"></a>Report: new section **9.11** (unit of protection, threshold t, IDS-side options, local augmentation; 4 tables) and a bullet 'Follow-up round (9.11)' in 9.0, generated from `results/privacy_units.json` and `results/ids_followup.json` (`interpret_report._followup`, `_followup_bullet`); the 9.0 bullet goes into the results block of both READMEs. [full text below](#p23) | below | RECORDED |
+| P2.4 | Threshold t (P1.2): should t = 3 be the framework's default? | <a id="row-p24"></a>**The user chose option B (2026-10-08):** the default stays t = K (that t = 3 costs no utility was measured only at K = 5; a fixed t gets more expensive as K grows); t is an option that `recommend` chooses by requirement. [full text below](#p24) | below | RECORDED |
+| P2.5 | The generated reports render correctly (Phases 11, 13) | <a id="row-p25"></a>A syntax and rendering check (requested by the user 2026-10-08) on 19 `.md` reports, `recommend.html`, both READMEs, the spec and this log … [full text below](#p25) | below | RECORDED |
+| P2.6 | Phase 13: the README is enough for others to rerun (D10) | <a id="row-p26"></a>**Orientation documents for newcomers (approved by the user 2026-10-09).** [full text below](#p26) | below | RECORDED |
 | P2.7 | The spec and the log sit in the root folder (spec section 2) | Approved by the user (2026-10-09): `PP-FedData_Implementation_Spec.md` and `SPEC_DEVIATIONS.md` moved into `docs/` with `git mv` (history kept). No code or test reads the two files by path; the references by name ("SPEC_DEVIATIONS 3.5") stay valid. Fixed: the links and folder trees of both READMEs, the links in `docs/ARCHITECTURE*`, the repository-layout line in spec section 2 | `docs/`, `README.md`, `README.vi.md`, `tests/test_docs.py` | RECORDED |
 
 #### P1.1
@@ -1561,6 +1721,8 @@ The user chose items 1, 2, 5, 6 of the improvement list (2026-10-08): both the s
 **Evidence:** `src/ppfeddata/group_dp.py`, `privacy_units.py`, `models/marginal.py`, `fl/mg_app.py`, `configs/best_group_dp.yaml`,
 `results/reports/privacy_units.md`, `tests/test_group_dp.py`
 
+[back to the row in the table](#row-p11)
+
 #### P1.2
 
 **Honest-client threshold t (item 2).**
@@ -1573,6 +1735,8 @@ The user chose items 1, 2, 5, 6 of the improvement list (2026-10-08): both the s
 - The default parameter (t = K) keeps the run spec unchanged, so the old runs still match on resume
 
 **Evidence:** `models/marginal.py`, `fl/mg_app.py`, `privacy_units.py`, `tests/test_group_dp.py`
+
+[back to the row in the table](#row-p12)
 
 #### P1.3
 
@@ -1592,6 +1756,8 @@ before using a stored file, redrawing if they do not match (deterministic in the
 
 **Evidence:** `scorecard.py`, `recommend.py`, `aggregate.py`, `limitations.py`, `cli.py` (`privacy-units`), `results/reports/recommend.md`,
 `tests/test_group_dp.py`
+
+[back to the row in the table](#row-p13)
 
 #### P2.1
 
@@ -1614,6 +1780,8 @@ before using a stored file, redrawing if they do not match (deterministic in the
 **Evidence:** `src/ppfeddata/ids_followup.py` (`item5`, `choose_weights`), `cli.py` (`ids-followup`), `results/ids_followup.json`,
 `results/reports/ids_followup.md`, `tests/test_ids_followup.py`
 
+[back to the row in the table](#row-p21)
+
 #### P2.2
 
 **Local augmentation at every client (item 6).**
@@ -1630,6 +1798,8 @@ before using a stored file, redrawing if they do not match (deterministic in the
 **Evidence:** `src/ppfeddata/ids_followup.py` (`item6`), `results/ids_followup.json`, `results/reports/ids_followup.md`,
 `tests/test_ids_followup.py`
 
+[back to the row in the table](#row-p22)
+
 #### P2.3
 
 Report: new section **9.11** (unit of protection, threshold t, IDS-side options, local augmentation; 4 tables) and a bullet 'Follow-up round (9.11)'
@@ -1640,6 +1810,8 @@ The 'best option' column of item 5 is read on test, for reference only, not used
 the follow-up round, the 'Results' section points to 9.11
 
 **Evidence:** `interpret_report.py`, `README.md`, `README.vi.md`, `results/reports/final_report.md`, `tests/test_ids_followup.py`
+
+[back to the row in the table](#row-p23)
 
 #### P2.4
 
@@ -1661,6 +1833,8 @@ expensive as K grows); t is an option that `recommend` chooses by requirement.
 
 **Evidence:** `mia_marginal.py`, `recommend.py`, `interpret_report.py`, `PP-FedData_Implementation_Spec.md`, `results/mia_marginal.json`,
 `results/recommend.json`, `results/reports/recommend.md`, `tests/test_group_dp.py`
+
+[back to the row in the table](#row-p24)
 
 #### P2.5
 
@@ -1686,6 +1860,8 @@ gives the right recommendation).
 **Evidence:** `eval/baselines.py`, `limitations.py`, `acceptance.py`, `fl/b3.py`, `fl/m1.py`, `fl/m2.py`, the reports above, `README.md`,
 `README.vi.md`, `results/reports/final_report.md`, `PP-FedData_Implementation_Spec.md`, `tests/test_eval.py`, `tests/test_demo.py`
 
+[back to the row in the table](#row-p25)
+
 #### P2.6
 
 **Orientation documents for newcomers (approved by the user 2026-10-09).** README (EN + vi):
@@ -1709,16 +1885,18 @@ gives the right recommendation).
 **Evidence:** `README.md`, `README.vi.md`, `docs/`, `src/ppfeddata/README.md`, `configs/README.md`, `results/README.md`, `tests/README.md`,
 `demo/README.md`, `tests/test_docs.py`
 
+[back to the row in the table](#row-p26)
+
 ## Phase 16 - Round Q1: FedDP-Marginal without DP, plain and through SecAgg+
 
 Approved by the user (2026-10-12): run the two empty cells of the FedDP-Marginal protection matrix (no DP + SecAgg+, no DP + no SecAgg), like B3 and M2 for the CVAE; FL + MG + DP already exists (MGl), WGAN-GP not run. Gate Q1 = code, run, measure; Gate Q2 = integration.
 
 | # | Spec says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| Q1.1 | FedDP-Marginal has DP configurations only (v1.5) | **No-DP mode and plain Flower rounds.** [full text below](#q11) | below | RECORDED |
-| Q1.2 | Selection on val with 3 seeds (v1.5) | Coarse bins without DP, grid {4, 8, 16, 32, 64} (64 = no bin merging), 3-seed mean val macro-F1: 0.406 / 0.394 / **0.408** / 0.398 / 0.402 (std 0.003-0.021) → **16**; every level lies within the others' seed std. [full text below](#q12) | `configs/best_marginal_nodp.yaml`, `results/reports/mg_nodp.md` | RECORDED |
-| Q1.3 | R4 (price and benefit of DP) measurable only for the CVAE, against B3 | **The DP price of FedDP-Marginal against itself** (R1 rule: paired bootstrap + seed std, RF / MLP): ε 1 −0.055 / −0.063, ε 5 −0.036 / −0.043, ε 10 −0.031 / −0.016 → worse in 5/6 comparisons (ε 10 MLP: no effect); rare-class recall −0.004 to −0.115. [full text below](#q13) | `results/mg_nodp.json`, `results/mia_marginal.json` | RECORDED |
-| Q1.4 | Report, scorecard, `recommend` (Phase 12, O0, O4) | **Not entered in the R1-R6 matrix:** two release passes over the same data would be counted twice, and R1-R6 keep the spec's matrix (numbers such as "RF 1/13 generators" do not change). [full text below](#q14) | below | RECORDED |
+| Q1.1 | FedDP-Marginal has DP configurations only (v1.5) | <a id="row-q11"></a>**No-DP mode and plain Flower rounds.** [full text below](#q11) | below | RECORDED |
+| Q1.2 | Selection on val with 3 seeds (v1.5) | <a id="row-q12"></a>Coarse bins without DP, grid {4, 8, 16, 32, 64} (64 = no bin merging), 3-seed mean val macro-F1: 0.406 / 0.394 / **0.408** / 0.398 / 0.402 (std 0.003-0.021) → **16**; every level lies within the others' seed std. [full text below](#q12) | `configs/best_marginal_nodp.yaml`, `results/reports/mg_nodp.md` | RECORDED |
+| Q1.3 | R4 (price and benefit of DP) measurable only for the CVAE, against B3 | <a id="row-q13"></a>**The DP price of FedDP-Marginal against itself** (R1 rule: paired bootstrap + seed std, RF / MLP): ε 1 −0.055 / −0.063, ε 5 −0.036 / −0.043, ε 10 −0.031 / −0.016 → worse in 5/6 comparisons (ε 10 MLP: no effect); rare-class recall −0.004 to −0.115. [full text below](#q13) | `results/mg_nodp.json`, `results/mia_marginal.json` | RECORDED |
+| Q1.4 | Report, scorecard, `recommend` (Phase 12, O0, O4) | <a id="row-q14"></a>**Not entered in the R1-R6 matrix:** two release passes over the same data would be counted twice, and R1-R6 keep the spec's matrix (numbers such as "RF 1/13 generators" do not change). [full text below](#q14) | below | RECORDED |
 
 #### Q1.1
 
@@ -1734,6 +1912,8 @@ Approved by the user (2026-10-12): run the two empty cells of the FedDP-Marginal
 
 **Evidence:** `models/marginal.py`, `fl/mg_app.py`, `fl/secagg.py`, `mia_marginal.py`, `mg_nodp.py`, `tests/test_mg_nodp.py` (7 tests)
 
+[back to the row in the table](#row-q11)
+
 #### Q1.2
 
 Coarse bins without DP, grid {4, 8, 16, 32, 64} (64 = no bin merging), 3-seed mean val macro-F1: 0.406 / 0.394 / **0.408** / 0.398 / 0.402 (std
@@ -1743,6 +1923,8 @@ Final run with 3 seeds through real Flower: `MGs-nodp` and `MGp-nodp` TSTR macro
 \|sum − exact sum\| = 0 in every round; **tables and generated data bit-identical in 3/3 seeds**; bytes 0.174 against 0.129 MB per round (**1.34×**),
 time 23.1 against 21.1 s for the three rounds (**1.10×**)
 
+[back to the row in the table](#row-q12)
+
 #### Q1.3
 
 **The DP price of FedDP-Marginal against itself** (R1 rule: paired bootstrap + seed std, RF / MLP): ε 1 −0.055 / −0.063, ε 5 −0.036 / −0.043, ε 10
@@ -1751,6 +1933,8 @@ time 23.1 against 21.1 s for the three rounds (**1.10×**)
 **MIA on the released tables:** without DP 0.560 (rare classes 0.582, TPR 1.6 % at 1 % FPR), above the 0.55 threshold; DP 0.514 / 0.522 / 0.531 (ε 1 /
 5 / 10); the noiseless control on half the data 0.583. Unlike the CVAE (MIA at chance even at ε = ∞), here the attack separates the version without DP
 from the versions with DP. **Against B3** (CVAE without DP, TSTR): RF +0.048, MLP +0.024 (better)
+
+[back to the row in the table](#row-q13)
 
 #### Q1.4
 
@@ -1769,6 +1953,8 @@ from the versions with DP. **Against B3** (CVAE without DP, TSTR): RF +0.048, ML
 
 **Evidence:** `interpret_report.py`, `scorecard.py`, `recommend.py`, `aggregate.py`
 
+[back to the row in the table](#row-q14)
+
 ## Phase 17 - Raw-data provenance: the Normal CSV extracted from the PCAP
 
 The user asked (2026-10-13) for proof that the Normal CSV the team extracted from the PCAP is sound, because the Kaggle release has CSV only for the
@@ -1782,10 +1968,10 @@ New command `check-extraction` (`data/extraction_check.py`), the extraction scri
 
 | # | Spec says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| 17.1 | Phase 1: Normal is read from `normal_csv_dir` (the spec assumes the CSV exists) | **Source and completeness.** [full text below](#171) | sections 0, 2, 3 of `data_provenance.md` | RECORDED |
-| 17.2 | (not in the spec) | **The procedure against the authors' CSV.** [full text below](#172) | section 1 | RECORDED |
-| 17.3 | (not in the spec) | **Reproducing the authors' export settings.** [full text below](#173) | section 4 | RECORDED |
-| 17.4 | (not in the spec) | **Effect on the results.** [full text below](#174) | section 5; `limitations.py`; `tests/test_extraction_check.py` | RECORDED (re-extraction: done in Phase 18) |
+| 17.1 | Phase 1: Normal is read from `normal_csv_dir` (the spec assumes the CSV exists) | <a id="row-171"></a>**Source and completeness.** [full text below](#171) | sections 0, 2, 3 of `data_provenance.md` | RECORDED |
+| 17.2 | (not in the spec) | <a id="row-172"></a>**The procedure against the authors' CSV.** [full text below](#172) | section 1 | RECORDED |
+| 17.3 | (not in the spec) | <a id="row-173"></a>**Reproducing the authors' export settings.** [full text below](#173) | section 4 | RECORDED |
+| 17.4 | (not in the spec) | <a id="row-174"></a>**Effect on the results.** [full text below](#174) | section 5; `limitations.py`; `tests/test_extraction_check.py` | RECORDED (re-extraction: done in Phase 18) |
 
 #### 17.1
 
@@ -1800,6 +1986,8 @@ New command `check-extraction` (`data/extraction_check.py`), the extraction scri
   re-extracting NormalData1, 31, 50 gives 20, 5, 3 byte-identical parts (SHA-256).
 - The total 45,580,102 + 14,044,724 attack rows = 59,624,826, exactly the `expected_counts` of Phase 1
 
+[back to the row in the table](#row-171)
+
 #### 17.2
 
 **The procedure against the authors' CSV.**
@@ -1810,6 +1998,8 @@ New command `check-extraction` (`data/extraction_check.py`), the extraction scri
   broker `192.168.80.49` (all in SYN_DDoS-AD_1), 0/26,213 non-IP packets; in the authors' CSV, "time delta" equals the gap to the previous **kept**
   packet on 100 % of the rows of every capture, i.e. the CSV was exported through a display filter.
 - The Normal CSV keeps every packet: 44.8 % of the rows are packets sent by the broker, 0.5 % non-IP
+
+[back to the row in the table](#row-172)
 
 #### 17.3
 
@@ -1825,6 +2015,8 @@ New command `check-extraction` (`data/extraction_check.py`), the extraction scri
   SYNs reusing ports, observed on Sub_DoS_AD_11), `info` 19 % (different wording, for example the port arrow).
 - **Conclusion:** every difference that matters (the row set, `time_delta`, `irtt`) comes from the two export settings of the authors; the rest comes
   from different Wireshark versions (0.04 % of the rows) or lies in unused columns
+
+[back to the row in the table](#row-173)
 
 #### 17.4
 
@@ -1845,6 +2037,8 @@ New command `check-extraction` (`data/extraction_check.py`), the extraction scri
   the addition block of spec v1.5.
 - Re-extracting Normal with `-2 -Y "ip.dst==192.168.80.49"` and rerunning everything (estimated 25-40 machine-hours) later
 
+[back to the row in the table](#row-174)
+
 ## Phase 18 - Round R: re-extract Normal with the authors' settings and rerun the whole study
 
 Approved by the user (2026-10-15): option A, **the full version** (the CVAE searches rerun too), with: SYN_DDoS-AD_1 kept as in the Kaggle release
@@ -1856,22 +2050,22 @@ history (commit `a4c4601` and earlier).
 
 | # | Spec says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| R.1 | Phase 1: `normal_csv_dir` = the existing Normal CSV | **R0, re-extraction.** [full text below](#r1) | below | RECORDED |
-| R.2 | Phases 1-5 on the old data | **R1, data preparation.** [full text below](#r2) | below | RECORDED |
-| R.3 | Phases 6-11 (the CVAE matrix, G4) | **R2** (2026-10-15 18:27 → 10-16 00:53, script `artifacts/_round_r/r2.sh`, the same commands in the same order as the first study): `baseline`, `tune` (30 trials), `b2`, `benchmark`, `b3`, `m1`, `tune-dp` (24), `verify-dp` with the 4 best trials on the proxy (18, 13, 10, 23; rule 9.12), `m1 --tuned`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run --stage trial`. [full text below](#r3) | below | RECORDED |
-| R.4 | Phase 13+ and O0-O1 | **R2b + R3** (10-16 01:07 → 14:03, `artifacts/_round_r/r2b_r3.sh`, the user approved running them back to back) … [full text below](#r4) | below | RECORDED |
-| R.5 | O3 (1-seed grid), main configuration MG-eps1/5/10 = MGr-eps1, MGs-eps5, MGs-eps10 (spec v1.5) | **Stage 4 of round R** (10-16 14:06 → 20:49, `artifacts/_round_r/r4.sh`): the O3.1 grid is now chosen by the **3-seed mean** on val (`tune_marginal.search(seeds=(0, 1, 2))`), for ε 0.5 / 1 / 2 / 5 / 10 / 20 (three levels added as approved): chosen 8 bins (0.15/0.05/0.8), 16 (0.3/0.1/0.6), 32 (0.15/0.05/0.8), 16 (0.15/0.05/0.8), 8 (0.5/0.1/0.4), 8 (0.5/0.1/0.4). [full text below](#r5) | below | RECORDED |
-| R.6 | Extensions A2, A3 (11.9), federated SMOTE (13.10) not done | **Rerun under the new rule, and stage 5** (10-16 21:06 → 22:58, `artifacts/_round_r/r4b_r5.sh`). [full text below](#r6) | below | RECORDED |
-| R.7 | Limitation "What was not compared": a classifier trained by FL with distributed DP not tried | **After round R (2026-10-17, the user approved the compact version, then also the per-ε tuning and the no-noise control).** [full text below](#r7) | below | RECORDED |
-| R.8 | One spec and one log, in Vietnamese; the README `results` block identical and in English in both READMEs (13.11) | **Documents after round R (approved by the user 2026-10-21; consistency check 2026-10-25).** [full text below](#r8) | below | RECORDED |
-| R.9 | Report: 9.10 "Not tested here", the paragraph on how a difference is judged, the sensitivity bullet (9.0 and both READMEs), heading 8c | **Stale sentences after round R (found 2026-10-28 while explaining the data to the user, who asked for the fix at once).** [full text below](#r9) | below | FIXED |
-| R.10 | Limitation "Non-private tuning" (section 10 of the report, both READMEs) | **Incomplete limitation (found 2026-11-05 while explaining the tuning to the user, who asked for the fix at once).** [full text below](#r10) | below | FIXED |
-| R.11 | The report compared no result with published work on this dataset | **Section 9.13 added (2026-11-09, asked and approved by the user: section in the report, script and numbers in the repo, only studies read in full).** [full text below](#r11) | below | RECORDED |
-| R.12 | The report stated that 8 of 11 sub-classes are tested on a block of their training capture, without measuring what that does to a score | **Section 9.14 added (2026-11-17, asked and approved by the user after the supervisor asked how the split affects generalisation).** [full text below](#r12) | below | RECORDED |
-| R.13 | An external review of the thesis (2026-11-22) found that the code did two things differently from what the thesis states: the CVAE route compared with FedDP-Marginal was picked by its **test** macro-F1, and the t = 2 runs of the honest-threshold follow-up used the Shamir reconstruction threshold **3**, although the thesis says t = 2 needs 4 | **Both fixed in the code (2026-11-23, the user asked to fix every point of the review).** [full text below](#r13) | below | FIXED |
-| R.14 | `requirements-lock.txt`, which the README tells a reader to install for "exactly the versions the results were produced with", was the whole `pip freeze` of the machine: 175 packages, 70 of them unrelated to the study (for example `yt-dlp`, `weasyprint`, the `mkdocs` family, `pyinstaller`) | **Fixed (2026-11-23, found in a review of the repository, the user asked for the fix).** [full text below](#r14) | below | FIXED |
-| R.15 | After the pivot to FedDP-Marginal (spec v1.5) the framework's generator is FedDP-Marginal and the CVAE is the baseline; the Phase 12 report generator and the Phase 13 demo were written for the CVAE, and their code took every DP entry as M1 | **Fixed (2026-11-26, found by the user in the demo; the user asked for a review of the whole project and approved fixing everything it found).** [full text below](#r15) | below | FIXED |
-| R.16 | The demo mixed two languages: its own interface (page names, headings, controls, help texts, the threat-model tables, the sidebar) was in Vietnamese, while every passage it quotes from the report (sections 9.0-9.10b, the limitations, the R6 table) is in English; the interactive page `recommend.html`, which demo page 3 points to, was in Vietnamese too | **Fixed (2026-11-26, the user asked for the demo in English only).** [full text below](#r16) | below | FIXED |
+| R.1 | Phase 1: `normal_csv_dir` = the existing Normal CSV | <a id="row-r1"></a>**R0, re-extraction.** [full text below](#r1) | below | RECORDED |
+| R.2 | Phases 1-5 on the old data | <a id="row-r2"></a>**R1, data preparation.** [full text below](#r2) | below | RECORDED |
+| R.3 | Phases 6-11 (the CVAE matrix, G4) | <a id="row-r3"></a>**R2** (2026-10-15 18:27 → 10-16 00:53, script `artifacts/_round_r/r2.sh`, the same commands in the same order as the first study): `baseline`, `tune` (30 trials), `b2`, `benchmark`, `b3`, `m1`, `tune-dp` (24), `verify-dp` with the 4 best trials on the proxy (18, 13, 10, 23; rule 9.12), `m1 --tuned`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run --stage trial`. [full text below](#r3) | below | RECORDED |
+| R.4 | Phase 13+ and O0-O1 | <a id="row-r4"></a>**R2b + R3** (10-16 01:07 → 14:03, `artifacts/_round_r/r2b_r3.sh`, the user approved running them back to back) … [full text below](#r4) | below | RECORDED |
+| R.5 | O3 (1-seed grid), main configuration MG-eps1/5/10 = MGr-eps1, MGs-eps5, MGs-eps10 (spec v1.5) | <a id="row-r5"></a>**Stage 4 of round R** (10-16 14:06 → 20:49, `artifacts/_round_r/r4.sh`): the O3.1 grid is now chosen by the **3-seed mean** on val (`tune_marginal.search(seeds=(0, 1, 2))`), for ε 0.5 / 1 / 2 / 5 / 10 / 20 (three levels added as approved): chosen 8 bins (0.15/0.05/0.8), 16 (0.3/0.1/0.6), 32 (0.15/0.05/0.8), 16 (0.15/0.05/0.8), 8 (0.5/0.1/0.4), 8 (0.5/0.1/0.4). [full text below](#r5) | below | RECORDED |
+| R.6 | Extensions A2, A3 (11.9), federated SMOTE (13.10) not done | <a id="row-r6"></a>**Rerun under the new rule, and stage 5** (10-16 21:06 → 22:58, `artifacts/_round_r/r4b_r5.sh`). [full text below](#r6) | below | RECORDED |
+| R.7 | Limitation "What was not compared": a classifier trained by FL with distributed DP not tried | <a id="row-r7"></a>**After round R (2026-10-17, the user approved the compact version, then also the per-ε tuning and the no-noise control).** [full text below](#r7) | below | RECORDED |
+| R.8 | One spec and one log, in Vietnamese; the README `results` block identical and in English in both READMEs (13.11) | <a id="row-r8"></a>**Documents after round R (approved by the user 2026-10-21; consistency check 2026-10-25).** [full text below](#r8) | below | RECORDED |
+| R.9 | Report: 9.10 "Not tested here", the paragraph on how a difference is judged, the sensitivity bullet (9.0 and both READMEs), heading 8c | <a id="row-r9"></a>**Stale sentences after round R (found 2026-10-28 while explaining the data to the user, who asked for the fix at once).** [full text below](#r9) | below | FIXED |
+| R.10 | Limitation "Non-private tuning" (section 10 of the report, both READMEs) | <a id="row-r10"></a>**Incomplete limitation (found 2026-11-05 while explaining the tuning to the user, who asked for the fix at once).** [full text below](#r10) | below | FIXED |
+| R.11 | The report compared no result with published work on this dataset | <a id="row-r11"></a>**Section 9.13 added (2026-11-09, asked and approved by the user: section in the report, script and numbers in the repo, only studies read in full).** [full text below](#r11) | below | RECORDED |
+| R.12 | The report stated that 8 of 11 sub-classes are tested on a block of their training capture, without measuring what that does to a score | <a id="row-r12"></a>**Section 9.14 added (2026-11-17, asked and approved by the user after the supervisor asked how the split affects generalisation).** [full text below](#r12) | below | RECORDED |
+| R.13 | An external review of the thesis (2026-11-22) found that the code did two things differently from what the thesis states: the CVAE route compared with FedDP-Marginal was picked by its **test** macro-F1, and the t = 2 runs of the honest-threshold follow-up used the Shamir reconstruction threshold **3**, although the thesis says t = 2 needs 4 | <a id="row-r13"></a>**Both fixed in the code (2026-11-23, the user asked to fix every point of the review).** [full text below](#r13) | below | FIXED |
+| R.14 | `requirements-lock.txt`, which the README tells a reader to install for "exactly the versions the results were produced with", was the whole `pip freeze` of the machine: 175 packages, 70 of them unrelated to the study (for example `yt-dlp`, `weasyprint`, the `mkdocs` family, `pyinstaller`) | <a id="row-r14"></a>**Fixed (2026-11-23, found in a review of the repository, the user asked for the fix).** [full text below](#r14) | below | FIXED |
+| R.15 | After the pivot to FedDP-Marginal (spec v1.5) the framework's generator is FedDP-Marginal and the CVAE is the baseline; the Phase 12 report generator and the Phase 13 demo were written for the CVAE, and their code took every DP entry as M1 | <a id="row-r15"></a>**Fixed (2026-11-26, found by the user in the demo; the user asked for a review of the whole project and approved fixing everything it found).** [full text below](#r15) | below | FIXED |
+| R.16 | The demo mixed two languages: its own interface (page names, headings, controls, help texts, the threat-model tables, the sidebar) was in Vietnamese, while every passage it quotes from the report (sections 9.0-9.10b, the limitations, the R6 table) is in English; the interactive page `recommend.html`, which demo page 3 points to, was in Vietnamese too | <a id="row-r16"></a>**Fixed (2026-11-26, the user asked for the demo in English only).** [full text below](#r16) | below | FIXED |
 
 #### R.1
 
@@ -1888,6 +2082,8 @@ history (commit `a4c4601` and earlier).
     two-pass analysis fills iRTT for SYN packets)
 
 **Evidence:** `data/normal_extract.py`, `results/reports/data_provenance.md` section 6, `tests/test_extraction_check.py`
+
+[back to the row in the table](#row-r1)
 
 #### R.2
 
@@ -1906,6 +2102,8 @@ history (commit `a4c4601` and earlier).
 **Evidence:** `configs/default.yaml`, `configs/label_map.yaml`, `configs/feature_decisions.yaml`, `results/reports/leakage_report.md`,
 `results/reports/g1_feature_review.md`, `results/manifests/split_manifest_*.json`
 
+[back to the row in the table](#row-r2)
+
 #### R.3
 
 **R2** (2026-10-15 18:27 → 10-16 00:53, script `artifacts/_round_r/r2.sh`, the same commands in the same order as the first study): `baseline`, `tune`
@@ -1921,6 +2119,8 @@ against 0.256): a 1-seed choice on a one-client proxy varies between the two run
 
 **Evidence:** `results/reports/g4_trial.md`, `configs/best_cvae.yaml`, `configs/best_cvae_dp.yaml`, `results/reports/m1_dp*.md`,
 `results/reports/m2_m3_secagg.md`
+
+[back to the row in the table](#row-r3)
 
 #### R.4
 
@@ -1943,6 +2143,8 @@ first study (`tune_dp_full.ANCHOR`, hard-coded): only a starting point for the s
 
 **Evidence:** `results/reports/scorecard.md`, `results/scorecard_baseline.json`, `configs/best_cvae_dp_full.yaml`, `results/fed_classifier.json`,
 `results/sensitivity.json`, `results/mia_model.json`
+
+[back to the row in the table](#row-r4)
 
 #### R.5
 
@@ -1972,6 +2174,8 @@ valid variants
 
 **Evidence:** `configs/best_marginal*.yaml`, `results/scorecard.json`, `results/recommend.json`, `src/ppfeddata/tune_marginal.py`
 
+[back to the row in the table](#row-r5)
+
 #### R.6
 
 **Rerun under the new rule, and stage 5** (10-16 21:06 → 22:58, `artifacts/_round_r/r4b_r5.sh`).
@@ -1995,6 +2199,8 @@ The report, the limitation "What was not compared" and section 9.9 now say feder
 
 **Evidence:** `results/privacy_units.json`, `results/robustness.json`, `results/sensitivity.json`, `results/fed_classifier.json`,
 `src/ppfeddata/fed_classifier.py`, `src/ppfeddata/sensitivity.py`, `tests/test_fed_classifier.py`
+
+[back to the row in the table](#row-r6)
 
 #### R.7
 
@@ -2035,6 +2241,8 @@ The report, the limitation "What was not compared" and section 9.9 now say feder
 **Evidence:** `results/fed_classifier.json` (blocks `distributed`, `compact`, `nonoise_comparison`), `artifacts/fed_distributed.log`,
 `artifacts/fed_distributed_pereps.log`, `src/ppfeddata/fed_distributed.py`, `tests/test_fed_distributed.py`
 
+[back to the row in the table](#row-r7)
+
 #### R.8
 
 **Documents after round R (approved by the user 2026-10-21; consistency check 2026-10-25).**
@@ -2066,6 +2274,8 @@ The report, the limitation "What was not compared" and section 9.9 now say feder
 **Evidence:** `docs/*.md`, `README.md`, `README.vi.md`, `src/ppfeddata/readme_gen.py`, `tests/test_demo.py`, `tests/test_docs.py`,
 `results/reports/dod_checklist.md`
 
+[back to the row in the table](#row-r8)
+
 #### R.9
 
 **Stale sentences after round R (found 2026-10-28 while explaining the data to the user, who asked for the fix at once).**
@@ -2084,6 +2294,8 @@ The report, the limitation "What was not compared" and section 9.9 now say feder
 **Evidence:** `src/ppfeddata/interpret_report.py`, `src/ppfeddata/aggregate.py`, `tests/test_fed_classifier.py` (1 new test, 1 extended),
 `results/reports/final_report.md`, `README.md`, `README.vi.md`
 
+[back to the row in the table](#row-r9)
+
 #### R.10
 
 **Incomplete limitation (found 2026-11-05 while explaining the tuning to the user, who asked for the fix at once).**
@@ -2098,6 +2310,8 @@ The report, the limitation "What was not compared" and section 9.9 now say feder
 - `aggregate` re-run: only this limitation changed in `final_report.md` and the two READMEs
 
 **Evidence:** `src/ppfeddata/limitations.py`, `tests/test_accept.py` (1 new test), `results/reports/final_report.md`, `README.md`, `README.vi.md`
+
+[back to the row in the table](#row-r10)
 
 #### R.11
 
@@ -2124,6 +2338,8 @@ Command `compare-published`: no generator is trained, no ledger row is written a
 `configs/published_results.yaml`, `results/compare_published.json`, `results/reports/compare_published.md`, `results/reports/final_report.md`,
 `tests/test_compare_published.py`
 
+[back to the row in the table](#row-r11)
+
 #### R.12
 
 **Section 9.14 added (2026-11-17, asked and approved by the user after the supervisor asked how the split affects generalisation).**
@@ -2145,6 +2361,8 @@ Command `compare-published`: no generator is trained, no ledger row is written a
 
 **Evidence:** `src/ppfeddata/split_check.py`, `src/ppfeddata/cli.py`, `src/ppfeddata/interpret_report.py`, `src/ppfeddata/aggregate.py`,
 `results/split_check.json`, `results/reports/split_check.md`, `results/reports/final_report.md`, `tests/test_split_check.py`
+
+[back to the row in the table](#row-r12)
 
 #### R.13
 
@@ -2179,6 +2397,8 @@ Command `compare-published`: no generator is trained, no ledger row is written a
 **Evidence:** `src/ppfeddata/interpret_report.py`, `src/ppfeddata/fl/mg_app.py`, `tests/test_marginal.py` (1 new test), `results/runs.csv` (not in
 git), `results/summary.csv`, `results/scorecard.json`, `results/privacy_units.json`, `results/reports/*.md`, `README.md`, `README.vi.md`
 
+[back to the row in the table](#row-r13)
+
 #### R.14
 
 **Fixed (2026-11-23, found in a review of the repository, the user asked for the fix).**
@@ -2196,6 +2416,8 @@ git), `results/summary.csv`, `results/scorecard.json`, `results/privacy_units.js
 
 **Evidence:** `src/ppfeddata/package.py`, `src/ppfeddata/readme_gen.py`, `requirements.txt`, `requirements-lock.txt`, `results/repro/`,
 `tests/test_demo.py` (3 new tests, 1 changed), `README.md`, `README.vi.md`
+
+[back to the row in the table](#row-r14)
 
 #### R.15
 
@@ -2236,6 +2458,8 @@ Found:
 `results/reports/dod_checklist.md` (350 test functions), `results/figures/` (3 figures), `tests/test_interpret.py` (2 new tests, 2 changed),
 `tests/test_demo.py` (1 new test, 3 changed), `README.md`, `README.vi.md`
 
+[back to the row in the table](#row-r15)
+
 #### R.16
 
 **Fixed (2026-11-26, the user asked for the demo in English only).**
@@ -2250,6 +2474,8 @@ Found:
 **Evidence:** `demo/app.py`, `demo/README.md`, `src/ppfeddata/recommend.py`, `results/reports/recommend.html`, `results/reports/dod_checklist.md` (351
 test functions), `tests/test_demo.py` (1 new test, 3 changed, the page names), `tests/test_recommend.py` (1 changed), `README.md`, `README.vi.md`, the
 spec (Phase 13, demo)
+
+[back to the row in the table](#row-r16)
 
 ## Phase 19 - Basis of every number of FedDP-Marginal and data used before the federated releases
 
@@ -2267,31 +2493,32 @@ neighbouring values).
 
 | # | Spec says | Actual / change | Evidence | Status |
 |---|---|---|---|---|
-| C.1 | Phase 4: the `Preprocessor` is fitted on train only; the thesis lists the normalisation statistics, the log(1+x) choices, the category lists and the mask of unused categories as public side information outside ε | **The two gaps, checked in the code and the data (2026-12-08).** [full text below](#c1) | below | RECORDED |
-| C.2 | (not in the spec) FedDP-Marginal settings chosen by the O3.1 grid, O3(b) and O3.3 on the real validation split with 3 seeds and three different rules (C.1 (6)); the decision rule R1 of spec v1.3 | **Rules of the experiment, decided before it runs (rewritten 2026-12-09 to the standard of 2026-12-08; replaces the first version of this row).** [full text below](#c2) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.3 | Quota table, split rules, ε ∈ {1, 5, 10}, δ = 10⁻⁵, K = 5 gateways, Dirichlet α = 0.5, `min_client_size` 500, every gateway honest | **Parameters of the question: swept or shown not to matter, never chosen (2026-12-09).** [full text below](#c3) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.4 | (not in the spec) `FINE` = 64; coarse bins and split ω from the O3.1 grid; structure options (`rare_limit` 5,000, `bins_rare`) from O3(b); pseudo-count, fusion and root from O3.3 | **Numbers of the generator (2026-12-09).** [full text below](#c4) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.5 | `eval.rf` 200 trees, `tune.rf_trees` 100, the other RF settings at the scikit-learn defaults; `tune.syn_per_class` 5,000; selection on the pooled real validation split | **Classifier, synthetic rows, federated selection and the arms (2026-12-09).** [full text below](#c5) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.6 | Phase 4: the `Preprocessor` fitted on train (C.1 (1)); `postprocess` clips to the raw min and max of train (C.1 (3)) | **Phase 0: an encoding without any statistic of the data (2026-12-09).** [full text below](#c6) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.7 | (not in the spec) C.2 to C.6 as first written (2026-12-09); C.6 (f) (iii) said that the second copy of a field exported twice is removed | **Implementation of C.2 to C.6, decided before the selection runs (2026-12-09).** [full text below](#c7) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.8 | C.5 (b): synthetic rows per class doubled until the out-of-bag error of the forest on the synthetic rows stops falling by more than one standard error; C.7 (k) searched them with the other forest settings | **Synthetic rows per class chosen on validation, as the other numbers of kind O (user decision, 2026-12-09).** [full text below](#c8) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.9 | C.8 (d), (h): the forest of a seed task fitted at once by scikit-learn, so its memory grows with the trees and the trees stop at the most that fit in the memory budget; C.5 (a), C.7 (k): the out-of-bag score as scikit-learn computes it | **Forests fitted in chunks of trees, and the out-of-bag score over the rows with a vote (user decision, 2026-12-09).** [full text below](#c9) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
-| C.10 | C.3 (a), C.7 (l): the grid of ε grows from 1 by doubling and by halving until every arm meets its stops, then 5, 10 and the midpoints; H4 to H6 (C.3 (f), C.4 (i)) at ε 1, 5 and 10 and at every point of the grid; the checks of C.4 (g), (h) at the point nearest ε 5 and at 1, 5 and 10 | **Scope cut to the point ε = 1 (user decision, 2026-12-10).** [full text below](#c10) | below | APPROVED |
-| C.11 | C.2 (d), (f): the stratified bootstrap of the rows kept as multiplicities [n, B] (uint8), drawn at once for each class, and the confusion matrices computed as one product with all B resamples converted to float32; C.10 (e): the bootstrap over whole streams expanded to one multiplicity per row | **Bootstrap resamples drawn and summed in blocks: the same numbers in bounded memory (2026-12-10).** [full text below](#c11) | below | FIXED |
-| C.12 | C.5 (g): once on test, the configuration each arm chose and its pick-the-best candidate | **The test runs use the settings as stored in the state, with 8 decimals (2026-12-10).** [full text below](#c12) | below | RECORDED |
-| C.13 | C.2 to C.10: the selection at ε = 1 as decided before it ran; C.4 (i): H3 and H7 judged per point | **Results at ε = 1 (2026-12-10).** [full text below](#c13) | below | RECORDED |
-| C.14 | R.11 (1): section 9.13 quotes the studies of a citation snapshot of 2026-11-09 that was not systematic: 3 studies read in full, 3 named without a score | **Published results from search C of the literature search (2026-12-13, approved by the user).** [full text below](#c14) | below | APPROVED |
-| C.15 | The report explains only in words why FedDP-Marginal keeps more of the rare classes than the CVAE with DP-SGD at the same epsilon; no number of the mechanism was given | **Noise against signal from what the runs recorded (2026-12-14, asked by the user).** [full text below](#c15) | below | APPROVED |
-| C.16 | 3.2, 6.2: the data files and the run ids carry the label mode so that 6 classes and 11 classes do not overwrite each other; the B3 report and its figures had one name for both modes | **The 11-class B3 run had overwritten the report and the partition figure of the main study (found 2026-12-16).** [full text below](#c16) | below | FIXED |
-| C.17 | 8.5: the one-client check (FedAvg with one client holding every row against the centralised B2, validation loss within 5 %); in round R it fails (C.16 (d)) and its cause had not been examined | **Why the one-client check fails in round R (examined 2026-12-16, asked by the user).** [full text below](#c17) | below | APPROVED |
-| C.18 | R.16: the demo is in English only; the commands of the study print a line only when a step ends, and the output of Flower goes to `fl.log` | **Live terminal demo in two languages (2026-12-18, asked by the user): a light way to see the framework work without running the study.** [full text below](#c18) | `demo/live_demo.py`, `tests/test_live_demo.py`, `demo/README.md` | APPROVED |
-| C.19 | R.16, C.18: the results can be seen as fixed figures, in the Streamlit demo or in a terminal, all of which need an installation; `results/reports/recommend.html` is the only interactive page and shows only the configuration guide | **Interactive page of the study in one HTML file (2026-12-21, asked by the user): the framework animated and the results as charts, for a reader of the repository who installs nothing.** [full text below](#c19) | below | APPROVED |
-| C.20 | R.16, C.19: the Streamlit demo has the default look of Streamlit, unlike the interactive page | **The demo looks like the interactive page (2026-12-21, asked by the user).** [full text below](#c20) | below | APPROVED |
-| C.21 | C.19: both READMEs are close to 500 lines, and a reader has to scroll past every section to reach one | **The long look-up sections of the READMEs fold (2026-12-22, asked by the user).** [full text below](#c21) | `README.md`, `README.vi.md`, `tests/test_docs.py` | APPROVED |
-| C.22 | C.2 to C.9, C.19, R.14: a check of the whole repository (2026-12-22) found texts that no longer matched the code or the state of the study | **Texts brought in line with the code (2026-12-22, asked by the user).** [full text below](#c22) | below | FIXED |
-| C.23 | C.21: the tables of both READMEs broke short labels, headings and commands over several lines in the width GitHub gives them | **Tables that break at sensible places (2026-12-22, asked by the user).** [full text below](#c23) | below | FIXED |
-| C.24 | C.23: the tables of `final_report.md` and `recommend.md` broke a value such as 0.964 ± 0.000 over two or three lines, and the widest one had 17 columns | **Report tables with whole values (2026-12-22, asked by the user).** [full text below](#c24) | below | FIXED |
-| C.25 | (not in the spec) Reports, READMEs, the spec and this log had paragraphs, list items and table cells of up to 13,800 characters in one block | **Documents and reports laid out for reading (2026-12-22, asked by the user).** [full text below](#c25) | below | FIXED |
+| C.1 | Phase 4: the `Preprocessor` is fitted on train only; the thesis lists the normalisation statistics, the log(1+x) choices, the category lists and the mask of unused categories as public side information outside ε | <a id="row-c1"></a>**The two gaps, checked in the code and the data (2026-12-08).** [full text below](#c1) | below | RECORDED |
+| C.2 | (not in the spec) FedDP-Marginal settings chosen by the O3.1 grid, O3(b) and O3.3 on the real validation split with 3 seeds and three different rules (C.1 (6)); the decision rule R1 of spec v1.3 | <a id="row-c2"></a>**Rules of the experiment, decided before it runs (rewritten 2026-12-09 to the standard of 2026-12-08; replaces the first version of this row).** [full text below](#c2) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.3 | Quota table, split rules, ε ∈ {1, 5, 10}, δ = 10⁻⁵, K = 5 gateways, Dirichlet α = 0.5, `min_client_size` 500, every gateway honest | <a id="row-c3"></a>**Parameters of the question: swept or shown not to matter, never chosen (2026-12-09).** [full text below](#c3) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.4 | (not in the spec) `FINE` = 64; coarse bins and split ω from the O3.1 grid; structure options (`rare_limit` 5,000, `bins_rare`) from O3(b); pseudo-count, fusion and root from O3.3 | <a id="row-c4"></a>**Numbers of the generator (2026-12-09).** [full text below](#c4) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.5 | `eval.rf` 200 trees, `tune.rf_trees` 100, the other RF settings at the scikit-learn defaults; `tune.syn_per_class` 5,000; selection on the pooled real validation split | <a id="row-c5"></a>**Classifier, synthetic rows, federated selection and the arms (2026-12-09).** [full text below](#c5) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.6 | Phase 4: the `Preprocessor` fitted on train (C.1 (1)); `postprocess` clips to the raw min and max of train (C.1 (3)) | <a id="row-c6"></a>**Phase 0: an encoding without any statistic of the data (2026-12-09).** [full text below](#c6) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.7 | (not in the spec) C.2 to C.6 as first written (2026-12-09); C.6 (f) (iii) said that the second copy of a field exported twice is removed | <a id="row-c7"></a>**Implementation of C.2 to C.6, decided before the selection runs (2026-12-09).** [full text below](#c7) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.8 | C.5 (b): synthetic rows per class doubled until the out-of-bag error of the forest on the synthetic rows stops falling by more than one standard error; C.7 (k) searched them with the other forest settings | <a id="row-c8"></a>**Synthetic rows per class chosen on validation, as the other numbers of kind O (user decision, 2026-12-09).** [full text below](#c8) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.9 | C.8 (d), (h): the forest of a seed task fitted at once by scikit-learn, so its memory grows with the trees and the trees stop at the most that fit in the memory budget; C.5 (a), C.7 (k): the out-of-bag score as scikit-learn computes it | <a id="row-c9"></a>**Forests fitted in chunks of trees, and the out-of-bag score over the rows with a vote (user decision, 2026-12-09).** [full text below](#c9) | below | DECIDED; run at ε = 1 (C.13), the rest not run (C.10 (c)) |
+| C.10 | C.3 (a), C.7 (l): the grid of ε grows from 1 by doubling and by halving until every arm meets its stops, then 5, 10 and the midpoints; H4 to H6 (C.3 (f), C.4 (i)) at ε 1, 5 and 10 and at every point of the grid; the checks of C.4 (g), (h) at the point nearest ε 5 and at 1, 5 and 10 | <a id="row-c10"></a>**Scope cut to the point ε = 1 (user decision, 2026-12-10).** [full text below](#c10) | below | APPROVED |
+| C.11 | C.2 (d), (f): the stratified bootstrap of the rows kept as multiplicities [n, B] (uint8), drawn at once for each class, and the confusion matrices computed as one product with all B resamples converted to float32; C.10 (e): the bootstrap over whole streams expanded to one multiplicity per row | <a id="row-c11"></a>**Bootstrap resamples drawn and summed in blocks: the same numbers in bounded memory (2026-12-10).** [full text below](#c11) | below | FIXED |
+| C.12 | C.5 (g): once on test, the configuration each arm chose and its pick-the-best candidate | <a id="row-c12"></a>**The test runs use the settings as stored in the state, with 8 decimals (2026-12-10).** [full text below](#c12) | below | RECORDED |
+| C.13 | C.2 to C.10: the selection at ε = 1 as decided before it ran; C.4 (i): H3 and H7 judged per point | <a id="row-c13"></a>**Results at ε = 1 (2026-12-10).** [full text below](#c13) | below | RECORDED |
+| C.14 | R.11 (1): section 9.13 quotes the studies of a citation snapshot of 2026-11-09 that was not systematic: 3 studies read in full, 3 named without a score | <a id="row-c14"></a>**Published results from search C of the literature search (2026-12-13, approved by the user).** [full text below](#c14) | below | APPROVED |
+| C.15 | The report explains only in words why FedDP-Marginal keeps more of the rare classes than the CVAE with DP-SGD at the same epsilon; no number of the mechanism was given | <a id="row-c15"></a>**Noise against signal from what the runs recorded (2026-12-14, asked by the user).** [full text below](#c15) | below | APPROVED |
+| C.16 | 3.2, 6.2: the data files and the run ids carry the label mode so that 6 classes and 11 classes do not overwrite each other; the B3 report and its figures had one name for both modes | <a id="row-c16"></a>**The 11-class B3 run had overwritten the report and the partition figure of the main study (found 2026-12-16).** [full text below](#c16) | below | FIXED |
+| C.17 | 8.5: the one-client check (FedAvg with one client holding every row against the centralised B2, validation loss within 5 %); in round R it fails (C.16 (d)) and its cause had not been examined | <a id="row-c17"></a>**Why the one-client check fails in round R (examined 2026-12-16, asked by the user).** [full text below](#c17) | below | APPROVED |
+| C.18 | R.16: the demo is in English only; the commands of the study print a line only when a step ends, and the output of Flower goes to `fl.log` | <a id="row-c18"></a>**Live terminal demo in two languages (2026-12-18, asked by the user): a light way to see the framework work without running the study.** [full text below](#c18) | `demo/live_demo.py`, `tests/test_live_demo.py`, `demo/README.md` | APPROVED |
+| C.19 | R.16, C.18: the results can be seen as fixed figures, in the Streamlit demo or in a terminal, all of which need an installation; `results/reports/recommend.html` is the only interactive page and shows only the configuration guide | <a id="row-c19"></a>**Interactive page of the study in one HTML file (2026-12-21, asked by the user): the framework animated and the results as charts, for a reader of the repository who installs nothing.** [full text below](#c19) | below | APPROVED |
+| C.20 | R.16, C.19: the Streamlit demo has the default look of Streamlit, unlike the interactive page | <a id="row-c20"></a>**The demo looks like the interactive page (2026-12-21, asked by the user).** [full text below](#c20) | below | APPROVED |
+| C.21 | C.19: both READMEs are close to 500 lines, and a reader has to scroll past every section to reach one | <a id="row-c21"></a>**The long look-up sections of the READMEs fold (2026-12-22, asked by the user).** [full text below](#c21) | `README.md`, `README.vi.md`, `tests/test_docs.py` | APPROVED |
+| C.22 | C.2 to C.9, C.19, R.14: a check of the whole repository (2026-12-22) found texts that no longer matched the code or the state of the study | <a id="row-c22"></a>**Texts brought in line with the code (2026-12-22, asked by the user).** [full text below](#c22) | below | FIXED |
+| C.23 | C.21: the tables of both READMEs broke short labels, headings and commands over several lines in the width GitHub gives them | <a id="row-c23"></a>**Tables that break at sensible places (2026-12-22, asked by the user).** [full text below](#c23) | below | FIXED |
+| C.24 | C.23: the tables of `final_report.md` and `recommend.md` broke a value such as 0.964 ± 0.000 over two or three lines, and the widest one had 17 columns | <a id="row-c24"></a>**Report tables with whole values (2026-12-22, asked by the user).** [full text below](#c24) | below | FIXED |
+| C.25 | (not in the spec) Reports, READMEs, the spec and this log had paragraphs, list items and table cells of up to 13,800 characters in one block | <a id="row-c25"></a>**Documents and reports laid out for reading (2026-12-22, asked by the user).** [full text below](#c25) | below | FIXED |
+| C.26 | (not in the spec) A link led from a row of this log to its full text (C.25), but none led back | **Every full text ends with a link back to its row (2026-12-22, asked by the user).** The other documents get none: their few links inside a page lead on to a section, not away from a table | both logs, `tests/test_docs.py` | FIXED |
 
 #### C.1
 
@@ -2336,6 +2563,8 @@ neighbouring values).
 
 **Evidence:** `data/preprocess.py`, `results/manifests/feature_schema_6class.json`, `models/marginal.py`, `models/generate.py`, `tune_marginal.py`,
 `configs/feature_decisions.yaml`, `configs/best_marginal.yaml`, `configs/best_marginal_bn.yaml`, `configs/best_marginal_refine.yaml`, git log
+
+[back to the row in the table](#row-c1)
 
 #### C.2
 
@@ -2382,6 +2611,8 @@ neighbouring values).
 
 **Evidence:** `tune_marginal.py` (`search`, `search_bn`, `search_refine`), `configs/best_marginal.yaml`, `configs/best_marginal_bn.yaml`,
 `configs/best_marginal_refine.yaml`, spec v1.3 (R1)
+
+[back to the row in the table](#row-c2)
 
 #### C.3
 
@@ -2439,6 +2670,8 @@ neighbouring values).
 
 **Evidence:** `models/marginal.py` (`noise_scales`, `eps_honest_curve`), `fl/mg_app.py`, `configs/default.yaml` (`secagg`), `results/runs.csv`
 (`sa_max_abs_diff`), `results/summary.csv`, `results/reports/split_check.md`
+
+[back to the row in the table](#row-c3)
 
 #### C.4
 
@@ -2498,6 +2731,8 @@ neighbouring values).
 
 **Evidence:** `models/marginal.py`, `models/marginal_bn.py`, `tune_marginal.py`, `configs/best_marginal.yaml`
 
+[back to the row in the table](#row-c4)
+
 #### C.5
 
 **Classifier, synthetic rows, federated selection and the arms (2026-12-09).**
@@ -2535,6 +2770,8 @@ neighbouring values).
   (paired bootstrap, seed standard deviation)
 
 **Evidence:** `eval/utility.py` (`make_classifier`), `configs/default.yaml` (`eval`, `tune`), `tune_marginal.py`
+
+[back to the row in the table](#row-c5)
 
 #### C.6
 
@@ -2607,6 +2844,8 @@ neighbouring values).
 
 **Evidence:** `data/preprocess.py`, `models/generate.py`, `results/manifests/feature_schema_6class.json`, `configs/feature_decisions.yaml`,
 `tools/extract_normal_pcap.py` (read only), the 362 capture files (read only)
+
+[back to the row in the table](#row-c6)
 
 #### C.7
 
@@ -2741,6 +2980,8 @@ neighbouring values).
 **Evidence:** `mg_select.py`, `data/phase0.py`, `models/marginal.py` (named constants, `class_totals`, `fit_codes` with `scales` and `fine_tables`),
 `models/marginal_bn.py`, `cli.py` (`mg-select`), `tests/test_phase0.py`, `tests/test_mg_select.py`
 
+[back to the row in the table](#row-c7)
+
 #### C.8
 
 **Synthetic rows per class chosen on validation, as the other numbers of kind O (user decision, 2026-12-09).**
@@ -2821,6 +3062,8 @@ neighbouring values).
 `calibrate_mu`, `Runner.task_bytes`, `fits_budget`, `jobs_for`, `jobs_wait`, `max_rows`, `_end_idle_workers`), `cli.py` (`mg-select`),
 `tests/test_mg_select.py`
 
+[back to the row in the table](#row-c8)
+
 #### C.9
 
 **Forests fitted in chunks of trees, and the out-of-bag score over the rows with a vote (user decision, 2026-12-09).**
@@ -2884,6 +3127,8 @@ neighbouring values).
 **Evidence:** `mg_select.py` (`chunked_forest`, `_seed_task`, `_oob`, `FOREST_VERSION`, `Runner._bytes`, `chunk_trees`, `var_bytes`, `fits_budget`,
 `max_rows`, `tune_rf`), `cli.py` (`mg-select`), `tests/test_mg_select.py`
 
+[back to the row in the table](#row-c9)
+
 #### C.10
 
 **Scope cut to the point ε = 1 (user decision, 2026-12-10).**
@@ -2914,6 +3159,8 @@ neighbouring values).
 **Evidence:** `mg_select.py` (`points_run`, `run_test`, `StreamBoot`, `compare`, `report`, `report_md`, the stream of every row in the data), `cli.py`
 (`mg-select`), `tests/test_mg_select.py`
 
+[back to the row in the table](#row-c10)
+
 #### C.11
 
 **Bootstrap resamples drawn and summed in blocks: the same numbers in bounded memory (2026-12-10).**
@@ -2939,6 +3186,8 @@ neighbouring values).
   - The selection, the stops and every number already in the state are unchanged.
 
 **Evidence:** `mg_select.py` (`BOOT_BYTES`, `Boot`, `StreamBoot`, `Runner.FB`, `_with_streams`), `tests/test_mg_select.py`
+
+[back to the row in the table](#row-c11)
 
 #### C.12
 
@@ -2968,6 +3217,8 @@ neighbouring values).
   would store the settings without rounding, so that the version tested is the version chosen.
 
 **Evidence:** `mg_select.py` (`save_state`, `_gen_of`, `run_test`, `report`), `interpret.py` (`to_jsonable`)
+
+[back to the row in the table](#row-c12)
 
 #### C.13
 
@@ -3014,6 +3265,8 @@ neighbouring values).
 
 **Evidence:** `results/mg_select.json`, `results/reports/mg_select.md`, `results/figures/mg_select_bins.png`
 
+[back to the row in the table](#row-c13)
+
 #### C.14
 
 **Published results from search C of the literature search (2026-12-13, approved by the user).**
@@ -3035,6 +3288,8 @@ neighbouring values).
 **Evidence:** `configs/published_results.yaml`, `src/ppfeddata/compare_published.py`, `tests/test_compare_published.py`,
 `results/compare_published.json`, `results/reports/compare_published.md`, `results/reports/final_report.md`
 
+[back to the row in the table](#row-c14)
+
 #### C.15
 
 **Noise against signal from what the runs recorded (2026-12-14, asked by the user).**
@@ -3055,6 +3310,8 @@ neighbouring values).
   of M3o-t28 is not modelled. The numbers give the scale of the two noises; they do not test the cause separately
 
 **Evidence:** `src/ppfeddata/noise_signal.py`, `tests/test_noise_signal.py`, `results/noise_signal.json`, `results/reports/noise_signal.md`
+
+[back to the row in the table](#row-c15)
 
 #### C.16
 
@@ -3087,6 +3344,8 @@ neighbouring values).
 **Evidence:** `src/ppfeddata/fl/b3.py`, `src/ppfeddata/cli.py`, `tests/test_fl.py`, `results/reports/b3_fl.md`, `results/reports/b3_fl_11class.md`,
 `results/figures/partition_alpha0.5_seed0.png`, `results/figures/partition_alpha0.5_seed0_11class.png`, `artifacts/b3_sanity_6class.json`
 
+[back to the row in the table](#row-c16)
+
 #### C.17
 
 **Why the one-client check fails in round R (examined 2026-12-16, asked by the user).**
@@ -3116,6 +3375,8 @@ neighbouring values).
 **Evidence:** `src/ppfeddata/fl/k1_check.py`, `src/ppfeddata/fl/b3.py`, `src/ppfeddata/cli.py`, `tests/test_k1_check.py`, `results/b3_k1_check.json`,
 `results/reports/b3_k1_check.md`, `results/reports/b3_fl.md`
 
+[back to the row in the table](#row-c17)
+
 #### C.18
 
 **Live terminal demo in two languages (2026-12-18, asked by the user): a light way to see the framework work without running the
@@ -3129,6 +3390,8 @@ study.**
 - (d) The Streamlit demo stays in English (R.16).
 - (e) `--wait N` goes on after N seconds instead of Enter. When a worker process of the simulation dies (seen once, in round 17 of M3), M3 continues
   from its last checkpoint and FedDP-Marginal runs its releases again, at most three attempts
+
+[back to the row in the table](#row-c18)
 
 #### C.19
 
@@ -3189,6 +3452,8 @@ the repository who installs nothing.**
 `src/ppfeddata/interpret_report.py`, `tests/test_explorer.py`, `results/explorer.json`, `docs/index.html`, `docs/.nojekyll`,
 `src/ppfeddata/explorer_svg.py`, `docs/how_it_works.svg`, `docs/how_it_works.vi.svg`
 
+[back to the row in the table](#row-c19)
+
 #### C.20
 
 **The demo looks like the interactive page (2026-12-21, asked by the user).**
@@ -3207,6 +3472,8 @@ the repository who installs nothing.**
 **Evidence:** `.streamlit/config.toml`, `.streamlit/README.md`, `.streamlit/page_1_data.png`, `.streamlit/page_3_recommendation.png`,
 `.streamlit/page_4_samples_dark.png`, `demo/app.py`, `demo/style.css`, `docs/logo.svg`, `tests/test_demo.py`
 
+[back to the row in the table](#row-c20)
+
 #### C.21
 
 **The long look-up sections of the READMEs fold (2026-12-22, asked by the user).**
@@ -3216,6 +3483,8 @@ the repository who installs nothing.**
 - What a reader must see stays open: the introduction, At a glance, Quick start, How it works, Results and Limitations, and the short sections at the
   end.
 - The headings stay Markdown headings, so the outline of GitHub, the links to a section, the generated blocks and `accept` work as before
+
+[back to the row in the table](#row-c21)
 
 #### C.22
 
@@ -3241,6 +3510,8 @@ the repository who installs nothing.**
 `AGENTS.md`, `literature_search/scripts/a_extract.py`, `literature_search/A_extraction.csv`, `src/ppfeddata/explorer_page.html`,
 `src/ppfeddata/acceptance.py`, `docs/index.html`, `results/explorer.json`, `results/reports/dod_checklist.md`
 
+[back to the row in the table](#row-c22)
+
 #### C.23
 
 **Tables that break at sensible places (2026-12-22, asked by the user).** Every table of the READMEs and of USAGE was rendered by GitHub's own
@@ -3256,6 +3527,8 @@ Markdown renderer and measured at the width of the page.
 
 **Evidence:** `src/ppfeddata/readme_gen.py`, `README.md`, `README.vi.md`, `docs/USAGE.md`, `docs/USAGE.vi.md`, `tests/test_demo.py`
 
+[back to the row in the table](#row-c23)
+
 #### C.24
 
 **Report tables with whole values (2026-12-22, asked by the user).**
@@ -3270,6 +3543,8 @@ Markdown renderer and measured at the width of the page.
 
 **Evidence:** `src/ppfeddata/eval/baselines.py`, `aggregate.py`, `interpret_report.py`, `recommend.py`, `sensitivity.py`,
 `results/reports/final_report.md`, `recommend.md`, `sensitivity.md`, `README.md`, `README.vi.md`, `tests/test_aggregate.py`
+
+[back to the row in the table](#row-c24)
 
 #### C.25
 
@@ -3290,3 +3565,5 @@ Markdown renderer and measured at the width of the page.
 
 **Evidence:** `src/ppfeddata/md_layout.py`, `src/ppfeddata/recommend.py`, `src/ppfeddata/readme_gen.py`, `src/ppfeddata/demo_lib.py`, every writer of
 a report, `results/reports/`, the documents in Markdown, `tests/test_md_layout.py`
+
+[back to the row in the table](#row-c25)
