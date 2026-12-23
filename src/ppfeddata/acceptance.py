@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ppfeddata import audit
 from ppfeddata import limitations as lim
 from ppfeddata.md_layout import save_report
 
@@ -61,7 +62,8 @@ def check_counts(manifest: dict[str, Any] | None, quota: dict[str, list[int]]) -
     return Item("D2", crit, "FAIL" if bad else "PASS", "; ".join(bad) if bad else f"{len(quota)} classes match; rows train/val/test = {total_got[0]:,} / {total_got[1]:,} / {total_got[2]:,}")
 
 
-def check_group_split(manifest: dict[str, Any] | None, group_ids: dict[str, np.ndarray] | None, test_sha_ok: bool | None, tuning_mentions_test: list[str]) -> Item:
+def check_group_split(manifest: dict[str, Any] | None, group_ids: dict[str, np.ndarray] | None, test_sha_ok: bool | None, tuning_mentions_test: list[str],
+                      stream_ids: dict[str, np.ndarray] | None = None) -> Item:
     crit = "No group appears in more than one split; the real test split is locked and not used for tuning"
     notes, status = [], "PASS"
     if group_ids:
@@ -80,7 +82,12 @@ def check_group_split(manifest: dict[str, Any] | None, group_ids: dict[str, np.n
         status = "FAIL" if shared else status
     else:
         return Item("D3", crit, "FAIL", "neither the processed data nor the split manifest was found")
-    if manifest is not None:
+    if stream_ids:                                                                                        # read from the rows, not from the record of the split itself
+        st = {s: set(map(str, v)) for s, v in stream_ids.items()}
+        n = sum(len(st[a] & st[b]) for i, a in enumerate(sorted(st)) for b in sorted(st)[i + 1:])
+        notes.append(f"TCP streams of the rows in more than one split: {n}")
+        status = "FAIL" if n else status
+    elif manifest is not None:
         multi = manifest.get("streams_in_multiple_splits")
         notes.append(f"TCP streams in more than one split: {len(multi) if multi is not None else 'not recorded'}")
         status = "FAIL" if multi else status
@@ -89,7 +96,7 @@ def check_group_split(manifest: dict[str, Any] | None, group_ids: dict[str, np.n
         status = "FAIL"
     elif test_sha_ok is None and status == "PASS":
         status = "PARTIAL"
-    notes.append("tune.py / tune_dp.py never read the test split" if not tuning_mentions_test else f"the test split is mentioned in {tuning_mentions_test}")
+    notes.append("the search code (tune*.py) never names the test split" if not tuning_mentions_test else f"the test split is mentioned in {tuning_mentions_test}")
     if tuning_mentions_test:
         status = "FAIL"
     return Item("D3", crit, status, "; ".join(notes))
@@ -232,6 +239,35 @@ def check_readme(texts: dict[str, str | None], cli_commands: set[str], clean_rec
                  + tried))
 
 
+def check_gates(g: dict[str, Any]) -> Item:
+    crit = "Every check of the phase reports passes, or its failure is examined in the deviation log"
+    if g["missing_reports"]:
+        return Item("D11", crit, "FAIL", f"no list of checks found in {g['missing_reports']}")
+    f = g["failed"]
+    open_ = [f"{x['report']}: {x['check']}" for x in f if not x["row"]]
+    return Item("D11", crit, "FAIL" if open_ else "PARTIAL" if f else "PASS",
+                f"{g['n_checks']} checks in {len(audit.GATE_REPORTS)} reports, {len(f)} failed" + (f"; not examined: {open_}" if open_ else "; each one is examined there (list below)" if f else ""))
+
+
+def check_noise(d: dict[str, Any]) -> Item:
+    crit = "Every client of FedDP-Marginal added the noise its epsilon needs"
+    if not d["runs"]:
+        return Item("D12", crit, "FAIL", "no FedDP-Marginal run with the vectors its clients sent on this machine")
+    st = [s for r in d["runs"] for s in r["stages"].values()]
+    ratios = [s["ratio"] for s in st if s["ratio"] is not None]
+    return Item("D12", crit, "FAIL" if d["bad"] else "PASS", f"runs whose noise is not the one their epsilon was computed with: {d['bad']}" if d["bad"] else
+                f"what the clients sent minus their true counts, counted again: {len(d['runs'])} runs, {sum(s['n'] for s in st):,} values, variance {min(ratios):.3f} to {max(ratios):.3f} times the expected one, "
+                f"largest deviation {max(s['z'] for s in st):.1f} standard errors (limit {audit.Z_LIMIT:g}); the variants simulated in one process (MGd, MGl, MGb) kept no vectors and are not measured")
+
+
+def check_choices(rows: list[dict[str, Any]], other: list[str]) -> Item:
+    crit = "Every recorded choice follows from its validation scores, and the main runs use it"
+    wrong = [r["search"] for r in rows if not r["same"]]
+    ok = bool(rows) and not wrong and not other
+    return Item("D13", crit, "PASS" if ok else "FAIL", f"{len(rows)} searches of `configs/best_*.yaml`: the rule applied again gives the recorded choice in {len(rows) - len(wrong)}"
+                + (f"; not in {wrong}" if wrong else "") + (f"; runs with other settings: {other}" if other else ""))
+
+
 # --------------------------------------------------------------------------------------------------
 def _sha(p: Path) -> str:
     h = hashlib.sha256()
@@ -256,18 +292,18 @@ def run_all(cfg: dict[str, Any], regenerate: bool = True, root: Path = ROOT) -> 
     R = json.loads((results / "interpretation.json").read_text(encoding="utf-8")) if (results / "interpretation.json").exists() else None
     quota = cfg["quota_11class"] if mode == "11class" else cfg["quota"]
 
-    gids = None
+    gids = sids = None
     pd_ = processed_dir(cfg)
     if all((pd_ / f"{s}.npz").exists() for s in ("train", "val", "test")):
-        gids = {s: np.load(pd_ / f"{s}.npz")["group_id"] for s in ("train", "val", "test")}
+        gids, sids = ({s: np.load(pd_ / f"{s}.npz")[c] for s in ("train", "val", "test")} for c in ("group_id", "stream_id"))
     interim = Path(cfg["paths"]["work_dir"]) / "interim" / mode / "test.parquet"
     sha_ok = (_sha(interim) == (man or {}).get("parquet_sha256", {}).get("test")) if interim.exists() and man else None
-    tun = [f for f in ("tune.py", "tune_dp.py") if re.search(r"""['"]test['"]""", (_read(root / "src" / "ppfeddata" / f) or ""))]
+    tun = [p.name for p in sorted((root / "src" / "ppfeddata").glob("tune*.py")) if re.search(r"""['"]test['"]""", p.read_text(encoding="utf-8"))]
 
     ledger = RunLedger(runs_csv_path(cfg))
     df = ledger.frame()
     done = {e.id: {s: all(ledger.done(run_id(n, s, mode)) for n in ledger_names(cfg, e)) for s in seeds} for e in load_matrix() if e.group == "matrix" and e.runnable}
-    dp = df[df["config"].astype(str).str.contains("-plain-") & df["dp_eps_max"].notna()] if len(df) and "dp_eps_max" in df else None
+    dp = df[df["config"].astype(str).str.contains("-plain-|^MG") & df["dp_eps_max"].notna()] if len(df) and "dp_eps_max" in df else None
     f5 = next((f for f in (R or {}).get("flags", []) if f.get("id") == "F5"), None)
     sec_json = Path(cfg["compute"]["artifacts_dir"]) / f"secagg_checks_{mode}.json"
     secagg = json.loads(sec_json.read_text(encoding="utf-8")) if sec_json.exists() else None
@@ -286,19 +322,24 @@ def run_all(cfg: dict[str, Any], regenerate: bool = True, root: Path = ROOT) -> 
     cli = set(build_parser()._subparsers._group_actions[0].choices)
     leak = Path(cfg.get("leakage", {}).get("report_path", results / "reports" / "leakage_report.md"))
 
-    return [check_phase_tests(root / "tests"), check_counts(man, quota), check_group_split(man, gids, sha_ok, tun), check_leakage_report(_read(leak), cfg),
+    return [check_phase_tests(root / "tests"), check_counts(man, quota), check_group_split(man, gids, sha_ok, tun, sids), check_leakage_report(_read(leak), cfg),
             check_seeds(done, seeds), check_epsilon(dp, f5), check_secagg(secagg), check_positive_control(R),
             check_report(report_text, regenerated, (R or {}).get("meta", {}).get("integrity_max_abs_diff_vs_ledger")),
-            check_compute_budget(_read(results / "reports" / "compute_budget.md")), check_limitations(items, report_text, readme, lim.SPEC_LIST), check_readme(readmes, cli, _read(results / "reports" / "clean_install.md"))]
+            check_compute_budget(_read(results / "reports" / "compute_budget.md")), check_limitations(items, report_text, readme, lim.SPEC_LIST), check_readme(readmes, cli, _read(results / "reports" / "clean_install.md")),
+            check_gates(audit.gate_checks(results / "reports")), check_noise(audit.check_noise(cfg)),
+            check_choices(audit.replay_choices(root / "configs"), audit.runs_with_other_settings(cfg, root / "configs"))]
 
 
-def render(items: list[Item], cfg: dict[str, Any]) -> str:
+def render(items: list[Item], cfg: dict[str, Any], failed: list[dict[str, Any]] = ()) -> str:
     n = {s: sum(i.status == s for i in items) for s in ("PASS", "PARTIAL", "MANUAL", "FAIL")}
     L = ["# Definition of Done (spec, final checklist)", "",
          f"Generated by `ppfeddata accept` for label mode {cfg['label_mode']}, seeds {cfg['seeds']}. Each row is decided from the files of the repository; the evidence is what was found. "
          f"**{n['PASS']} PASS, {n['PARTIAL']} PARTIAL, {n['MANUAL']} MANUAL, {n['FAIL']} FAIL.** PARTIAL = met except for what the row says; FAIL = not met (a missing file is a FAIL, never a pass).", "",
          "| # | criterion | status | evidence |", "|---|---|---|---|"]
     L += [f"| {i.id} | {i.criterion.replace('|', '/')} | **{i.status}** | {i.evidence.replace('|', '/')} |" for i in items]
+    if failed:
+        L += ["", "## Failed checks of the phase reports (D11)", "", "A failed check stays failed: its threshold is not changed afterwards. Read these before trusting the PASS rows above.", ""]
+        L += [f"- `{f['report']}`, {f['check']}: {f['note']}" + (f" (SPEC_DEVIATIONS {f['row']})." if f["row"] else ".") for f in failed]
     L += ["", "`python -m pytest -q` is not run by this command (it takes about 15 minutes): run it and read its summary line; D1 only checks that every phase has test files."]
     return "\n".join(L) + "\n"
 
@@ -307,5 +348,5 @@ def write_report(cfg: dict[str, Any], regenerate: bool = True, out: str | Path |
     items = run_all(cfg, regenerate, root)
     p = Path(out) if out else Path(cfg["compute"]["runs_csv"]).parent / "reports" / "dod_checklist.md"
     p.parent.mkdir(parents=True, exist_ok=True)
-    save_report(p, render(items, cfg))
+    save_report(p, render(items, cfg, audit.gate_checks(Path(cfg["compute"]["runs_csv"]).parent / "reports")["failed"]))
     return p, items

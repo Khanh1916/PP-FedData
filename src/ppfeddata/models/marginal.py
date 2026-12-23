@@ -418,10 +418,6 @@ def mi_matrix(pt: Sequence[np.ndarray], A: int) -> np.ndarray:
     return W
 
 
-def tree_from_pairs(pt: Sequence[np.ndarray], A: int) -> list[tuple[int, int]]:
-    return max_spanning_tree(mi_matrix(pt, A))
-
-
 def fit(X: np.ndarray, y: np.ndarray, parts: Sequence[np.ndarray], schema: dict[str, Any], eps: float | None, delta: float, bins: int = 8,
         split: Sequence[float] = SPLIT, noise_share: float | None = None, seed: int = 0, mechanism: str = "gaussian", rows: int = 1,
         honest_t: int | None = None) -> MarginalModel:

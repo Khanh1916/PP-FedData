@@ -23,7 +23,6 @@ from ppfeddata.eval.runs import artifacts_dir, run_id
 
 MAX_PER_CLASS = 50_000
 VARIANTS = {"plain": "plain decoder", "residual": "plain decoder + per-class residual noise"}
-ALL_CLASSES = "ALL"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -89,12 +88,6 @@ def available_generators(cfg: dict[str, Any]) -> list[tuple[Generator, list[int]
 def framework_first(avail: list[tuple[Generator, list[int]]]) -> list[tuple[Generator, list[int]]]:
     """The generators with a model, FedDP-Marginal (the framework's generator) before the CVAE baselines, each group in the order of `generators`."""
     return [x for x in avail if x[0].kind == "mg"] + [x for x in avail if x[0].kind != "mg"]
-
-
-def synthetic_path(cfg: dict[str, Any], g: Generator, seed: int, variant: str) -> Path:
-    """The synthetic set the evaluation saved for this model: `<run>[-plain]_<seed>/synthetic.npz` (B2 has no separate plain run)."""
-    name = g.run_name + ("-plain" if variant == "plain" and g.kind not in ("b2", "mg") else "")
-    return artifacts_dir(cfg) / run_id(name, int(seed), cfg["label_mode"]) / "synthetic.npz"
 
 
 # --------------------------------------------------------------------------------------------------

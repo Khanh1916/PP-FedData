@@ -113,7 +113,7 @@ flowchart TB
 | Đánh giá | từ Phase 6 | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | dữ liệu sinh, val / test thật | `results/runs.csv`, `artifacts/<run_id>/preds/` |
 | Điều phối thí nghiệm | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | các lần chạy, `configs/best_*.yaml` |
 | Phân tích | Phase 11-12, O0, O4, R | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py`, `compare_published.py` | sổ chạy, dự đoán, kết quả JSON, kết quả đã công bố của các nghiên cứu tìm được qua lượt tìm C (`configs/published_results.yaml`) | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
-| Bàn giao | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `explorer.py`, `acceptance.py`, `package.py` | mọi thứ trong `results/` | khối README, demo, `docs/index.html`, `dod_checklist.md`, `results/repro/` |
+| Bàn giao | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `explorer.py`, `acceptance.py`, `audit.py`, `package.py` | mọi thứ trong `results/` | khối README, demo, `docs/index.html`, `dod_checklist.md`, `results/repro/` |
 
 ## 4. Dữ liệu
 
@@ -179,7 +179,8 @@ flowchart LR
   - `aggregate` kết thúc bằng bước này: nếu mã băm của các file chạy và điểm số đứng sau trang đã đổi, trang được dựng lại.
   - `explorer_svg.py` vẽ hai hình của README (`docs/how_it_works.svg`, `docs/pipeline.svg`, và `.vi.svg`) từ cùng JSON, cùng lúc
     đó.
-- **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`); `package.py` ghi
+- **Nghiệm thu và tái lập:** `acceptance.py` đối chiếu danh mục nghiệm thu của spec với các tệp (`dod_checklist.md`), cùng `audit.py` cho các kiểm
+  tra phase không đạt, nhiễu client đã gửi và các lựa chọn đã ghi (C.29); `package.py` ghi
   `results/repro/` (pip freeze, cấu hình, môi trường, SHA-256 của kết quả).
 
 ## 7. Cấu hình
@@ -221,7 +222,7 @@ src/ppfeddata/
   aggregate.py, interpret.py, interpret_report.py, limitations.py   kết quả -> báo cáo
   scorecard.py, recommend.py            bảng điểm và hướng dẫn theo yêu cầu
   md_layout.py           cách trình bày mọi báo cáo tự sinh (đoạn ngắn, gạch đầu dòng, giá trị trong bảng không gãy)
-  readme_gen.py, demo_lib.py, acceptance.py, package.py             bàn giao
+  readme_gen.py, demo_lib.py, acceptance.py, audit.py, package.py   bàn giao
   explorer.py, explorer_page.html       trang tương tác docs/index.html, dựng từ các lần chạy đã ghi (C.19)
   explorer_svg.py                       hai hình của README, từ cùng dữ liệu (C.19)
 ```

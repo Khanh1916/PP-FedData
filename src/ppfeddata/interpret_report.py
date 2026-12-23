@@ -568,9 +568,34 @@ def _flags(R: dict[str, Any]) -> list[str]:
               "", _table(rows), ""]
         for n in f["notes"]:
             L += [n, ""]
-    else:
+    elif not (ev.get("marginal") or {}).get("runs"):
         L += [f"**{f['id']}** {f['status']}.", ""]
-    return L
+    return L + _f5_marginal(f["id"], ev.get("marginal") or {})
+
+
+def _f5_marginal(fid: str, m: dict[str, Any]) -> list[str]:
+    """F5 for FedDP-Marginal: the reported epsilon against the exact one, per mechanism and target."""
+    if not m.get("runs"):
+        return []
+    by: dict[Any, list[dict[str, Any]]] = {}
+    for r in m["runs"]:
+        by.setdefault((r["mechanism"], r["target"]), []).append(r)
+
+    def span(v: list[dict[str, Any]], key: str, fmt: str, scale: float = 1.0) -> str:
+        ends = [format(f(x[key] for x in v) * scale, fmt) for f in (min, max)]
+        return ends[0] if ends[0] == ends[1] else " to ".join(ends)
+    rows = [{"noise": mech.capitalize(), "target epsilon": f"{t:g}", "DP runs": len(v), "reported": span(v, "reported", ".4f"), "exact": span(v, "exact", ".4f"),
+             "exact against reported (%)": span(v, "rel_diff", "+.1f", 100).replace("-0.0", "0.0")} for (mech, t), v in sorted(by.items())]
+    n_cal = sum(r["source"] == "calibrated" for r in m["runs"])
+    gauss = any(r["mechanism"] == "gaussian" for r in m["runs"])
+    text = (f"**{fid} for FedDP-Marginal.** Its runs have no training steps, so the check above does not cover them. Here epsilon is computed from the exact distribution of the noise, not from the bound the runs "
+            f"are calibrated with, for the reported epsilon and for the one with only some clients honest ({m['n_runs']} runs, {m['n_epsilons']} epsilons). The reported value is an upper bound, so only an exact value above it "
+            f"is an error: {'none is' if not m['n_above'] else str(m['n_above']) + ' runs are'} (limit {m['above_tol']:.1%}).")
+    tail = ("An exact value below the reported one means that the runs carry more noise than their epsilon needs. "
+            + ("The gap is larger for the Gaussian variants, because their accounting uses the looser zCDP conversion (limitation \"Accounting choices\"). " if gauss else "")
+            + (f"{n_cal} runs were simulated in one process and kept no noise scale: theirs is calibrated again from the target epsilon, so for them the check covers the accounting only. " if n_cal else "")
+            + "That the clients really added this noise is measured by `accept` (row D12 of `dod_checklist.md`).")
+    return [text, "", _table(rows), "", tail, ""]
 
 
 WORD_VS = {"better": "above", "worse": "below", "none": "not different from (inside the noise)"}

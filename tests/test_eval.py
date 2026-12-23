@@ -11,7 +11,7 @@ pytest.importorskip("imblearn")
 from ppfeddata.eval.baselines import BASELINES, check_fit_on_train, run_baselines, write_g3_report  # noqa: E402
 from ppfeddata.eval.fidelity import (c2st_auc, correlation_distance, fidelity_report, js_discrete,  # noqa: E402
                                      wasserstein_numeric)
-from ppfeddata.eval.overhead import RoundMeter, Timer, bytes_per_round, model_bytes, overhead_ratio  # noqa: E402
+from ppfeddata.eval.overhead import Timer, bytes_per_round, peak_rss_gb  # noqa: E402
 from ppfeddata.eval.privacy import (dcr, dcr_ratio, duplicate_rate, mia_auc, positive_control,  # noqa: E402
                                     privacy_report)
 from ppfeddata.eval.runs import RunLedger, load_predictions, run_id  # noqa: E402
@@ -270,21 +270,14 @@ class TestPrivacy:
 
 
 class TestOverhead:
-    def test_timer_and_meter(self):
+    def test_timer_and_peak_memory(self):
         with Timer() as t:
             sum(range(10000))
         assert t.seconds >= 0
-        m = RoundMeter()
-        for s in (1.0, 3.0):
-            m.record(s)
-        sm = m.summary()
-        assert sm["rounds"] == 2 and sm["mean_round_s"] == 2.0 and sm["total_s"] == 4.0 and sm["peak_rss_gb"] > 0
+        assert peak_rss_gb() > 0
 
     def test_bytes(self):
-        sizes = model_bytes([np.zeros((10, 10), np.float32), np.zeros(5, np.float32)])
-        assert sizes == 420
-        assert bytes_per_round(sizes, 5) == 420 * 5 * 2 and bytes_per_round(sizes, 5, 2.0) == 420 * 5 * 4
-        assert overhead_ratio(6.0, 2.0) == 3.0 and overhead_ratio(1.0, 0.0) == float("inf")
+        assert bytes_per_round(420, 5) == 420 * 5 * 2 and bytes_per_round(420, 5, 2.0) == 420 * 5 * 4
 
 
 class TestLedger:

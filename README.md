@@ -425,6 +425,7 @@ Every command runs from the root of the repository. Every long process writes ch
 | 13 | demo<br>`python -m ppfeddata.cli demo` | |
 | 13 | reproducibility bundle<br>`python -m ppfeddata.cli package` | `results/repro/`<br>`feature_schema_<mode>.json` in `results/manifests/`<br>`requirements-lock.txt` |
 | 13 | acceptance: check every item of the Definition of Done against the files<br>`python -m ppfeddata.cli accept` | `results/reports/dod_checklist.md` |
+| 13 | origin of a number: the files, places and commands behind a value of the text<br>`python -m ppfeddata.cli trace 0.425 --grep MGr-eps5 TSTR-rf` | printed |
 | 13+ | the IDS classifier itself trained by FedAvg on the same clients (the alternative to the CVAE route); run `aggregate` after it (with `--protected`: tune it and add SecAgg numerics and DP at each client; with `--distributed`: DP with the noise split over the clients)<br>`python -m ppfeddata.cli fed-baseline`<br>then `python -m ppfeddata.cli fed-baseline --protected`<br>and `python -m ppfeddata.cli fed-baseline --distributed` | `results/fed_classifier.json` |
 | 13+ | extensions A4 (other test groups) and A5 (cap on packets per stream): re-run Phase 3-4, B0, B3 (and M1-eps5) in separate worlds<br>`python -m ppfeddata.cli sensitivity` | `results/sensitivity.json`<br>`results/reports/sensitivity.md` |
 | 13+ | membership inference with access to the released model, with positive controls (B3 and M1 on random halves of the train pool; hours of CPU)<br>`python -m ppfeddata.cli mia` | `results/mia_model.json` |
@@ -547,7 +548,7 @@ The cost of one epoch (plain and DP-SGD) and the extrapolation: `results/reports
 The full list, shared with the final report (section 10) and page 5 of the demo:
 
 <!-- BEGIN GENERATED: limitations -->
-<details><summary>27 limitations (the list of section 10 of the final report and of page 5 of the demo)</summary>
+<details><summary>28 limitations (the list of section 10 of the final report and of page 5 of the demo)</summary>
 
 - **Packet-level data, record-level epsilon.**
   - The data are packet-level and epsilon is per record (one packet).
@@ -563,7 +564,9 @@ The full list, shared with the final report (section 10) and page 5 of the demo:
   - The hyper-parameters of the CVAE (and of the DP variant) were tuned on real, non-private validation data, and so were those of FedDP-Marginal (coarse bins and the split of epsilon: 12 candidates per epsilon chosen by the 3-seed mean val macro-F1, then the post-processing options); tuning is not covered by epsilon.
   - At epsilon 5 and 10 the two best FedDP-Marginal candidates differ by 0.000016 and 0.000008 on val, less than the weight of one validation packet in the macro-F1 (1 / (6 classes x 2,000 packets) = 0.00008): whether one packet is in the validation set can decide the published choice.
   - *(SPEC_DEVIATIONS 7.3, 9.5, 9.14, R.5, R.10; configs/best_marginal.yaml)*
-- **Single-machine simulation.** Federated training is simulated on one machine (Flower simulation, the clients are Ray actors sharing the same CPU): no network latency is measured, so the times per round are compute time on this machine, neither the sum of the clients' times nor what a deployment would see. Ray on Windows was unstable (SPEC_DEVIATIONS 9.8). *(compute_budget.md; SPEC_DEVIATIONS 8.10, 9.8)*
+- **Single-machine simulation.**
+  - Federated training is simulated on one machine (Flower simulation, the clients are Ray actors sharing the same CPU): no network latency is measured, so the times per round are compute time on this machine, neither the sum of the clients' times nor what a deployment would see.
+  - The gateways are not configured after real devices: each has one CPU slot and no memory limit (C.34 compares the memory their work needs with real gateways). Ray on Windows was unstable (SPEC_DEVIATIONS 9.8). *(compute_budget.md; SPEC_DEVIATIONS 8.10, 9.8, C.34)*
 - **Normalisation uses central statistics.**
   - Standardisation, the log1p choices, the category lists and the mask of unused categories were computed centrally on the pooled train split (88,500 rows), as if every client had shared its data once.
   - A real federation would have to compute them securely or fix them beforehand.
@@ -577,6 +580,11 @@ The full list, shared with the final report (section 10) and page 5 of the demo:
   - Verdicts such as "eligible" in R6 and the red flags depend on them; four were added in Phase 12 (SPEC_DEVIATIONS 12.1). *(configs/default.yaml; SPEC_DEVIATIONS 12.1)*
 - **One dataset.** All results come from one dataset (the MQTT-IoT-IDS DoS/DDoS capture); nothing here shows that they carry over to other traffic or other networks. *(spec Definition of Done)*
 - **Attack classes are hard to tell apart packet by packet.** The real-data-only classifiers reach macro-F1 0.448 (RF) and 0.343 (MLP). A generator of independent packets cannot create separability that the features do not contain. *(g3_baseline.md; section 9.1)*
+- **Attack labels follow the capture.**
+  - Every row of an attack capture carries the class of the capture, whereas the authors of the dataset label packets by the address of the attack machines.
+  - What sensors, subscribers and the broker sent during an attack therefore counts as attack traffic.
+  - When these rows are left out of the scoring, most verdicts stay, but the gap between synthetic and real data grows.
+  - The attack packets of the two SYN captures are not a plain SYN flood, and one of them resembles INVALID. Shares and effects: C.31. *(SPEC_DEVIATIONS C.31)*
 - **Block splits inside one capture.** 8 of the 11 sub-classes come from a single capture file, so their validation and test rows are consecutive blocks of the same capture, not other captures. Dropping the TCP streams that straddle two blocks removes 1.2 % to 9.9 % of the eligible rows of each such sub-class (a bias toward short connections). *(results/manifests/split_manifest_6class.json; SPEC_DEVIATIONS 3.3, 3.5)*
 - **Normal rows extracted by the group.**
   - The attack rows are the CSV exports of the dataset's authors; the release has no CSV of the Normal traffic, so the group extracted it from the Normal PCAP with the authors' export settings: two-pass dissection and the display filter `ip.dst==192.168.80.49` (only the packets sent to the broker), the settings that reproduce the authors' rows exactly in 47 of 48 attack captures.

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -83,29 +82,6 @@ def rename_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # === Format classification via regex ===
-def classify_value(val: str) -> str:
-    """Classify a single cell value into a format category."""
-    if pd.isna(val) or str(val).strip() == "":
-        return "empty"
-    s = str(val).strip()
-    # Check for comma-separated (multi-value)
-    if "," in s:
-        return "multi_value"
-    # Boolean patterns
-    if s in ("True", "False"):
-        return "true_false"
-    if s in ("Set", "Not set"):
-        return "set_notset"
-    # Numeric patterns
-    if re.fullmatch(r"-?\d+", s):
-        return "integer"
-    if re.fullmatch(r"-?\d+\.\d+", s):
-        return "float"
-    # Hex pattern (e.g. 0x800f)
-    if re.fullmatch(r"0x[0-9a-fA-F]+", s):
-        return "hex"
-    # Everything else is a string
-    return "string"
 
 
 def format_audit_chunk(chunk: pd.DataFrame, source: str,

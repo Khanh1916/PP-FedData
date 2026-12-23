@@ -128,6 +128,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_ac = sub.add_parser("accept", help="Check the Definition of Done of the spec against the files of the repository -> results/reports/dod_checklist.md (exit 1 if a row FAILS)")
     p_ac.add_argument("--label-mode", choices=["6class", "11class"], default=None)
     p_ac.add_argument("--no-regenerate", action="store_true", help="do not re-run `aggregate` into a scratch folder to compare the final report with what the code produces (about 40 s)")
+    p_tr = sub.add_parser("trace", help="Where a number comes from: every stored value that rounds to it, with its file, its place and the command that writes the file")
+    p_tr.add_argument("number", help="as written in the text, e.g. 0.425 or 7.6%%")
+    p_tr.add_argument("--grep", nargs="+", default=[], metavar="WORD", help="only places whose name holds every word, e.g. MGr-eps5 macro_f1 (without words a short number is found somewhere by chance)")
     p_fc = sub.add_parser("fed-baseline", help="Train the IDS classifier itself by FedAvg on the same non-IID clients as B3 (and the pooled controls) -> results/fed_classifier.json; run `aggregate` after it")
     p_fc.add_argument("--label-mode", choices=["6class", "11class"], default=None)
     p_fc.add_argument("--seeds", nargs="+", type=int, default=None, help="default: config seeds")
@@ -213,6 +216,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ms.add_argument("--approve", action="store_true", help="needed by every stage that trains generators beyond `measure`: a person has read the plan and approved the cost")
     p_ms.add_argument("--workers", type=int, default=None, help="parallel seed processes (default: CPU count / 4)")
     p_ms.add_argument("--encs", nargs="+", choices=["PO", "P0"], default=["PO", "P0"])
+    p_ms.add_argument("--eps", nargs="+", type=float, default=None, help="stage select: only these epsilons (default: the whole grid by the stop rules)")
     p_if = sub.add_parser("ids-followup", help="Follow-up round P2: IDS-side options on synthetic data (all rows, class-probability weights chosen on validation) and local augmentation at each client -> results/ids_followup.json, results/reports/ids_followup.md")
     p_if.add_argument("--items", nargs="+", choices=["5", "6"], default=["5", "6"])
     p_tr = sub.add_parser("taug-rare", help="Optimisation round: TAugR = real data + synthetic rows for the rare classes only, ratio chosen on validation (seed 0), from the saved synthetic sets of the scorecard generators -> results/runs.csv (`<prefix>-TAugR-<clf>`); run `aggregate` and `scorecard` after it")
@@ -461,6 +465,15 @@ def main(argv: list[str] | None = None) -> None:
         if any(i.status == "FAIL" for i in items):
             raise SystemExit(1)
 
+    def cmd_trace(a):
+        from ppfeddata.audit import trace
+        hits = trace(a.number, a.grep)
+        for h in hits[:40]:
+            print(f"{h['value']:<12.6g} {h['file']}  {h['where']}  <- {h['command']}")
+        print(f"{len(hits)} stored values round to {a.number}" + (" (the first 40 are listed: add words with --grep)" if len(hits) > 40 else ""))
+        if not hits:
+            raise SystemExit(1)
+
     def cmd_fed_baseline(a):
         from ppfeddata.fed_classifier import NAMES, run_all
         c = load_config(a.config)
@@ -665,7 +678,7 @@ def main(argv: list[str] | None = None) -> None:
         elif a.stage == "pilot":
             ms.run_pilot(c, runner, a.encs)
         elif a.stage == "select":
-            ms.run_select(c, runner, a.encs)
+            ms.run_select(c, runner, a.encs, only=a.eps)
         elif a.stage == "hyp-n":
             ms.run_hyp_n(c, runner, a.encs)
         elif a.stage == "hyp-block":
@@ -790,6 +803,7 @@ def main(argv: list[str] | None = None) -> None:
         "robustness": cmd_robustness,
         "mia-marginal": cmd_mia_marginal,
         "accept": cmd_accept,
+        "trace": cmd_trace,
     }
     handler = dispatch.get(args.command)
     if handler is None:

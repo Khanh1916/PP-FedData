@@ -9,9 +9,11 @@ than the std over seeds. See `ppfeddata.eval.compare` for how the intervals are 
 """
 from __future__ import annotations
 
+import ast
 import json
 import logging
 import math
+import pickle
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +23,7 @@ import pandas as pd
 from ppfeddata import aggregate as ag
 from ppfeddata.data.preprocess import processed_dir
 from ppfeddata.eval.compare import MACRO_F1, Metric, PairedBootstrap, compare_runs, recall_of
-from ppfeddata.eval.dp_check import recompute_run
+from ppfeddata.eval.dp_check import ABOVE_TOL, recompute_marginal, recompute_run
 from ppfeddata.eval.runs import artifacts_dir, load_predictions, run_id
 
 logger = logging.getLogger("ppfeddata.interpret")
@@ -603,6 +605,48 @@ def flag_seed_spread(ctx: Context) -> dict[str, Any]:
                  [f"{len(soft)} of {len(s)} configurations are above the softer level seed_std_max = {th['seed_std_max']} (a note, not a red flag)."] if len(soft) else [])
 
 
+def _marginal_epsilon(ctx: Context) -> tuple[list[dict[str, Any]], list[str]]:
+    """Every FedDP-Marginal run with DP: its epsilon recomputed from the exact distribution of the noise (`dp_check.recompute_marginal`). The
+    runs through Flower kept their noise scales in `mg_model.pkl` ("recorded"); the simulated variants kept none, so theirs are calibrated
+    again from the target epsilon and the split of the ledger ("calibrated"). Returns the rows and the runs that could not be checked."""
+    d = ctx.df
+    if not {"method", "prefix", "dp_eps_max", "dp_mechanism", "dp_target_eps", "dp_delta"} <= set(d.columns):
+        return [], []
+    from ppfeddata.models import marginal as mg
+
+    try:
+        schema = json.loads((processed_dir(ctx.cfg) / "feature_schema.json").read_text(encoding="utf-8"))
+        n_attrs = len(mg.attributes(schema))
+    except (OSError, KeyError):
+        n_attrs = None
+    rows, missing = [], []
+    num = lambda v: float(v) if v is not None and v == v and v != "" else None      # noqa: E731
+    for _, r in d[(d["method"] == "MG") & d["dp_eps_max"].notna()].drop_duplicates(["prefix", "seed"]).iterrows():
+        rid = run_id(r["prefix"], int(r["seed"]), ctx.cfg["label_mode"])
+        mech, delta, target = str(r["dp_mechanism"]), num(r["dp_delta"]), num(r["dp_target_eps"])
+        p, k = artifacts_dir(ctx.cfg) / rid / "mg_model.pkl", num(r.get("num_clients"))
+        if p.exists():
+            with open(p, "rb") as fh:
+                m = pickle.load(fh)
+            i, source, a = m.info, "recorded", len(m.attrs)
+            scales, unit, share, by_h = i["scales"], int(i.get("unit_rows") or 1), float(i["noise_share"]), i.get("eps_by_honest_clients") or {}
+        elif n_attrs and isinstance(r.get("mg_split"), str) and mech in ("skellam", "gaussian") and k:
+            opts = ast.literal_eval(r["mg_options"]) if isinstance(r.get("mg_options"), str) and r["mg_options"] else {}
+            split, source, a, unit = opts.get("split") or ast.literal_eval(r["mg_split"]), "calibrated", n_attrs, int(num(r.get("dp_unit_rows")) or 1)
+            scales = mg.noise_scales(target, delta, a, split, mech, unit)
+            share = 1.0 if r.get("dp_mode") == "local" else 1.0 / k
+            one = num(r.get("dp_eps_one_honest"))
+            by_h = {1: one} if one is not None else {}
+        else:
+            missing.append(rid)
+            continue
+        res = recompute_marginal(mech, scales, a, delta, float(r["dp_eps_max"]), unit, share, by_h)
+        rows.append({"run": rid, "target": target, "mechanism": mech, "source": source,
+                     "reported": res["eps_reported"], "exact": res["eps_exact"], "rel_diff": res["rel_diff"], "max_excess": res["max_excess"],
+                     "honest_checked": res["honest_checked"], "above": res["above"]})
+    return rows, missing
+
+
 def flag_epsilon(ctx: Context) -> dict[str, Any]:
     th = float(ctx.cfg["thresholds"]["eps_recompute_rtol"])
     d = ctx.df
@@ -623,21 +667,26 @@ def flag_epsilon(ctx: Context) -> dict[str, Any]:
         res = recompute_run(spec, last.get("client_dp_steps"), float(r["dp_eps_max"]))
         rows.append({"run": rid, "target": res["target_eps"], "reported": res["eps_reported"], "independent": res["eps_independent"], "rel_diff": res["rel_diff"],
                      "steps_match_plan": res["steps_match_plan"], "steps_match_loader": res["steps_match_loader"]})
-    if not rows:
-        return _flag("F5", "reported epsilon far from an independent recomputation", "", False, "not checked (no run specs found)", {"missing": missing})
+    mrows, mmissing = _marginal_epsilon(ctx)
+    if not rows and not mrows:
+        return _flag("F5", "reported epsilon far from an independent recomputation", "", False, "not checked (no run specs found)", {"missing": missing + mmissing})
     far = [x for x in rows if not (abs(x["rel_diff"]) <= th)]
     bad_steps = [x for x in rows if not (x["steps_match_plan"] or x["steps_match_loader"])]
     plan_gap = [x for x in rows if not x["steps_match_plan"] and x["steps_match_loader"]]
-    trig = bool(far or bad_steps)
+    above = [x for x in mrows if x["above"]]
+    trig = bool(far or bad_steps or above)
     notes = []
     if plan_gap:
         notes.append(f"{len(plan_gap)} runs have fewer counted DP steps than rounds x epochs x ceil(n/B) for one client: Opacus' Poisson loader has int(1 / sample_rate) batches per epoch and "
                      "1 / (1 / 99) = 98.99999999999999 truncates to 98. The report uses the counted steps (and the true sampling rate), so epsilon is right; only the noise "
                      "calibration was one step per epoch more conservative than needed for that client.")
-    ev = {"runs": rows, "max_abs_rel_diff": float(max(abs(x["rel_diff"]) for x in rows)), "rtol": th, "n_runs": len(rows), "n_far": len(far), "n_counters_unexplained": len(bad_steps),
-          "signed_rel_diff_range": [float(min(x["rel_diff"] for x in rows)), float(max(x["rel_diff"] for x in rows))], "missing_specs": missing}
+    ev = {"runs": rows, "max_abs_rel_diff": float(max((abs(x["rel_diff"]) for x in rows), default=0.0)), "rtol": th, "n_runs": len(rows), "n_far": len(far), "n_counters_unexplained": len(bad_steps),
+          "signed_rel_diff_range": [float(min(x["rel_diff"] for x in rows)), float(max(x["rel_diff"] for x in rows))] if rows else None, "missing_specs": missing + mmissing,
+          "marginal": {"runs": mrows, "n_runs": len(mrows), "n_above": len(above), "above_tol": ABOVE_TOL, "n_epsilons": sum(1 + x["honest_checked"] for x in mrows),
+                       "max_excess": float(max(x["max_excess"] for x in mrows)) if mrows else None}}
     return _flag("F5", "reported epsilon far from an independent recomputation",
-                 f"relative difference above {th:g} (either sign) between the reported epsilon and the one recomputed with own RDP code, or step counters that match neither the plan nor the loader",
+                 f"relative difference above {th:g} (either sign) between the reported epsilon and the one recomputed with own RDP code, or step counters that match neither the plan nor the loader"
+                 + (f"; for FedDP-Marginal, whose reported epsilon is an upper bound, an exact epsilon above the reported one by more than {ABOVE_TOL:.1%}" if mrows else ""),
                  trig, "TRIGGERED - investigate" if trig else "not triggered", ev, notes)
 
 

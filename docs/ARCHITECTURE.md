@@ -113,7 +113,7 @@ flowchart TB
 | Evaluation | Phase 6 onward | `eval/utility.py`, `eval/fidelity.py`, `eval/privacy.py`, `eval/overhead.py`, `eval/stats.py`, `eval/runs.py` | synthetic data, real val / test | `results/runs.csv`, `artifacts/<run_id>/preds/` |
 | Experiment control | Phase 11 | `run_experiment.py`, `tune*.py`, `privacy_units.py`, `mg_nodp.py`, `mg_select.py`, `robustness.py`, `sensitivity.py` | `configs/exp/*.yaml`, `configs/best_*.yaml` | runs, `configs/best_*.yaml` |
 | Analysis | Phases 11-12, O0, O4, R | `aggregate.py`, `interpret.py`, `interpret_report.py`, `eval/compare.py`, `eval/dp_check.py`, `scorecard.py`, `recommend.py`, `limitations.py`, `compare_published.py` | ledger, predictions, JSON results, the published results of the studies found by search C (`configs/published_results.yaml`) | `results/summary.csv`, `results/*.json`, `results/reports/*.md`, `results/figures/` |
-| Delivery | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `explorer.py`, `acceptance.py`, `package.py` | everything in `results/` | README blocks, demo, `docs/index.html`, `dod_checklist.md`, `results/repro/` |
+| Delivery | Phase 13 | `readme_gen.py`, `demo_lib.py`, `demo/app.py`, `explorer.py`, `acceptance.py`, `audit.py`, `package.py` | everything in `results/` | README blocks, demo, `docs/index.html`, `dod_checklist.md`, `results/repro/` |
 
 ## 4. Data
 
@@ -179,7 +179,8 @@ flowchart LR
   - `aggregate` ends with this step: if a hash of the run files and scores behind the page changed, the page is built again.
   - `explorer_svg.py` draws the two pictures of the READMEs (`docs/how_it_works.svg`, `docs/pipeline.svg`, and `.vi.svg`) from the same JSON at the
     same time.
-- **Acceptance and reproducibility:** `acceptance.py` checks the spec's Definition of Done against the files (`dod_checklist.md`);
+- **Acceptance and reproducibility:** `acceptance.py` checks the spec's Definition of Done against the files (`dod_checklist.md`), with `audit.py` for
+  the failed phase checks, the noise the clients sent and the recorded choices (C.29);
   `package.py` writes `results/repro/` (pip freeze, configs, environment, SHA-256 of the results).
 
 ## 7. Configuration
@@ -221,7 +222,7 @@ src/ppfeddata/
   aggregate.py, interpret.py, interpret_report.py, limitations.py   results -> report
   scorecard.py, recommend.py            scorecard and per-requirement guide
   md_layout.py           layout of every generated report (short paragraphs, lists, whole table values)
-  readme_gen.py, demo_lib.py, acceptance.py, package.py             delivery
+  readme_gen.py, demo_lib.py, acceptance.py, audit.py, package.py   delivery
   explorer.py, explorer_page.html       interactive page docs/index.html, built from recorded runs (C.19)
   explorer_svg.py                       the two pictures of the READMEs, from the same data (C.19)
 ```

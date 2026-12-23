@@ -114,5 +114,6 @@ together: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). The modules are li
 | `explorer.py`, `explorer_page.html` | the interactive page `docs/index.html`: aggregates of the recorded runs (`results/explorer.json`) and the template with the animation, the charts and the texts in both languages (`explorer`; `aggregate` calls it when the runs behind the page changed) |
 | `explorer_svg.py` | the animated picture at the top of the two READMEs (`docs/how_it_works.svg`, `.vi.svg`) and the five steps under "How it works" (`docs/pipeline.svg`, `.vi.svg`), drawn from the same JSON whenever the page is written |
 | `acceptance.py` | Definition of Done checked against the files (`accept`) |
+| `audit.py` | rows D11-D13 of `accept` (failed checks of the phase reports, noise the clients sent, recorded choices) and the origin of a number (`trace`) |
 | `package.py` | reproducibility bundle `results/repro/` (`package`) |
 | `__init__.py`, `__main__.py` | package marker; `python -m ppfeddata` |

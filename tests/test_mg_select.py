@@ -3,6 +3,7 @@ split over the gateways, the accounting checks, the one-standard-error rule, the
 the rule of H7, the maximin split, the delta method, the federated scoring and its noise calibration, and the counts of the plan."""
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -795,6 +796,52 @@ def test_test_stage_refuses_without_a_point(tmp_path):
         ms.run_test(cfg, None)
 
 
+def _state_file(tmp_path, st):
+    cfg = {"paths": {"work_dir": str(tmp_path)}}
+    ms.state_path(cfg).parent.mkdir(parents=True, exist_ok=True)
+    ms.save_state(cfg, st)
+    return cfg, ms.state_path(cfg)
+
+
+def test_the_state_keeps_every_setting_in_full(tmp_path):
+    g = ms.Gen("PO", 64, 16, (0.3335366816, 0.2664633184, 0.4), alpha=10 ** -2.5, eps=math.sqrt(5.0)).norm()
+    n_hat = [np.float64(1000 / 3), 59999.123456789012]
+    cfg, p = _state_file(tmp_path, {"select": {"PO@2.23607": {"chosen": ms.asdict(g), "n_hat": n_hat, "se": float("nan"), "n": np.int64(3),
+                                                              "cap": np.bool_(True), "mu": ({"mu_sel": 1 / 3},)}}})
+    s = ms.load_state(cfg)["select"]["PO@2.23607"]
+    assert ms._gen_of(s["chosen"]) == g and ms._gen_of(s["chosen"]).key == g.key   # the version tested is the version chosen (C.12 (c))
+    assert s["n_hat"] == n_hat and s["mu"] == [{"mu_sel": 1 / 3}] and s["se"] is None and s["n"] == 3 and s["cap"] is True
+    from ppfeddata.interpret import to_jsonable
+
+    p.write_text(ms.json.dumps(to_jsonable(s), indent=1), encoding="utf-8")       # a point saved with 8 decimals, as epsilon 1 was
+    before = p.read_bytes()
+    assert ms._gen_of(ms.load_state(cfg)["chosen"]).key != g.key                  # rounded, it is another configuration
+    ms.save_state(cfg, ms.load_state(cfg))
+    assert p.read_bytes() == before                                               # and it is written back as it was read
+
+
+def test_select_keeps_the_record_of_a_point_already_judged(tmp_path, monkeypatch):
+    def point(enc):
+        g = ms.asdict(ms.Gen(enc))
+        return {"enc": enc, "eps": 1.0, "rf_retune": {}, "central": {"chosen": g}, "fed": {"chosen": g}, "rule": ms.asdict(ms.Gen(enc, rule=True))}
+
+    arms = [f"{e}-{a}" for e in ("PO", "P0") for a in ms.ARMS]
+    st = {"select": {"PO@1": point("PO"), "P0@1": point("P0")}, "stops": {"1": {n: {"upper_stop": False, "lower_stop": False} for n in arms}}}
+    cfg, p = _state_file(tmp_path, st)
+    judged, scored, start = [], [], ms.Gen("PO", 2048, 64)
+    monkeypatch.setattr(ms, "stops_at", lambda r, rfs, a: judged.append(sorted(a)) or {n: {"upper_stop": True, "lower_stop": True} for n in a})
+    monkeypatch.setattr(ms, "rule_start", lambda r, rf, enc, eps: (start, [], {}))
+    runner = SimpleNamespace(score=lambda g, rf: scored.append(g))
+    before = p.read_bytes()
+    ms.run_select(cfg, runner, only=(1.0,))
+    assert judged == [] and p.read_bytes() == before                              # nothing trained or rewritten at epsilon 1
+    assert scored == [start]                                                      # the resamples settled where the first process did (C.7 (f))
+    del st["stops"]["1"]["P0-fed"]
+    ms.save_state(cfg, st)
+    ms.run_select(cfg, runner, only=(1.0,))
+    assert judged == [sorted(arms)] and ms.load_state(cfg)["stops"]["1"]["P0-fed"]["upper_stop"] is True   # a record without every arm is made again
+
+
 def test_report_states_the_scope_and_the_stop_references():
     c = {"delta": -0.1, "lo": -0.12, "hi": -0.08, "effect": "worse"}
     out = {"seeds": list(range(18)), "grid": None, "points_run": [1.0], "points": {}, "comparisons": {}, "accounting": {}, "trecon": [],
@@ -804,6 +851,9 @@ def test_report_states_the_scope_and_the_stop_references():
     assert "Points run: 1. The grid of C.3 (a) was not built" in md and "SPEC_DEVIATIONS C.2-C.10" in md and "not judged" in md
     assert "| 1 | PO-central | -0.1000 [-0.1200, -0.0800], worse | -0.1000 [-0.1200, -0.0800], worse | False | False |" in md
     assert "Grid of epsilon" in ms.report_md({**out, "grid": [1.0, 2.0]})
+    assert "the scope was cut to epsilon 1 (SPEC_DEVIATIONS C.10), so the other points of the grid, H1, H2, H4 to H6" in md
+    two = ms.report_md({**out, "points_run": [1.0, 5.0]})
+    assert "Points run: 1, 5." in two and "and epsilon 5 was added later, so the other points of the grid, H4 to H6" in two
 
 
 def test_stream_bootstrap_draws_whole_streams_inside_their_class():

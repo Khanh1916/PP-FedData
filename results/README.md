@@ -34,7 +34,7 @@ Not committed (too large, rebuilt by the runs): `runs.csv` (the run ledger: one 
 | `m1_dp.md`, `m1_dp_tuned.md` | `m1`, `m1 --tuned` | CVAE with client-side DP-SGD (Phase 7 and DP-specific hyper-parameters) |
 | `m2_m3_secagg.md` | `secagg-report` | CVAE with SecAgg+ (M2) and DP + SecAgg+ (M3), checks T-SA1-3 |
 | `g4_trial.md` | `run --stage trial` | one-seed trial of the whole matrix (Gate G4) and run times |
-| `dod_checklist.md` | `accept` | the spec's Definition of Done, item by item |
+| `dod_checklist.md` | `accept` | the spec's Definition of Done, item by item, and the failed checks of the phase reports |
 | `clean_install.md` | written by hand | record of the re-run of Phases 1-5 on a clean copy (item D10) |
 
 ## Machine-readable results

@@ -7,7 +7,7 @@ from ppfeddata.data.harmonize import (
     COLUMN_RENAME,
     SHARED_COLUMNS,
     SHARED_COLUMNS_ORIG,
-    classify_value,
+    format_audit_chunk,
     rename_columns,
 )
 
@@ -51,6 +51,15 @@ class TestColumnMapping:
         assert "message_type" in renamed.columns
         assert "qos_level_1" in renamed.columns
         assert "qos_level_2" in renamed.columns
+
+
+def classify_value(val):
+    """The format the audit counts one cell as."""
+    acc = {}
+    format_audit_chunk(pd.DataFrame({"c": [val]}, dtype=object), "normal", acc)
+    hit = [k for k, n in acc[("c", "normal")].items() if n]
+    assert len(hit) == 1
+    return hit[0]
 
 
 class TestClassifyValue:

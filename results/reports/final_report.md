@@ -653,7 +653,7 @@ The spec lists five situations that must be investigated and never reported as s
 | F2 TSTR above TRTR | TSTR minus B0 has an effect (interval excludes 0 and abs(delta) > seed std) in favour of TSTR: suspect label leakage through the synthetic data or a misused test set | TRIGGERED, investigated: not above the class-balanced real reference |
 | F3 model copies training data | duplicate rate > 0.01 or DCR ratio < 0.5 in any generator and seed | not triggered |
 | F4 large spread between seeds | std of macro-F1 over seeds > 0.05 for any configuration | not triggered |
-| F5 reported epsilon far from an independent recomputation | relative difference above 0.1 (either sign) between the reported epsilon and the one recomputed with own RDP code, or step counters that match neither the plan nor the loader | not triggered |
+| F5 reported epsilon far from an independent recomputation | relative difference above 0.1 (either sign) between the reported epsilon and the one recomputed with own RDP code, or step counters that match neither the plan nor the loader; for FedDP-Marginal, whose reported epsilon is an upper bound, an exact epsilon above the reported one by more than 0.1% | not triggered |
 
 **F1** B0 macro-F1: RF 0.4477, MLP 0.3427; the highest macro-F1 of any configuration is 0.5051 (threshold 0.95).
 
@@ -706,6 +706,27 @@ TSTR trains on 5000 synthetic rows per class (balanced by construction); B0 trai
 | 10 | 12 | 9.9948 - 9.9995 | 10.0288 - 10.1195 | 1.22 % |
 
 5 runs have fewer counted DP steps than rounds x epochs x ceil(n/B) for one client: Opacus' Poisson loader has int(1 / sample_rate) batches per epoch and 1 / (1 / 99) = 98.99999999999999 truncates to 98. The report uses the counted steps (and the true sampling rate), so epsilon is right; only the noise calibration was one step per epoch more conservative than needed for that client.
+
+**F5 for FedDP-Marginal.** Its runs have no training steps, so the check above does not cover them. Here epsilon is computed from the exact distribution of the noise, not from the bound the runs are calibrated with, for the reported epsilon and for the one with only some clients honest (121 runs, 566 epsilons). The reported value is an upper bound, so only an exact value above it is an error: none is (limit 0.1%).
+
+| noise | target epsilon | DP runs | reported | exact | exact against reported (%) |
+|---|---|---|---|---|---|
+| Gaussian | 0.5 | 6 | 0.5000 | 0.3522 | -29.6 |
+| Gaussian | 1 | 6 | 1.0000 | 0.7416 | -25.8 |
+| Gaussian | 2 | 6 | 2.0000 | 1.5555 | -22.2 |
+| Gaussian | 5 | 12 | 5.0000 | 4.1166 | -17.7 |
+| Gaussian | 10 | 6 | 10.0000 | 8.5552 | -14.4 |
+| Gaussian | 20 | 6 | 20.0000 | 17.6955 | -11.5 |
+| Skellam | 0.5 | 3 | 0.5000 | 0.4999 | 0.0 |
+| Skellam | 1 | 15 | 1.0000 | 0.9995 to 1.0000 | 0.0 |
+| Skellam | 2 | 6 | 2.0000 | 1.9944 | -0.3 |
+| Skellam | 5 | 37 | 5.0000 | 4.9180 to 5.0000 | -1.6 to 0.0 |
+| Skellam | 10 | 15 | 10.0000 | 9.5902 to 10.0000 | -4.1 to 0.0 |
+| Skellam | 20 | 3 | 20.0000 | 17.5819 | -12.1 |
+
+An exact value below the reported one means that the runs carry more noise than their epsilon needs. The gap is larger for the Gaussian variants, because their accounting uses the looser zCDP conversion (limitation "Accounting choices").
+
+45 runs were simulated in one process and kept no noise scale: theirs is calibrated again from the target epsilon, so for them the check covers the accounting only. That the clients really added this noise is measured by `accept` (row D12 of `dod_checklist.md`).
 
 ### 9.8 What secure aggregation and differential privacy each protect
 
@@ -1210,7 +1231,9 @@ The list is written once (`limitations.py`) and also used by the README and the 
   - The hyper-parameters of the CVAE (and of the DP variant) were tuned on real, non-private validation data, and so were those of FedDP-Marginal (coarse bins and the split of epsilon: 12 candidates per epsilon chosen by the 3-seed mean val macro-F1, then the post-processing options); tuning is not covered by epsilon.
   - At epsilon 5 and 10 the two best FedDP-Marginal candidates differ by 0.000016 and 0.000008 on val, less than the weight of one validation packet in the macro-F1 (1 / (6 classes x 2,000 packets) = 0.00008): whether one packet is in the validation set can decide the published choice.
   - *(SPEC_DEVIATIONS 7.3, 9.5, 9.14, R.5, R.10; configs/best_marginal.yaml)*
-- **Single-machine simulation.** Federated training is simulated on one machine (Flower simulation, the clients are Ray actors sharing the same CPU): no network latency is measured, so the times per round are compute time on this machine, neither the sum of the clients' times nor what a deployment would see. Ray on Windows was unstable (SPEC_DEVIATIONS 9.8). *(compute_budget.md; SPEC_DEVIATIONS 8.10, 9.8)*
+- **Single-machine simulation.**
+  - Federated training is simulated on one machine (Flower simulation, the clients are Ray actors sharing the same CPU): no network latency is measured, so the times per round are compute time on this machine, neither the sum of the clients' times nor what a deployment would see.
+  - The gateways are not configured after real devices: each has one CPU slot and no memory limit (C.34 compares the memory their work needs with real gateways). Ray on Windows was unstable (SPEC_DEVIATIONS 9.8). *(compute_budget.md; SPEC_DEVIATIONS 8.10, 9.8, C.34)*
 - **Normalisation uses central statistics.**
   - Standardisation, the log1p choices, the category lists and the mask of unused categories were computed centrally on the pooled train split (88,500 rows), as if every client had shared its data once.
   - A real federation would have to compute them securely or fix them beforehand.
@@ -1224,6 +1247,11 @@ The list is written once (`limitations.py`) and also used by the README and the 
   - Verdicts such as "eligible" in R6 and the red flags depend on them; four were added in Phase 12 (SPEC_DEVIATIONS 12.1). *(configs/default.yaml; SPEC_DEVIATIONS 12.1)*
 - **One dataset.** All results come from one dataset (the MQTT-IoT-IDS DoS/DDoS capture); nothing here shows that they carry over to other traffic or other networks. *(spec Definition of Done)*
 - **Attack classes are hard to tell apart packet by packet.** The real-data-only classifiers reach macro-F1 0.448 (RF) and 0.343 (MLP). A generator of independent packets cannot create separability that the features do not contain. *(g3_baseline.md; section 9.1)*
+- **Attack labels follow the capture.**
+  - Every row of an attack capture carries the class of the capture, whereas the authors of the dataset label packets by the address of the attack machines.
+  - What sensors, subscribers and the broker sent during an attack therefore counts as attack traffic.
+  - When these rows are left out of the scoring, most verdicts stay, but the gap between synthetic and real data grows.
+  - The attack packets of the two SYN captures are not a plain SYN flood, and one of them resembles INVALID. Shares and effects: C.31. *(SPEC_DEVIATIONS C.31)*
 - **Block splits inside one capture.** 8 of the 11 sub-classes come from a single capture file, so their validation and test rows are consecutive blocks of the same capture, not other captures. Dropping the TCP streams that straddle two blocks removes 1.2 % to 9.9 % of the eligible rows of each such sub-class (a bias toward short connections). *(results/manifests/split_manifest_6class.json; SPEC_DEVIATIONS 3.3, 3.5)*
 - **Normal rows extracted by the group.**
   - The attack rows are the CSV exports of the dataset's authors; the release has no CSV of the Normal traffic, so the group extracted it from the Normal PCAP with the authors' export settings: two-pass dissection and the display filter `ip.dst==192.168.80.49` (only the packets sent to the broker), the settings that reproduce the authors' rows exactly in 47 of 48 attack captures.

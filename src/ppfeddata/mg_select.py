@@ -65,7 +65,6 @@ MEMORY_POLL_S = 30                                             # C.8 (d): how of
 FOREST_VERSION = 2                                             # C.9: chunked forests, out-of-bag score over the rows with a vote; in the
                                                                # cache names, so no result of version 1 (the forest fitted at once) is read
 MECH = "skellam"
-VIEWS = ("study", "block")
 
 
 def pow2ceil(x: float) -> int:
@@ -1525,10 +1524,26 @@ def load_state(cfg: dict[str, Any]) -> dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def save_state(cfg: dict[str, Any], st: dict[str, Any]) -> None:
-    from ppfeddata.interpret import to_jsonable
+def _exact(x: Any) -> Any:
+    """`x` as strict JSON holds it (no NaN or infinity), every float in full: `to_jsonable` of the reports rounds to 8 decimals, and a
+    setting read back rounded is another configuration (C.12)."""
+    if isinstance(x, dict):
+        return {str(k): _exact(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_exact(v) for v in x]
+    if isinstance(x, (np.floating, float)):
+        return float(x) if math.isfinite(x) else None
+    if isinstance(x, np.integer):
+        return int(x)
+    if isinstance(x, np.bool_):
+        return bool(x)
+    return x
 
-    state_path(cfg).write_text(json.dumps(to_jsonable(st), indent=1, default=str), encoding="utf-8")
+
+def save_state(cfg: dict[str, Any], st: dict[str, Any]) -> None:
+    """The state with its settings in full, so that a later stage or a resume reads the configurations that were run (C.12 (c)). The point
+    epsilon 1 was saved with 8 decimals and tested so: its values are written back as they were read."""
+    state_path(cfg).write_text(json.dumps(_exact(st), indent=1, default=str), encoding="utf-8")
 
 
 def _gen_of(d: dict[str, Any]) -> Gen:
@@ -1735,10 +1750,14 @@ def run_select(cfg: dict[str, Any], runner: Runner, encs: Sequence[str] = ("PO",
         for enc in encs:
             arms.update(arms_at(res[enc]))
             rfs.update(arm_rfs(res[enc], rf))
-        stops = stops_at(runner, rfs, arms)
+        # a point judged before keeps its record: epsilon 1 is stored with 8 decimals (C.12), so its references would be trained again
+        rec = st.setdefault("stops", {}).get(f"{eps:g}", {})
+        if set(arms) <= set(rec):
+            stops = {n: rec[n] for n in arms}
+        else:
+            stops = st["stops"][f"{eps:g}"] = stops_at(runner, rfs, arms)
+            save_state(cfg, st)
         done[eps] = {"sel": res, "arms": arms, "stops": stops, "rf": rf, "rfs": rfs}
-        st.setdefault("stops", {})[f"{eps:g}"] = stops
-        save_state(cfg, st)
         return done[eps]
 
     budget = [0]
@@ -1747,6 +1766,10 @@ def run_select(cfg: dict[str, Any], runner: Runner, encs: Sequence[str] = ("PO",
         budget[0] += 1
         return max_points is None or budget[0] <= max_points
 
+    if f"{encs[0]}@1" in sel:
+        # C.7 (f): the resamples are settled on the first configuration scored, the start at epsilon 1; a later process settles them there too
+        rf1 = rf_from_state(st, 1.0)
+        runner.score(rule_start(runner, rf1, encs[0], 1.0)[0], rf1)
     if only is not None:
         for e in only:
             at(e)
@@ -2392,7 +2415,7 @@ def report(cfg: dict[str, Any], runner: Runner) -> dict[str, Any]:
     for e_key, pt in out["points"].items():
         eps = float(e_key)
         rf = rf_from_state(st, eps)
-        sel = {k2.split("@")[0]: v for k2, v in st["select"].items() if float(v["eps"]) == eps}
+        sel = {k2.split("@")[0]: v for k2, v in st["select"].items() if k2.split("@")[1] == e_key}   # by key: a midpoint has more digits than its key
         gens, rfs = {}, {"current": rf, "current-rulerows": rf}
         for enc, s_ in sel.items():
             gens.update(arms_at(s_))
@@ -2411,7 +2434,7 @@ def report(cfg: dict[str, Any], runner: Runner) -> dict[str, Any]:
         for a, b in pairs:
             if a in gens and b in gens and runner.have(gens[a], rfs[a], ("test",)) and runner.have(gens[b], rfs[b], ("test",)):
                 out["comparisons"][f"{a} vs {b} @{e_key}"] = compare(runner, gens[a], gens[b], rfs[a], rfs[b], "test", streams=True)
-    # the stop references on test, run by `test` at the largest and the smallest point (C.5 (g)): each configuration against its noise-free
+    # the stop references on test, wherever `test` ran them (the largest and the smallest point then, C.5 (g)): each configuration against its noise-free
     # release and against the same forest trained on permuted labels (chance level)
     pr = out["points_run"]
     for tk, d in st.get("test", {}).items():
@@ -2419,9 +2442,9 @@ def report(cfg: dict[str, Any], runner: Runner) -> dict[str, Any]:
             continue
         name, e_key = tk.split("@")
         g, rf_ = _gen_of(d["gen"]), RF(**d["rf"])
-        if float(e_key) == max(pr) and runner.have(replace(g, nodp=True).norm(), rf_, ("test",)) and runner.have(g.norm(), rf_, ("test",)):
+        if runner.have(replace(g, nodp=True).norm(), rf_, ("test",)) and runner.have(g.norm(), rf_, ("test",)):
             out["comparisons"][f"{name} vs {name}-nodp @{e_key}"] = compare(runner, g, replace(g, nodp=True), rf_, rf_, "test", streams=True)
-        if float(e_key) == min(pr) and runner.have(g.norm(), rf_, ("test", "perm_test")):
+        if runner.have(g.norm(), rf_, ("test", "perm_test")):
             out["comparisons"][f"{name} vs {name}-perm @{e_key}"] = compare(runner, g, g, rf_, rf_, "test", "perm_test", streams=True)
     # H1, H2: the chosen bins against epsilon (a trend needs two points at least; C.10)
     for enc in ("PO", "P0"):
@@ -2464,10 +2487,11 @@ def report(cfg: dict[str, Any], runner: Runner) -> dict[str, Any]:
 
 def report_md(out: dict[str, Any]) -> str:
     pr = out.get("points_run") or []
+    later = ", ".join(f"{e:g}" for e in pr if e != 1.0)
     scope = (f"Grid of epsilon: {out.get('grid')}." if out.get("grid") else
              f"Points run: {', '.join(f'{e:g}' for e in pr) or 'none'}. The grid of C.3 (a) was not built: the scope was cut to epsilon 1 "
-             "(SPEC_DEVIATIONS C.10), so the other points of the grid, H1, H2, H4 to H6 and the checks of C.4 (g), (h) did not run, and "
-             "nothing below is claimed for another epsilon.")
+             f"(SPEC_DEVIATIONS C.10){f' and epsilon {later} was added later' if later else ''}, so the other points of the grid, "
+             f"{'' if len(pr) > 1 else 'H1, H2, '}H4 to H6 and the checks of C.4 (g), (h) did not run, and nothing below is claimed for another epsilon.")
     L = ["# Selection experiment: how the numbers of FedDP-Marginal are chosen (SPEC_DEVIATIONS C.2-C.10)", "",
          f"Seeds: {len(out['seeds'])}. {scope} Every number below comes from `results/mg_select.json`.",
          (f"Memory budget of the rows' and the trees' upper limits (recorded at the first stage, C.8 (d)): "

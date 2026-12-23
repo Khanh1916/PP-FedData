@@ -293,8 +293,9 @@ def limitations(cfg: dict[str, Any], interp: dict[str, Any] | None = None, summ:
     add("Non-private tuning", tuning_text(cfg), "SPEC_DEVIATIONS 7.3, 9.5, 9.14, R.5, R.10; configs/best_marginal.yaml")
     add("Single-machine simulation",
         "Federated training is simulated on one machine (Flower simulation, the clients are Ray actors sharing the same CPU): no network latency is measured, so the times per round "
-        "are compute time on this machine, neither the sum of the clients' times nor what a deployment would see. Ray on Windows was unstable (SPEC_DEVIATIONS 9.8).",
-        "compute_budget.md; SPEC_DEVIATIONS 8.10, 9.8")
+        "are compute time on this machine, neither the sum of the clients' times nor what a deployment would see. The gateways are not configured after real devices: each has one CPU slot and no memory limit (C.34 compares"
+        " the memory their work needs with real gateways). Ray on Windows was unstable (SPEC_DEVIATIONS 9.8).",
+        "compute_budget.md; SPEC_DEVIATIONS 8.10, 9.8, C.34")
     fit_rows = f" ({int(sch['fit']['n_rows']):,} rows)" if sch and sch.get("fit", {}).get("n_rows") else ""
     add("Normalisation uses central statistics",
         f"Standardisation, the log1p choices, the category lists and the mask of unused categories were computed centrally on the pooled train split{fit_rows}, as if every client had shared its "
@@ -321,6 +322,11 @@ def limitations(cfg: dict[str, Any], interp: dict[str, Any] | None = None, summ:
     else:
         text = ("Most sub-classes come from a single capture file, so their validation and test rows are consecutive blocks of the same capture. Dropping the TCP streams that straddle "
                 "two blocks removes a share of the eligible rows (a bias toward short connections); the split manifest was not found, so the shares are not shown.")
+    add("Attack labels follow the capture",
+        "Every row of an attack capture carries the class of the capture, whereas the authors of the dataset label packets by the address of the attack machines. What sensors, "
+        "subscribers and the broker sent during an attack therefore counts as attack traffic. When these rows are left out of the scoring, most verdicts stay, but the gap between "
+        "synthetic and real data grows. The attack packets of the two SYN captures are not a plain SYN flood, and one of them resembles INVALID. Shares and effects: C.31.",
+        "SPEC_DEVIATIONS C.31")
     add("Block splits inside one capture", text, f"results/manifests/split_manifest_{cfg.get('label_mode', '6class')}.json; SPEC_DEVIATIONS 3.3, 3.5")   # no <mode>: Markdown would hide it as an HTML tag
     add("Normal rows extracted by the group" if (load_provenance(cfg).get("normal_authors")) else "Normal and attack rows exported differently",
         provenance_text(load_provenance(cfg)), "results/reports/data_provenance.md; SPEC_DEVIATIONS 17.1-17.4, R.1")

@@ -1322,7 +1322,7 @@ full noise itself: M3-local), every model evaluated with both variants, both wit
 - **ε = 1 stopped at 5 trials:** #0 (anchor) 0.206, #3 0.128; #1, #2 errors; #4 stopped mid-run and marked FAIL. **ε = 10 not run yet.**
 - **Errors:** every trial with width 256 (ε 5: #1, #9, #20, #22; ε 1: #1) and one with batch 2048 / latent 32 (ε 1: #2; the same parameters ran at
   ε 5) died because a Ray actor lost its connection (Windows 10054) after 3 attempts: most likely out of RAM (Opacus per-sample gradients × 5 parallel
-  actors, a 16.9 GB machine). Not evaluated on test yet, no 3-seed numbers yet
+  actors, a machine with 15.7 GB of usable memory). Not evaluated on test yet, no 3-seed numbers yet
 
 **Evidence:** `artifacts/optuna_dpfull_eps{5,1}_6class.db`, `artifacts/o1_search.log`, `configs/best_cvae_dp_full.yaml` (ε 5 only)
 
@@ -2521,7 +2521,12 @@ neighbouring values).
 | C.26 | (not in the spec) A link led from a row of this log to its full text (C.25), but none led back | **Every full text ends with a link back to its row (2026-12-22, asked by the user).** The other documents get none: their few links inside a page lead on to a section, not away from a table | both logs, `tests/test_docs.py` | FIXED |
 | C.27 | C.21: the heading is the summary of the fold, so the link icon of GitHub lies on the triangle and takes the click | **The heading of a folded section stands above the fold (2026-12-22, asked by the user).** The line that opens it says what is inside; the nine sections of C.21 stay folded | `README.md`, `README.vi.md`, `tests/test_docs.py` | FIXED |
 | C.28 | C.18: the live demo in the terminal is described in `demo/README.md` and the usage guide, but the Demo section of the READMEs names only the Streamlit app | **The Demo section describes both demos (2026-12-22, asked by the user).** The five pages of the app are a list, and the live demo has its command, what it trains, where it writes and what it needs | `README.md`, `README.vi.md` | FIXED |
+| C.29 | 12.7: F5 recomputes epsilon for the CVAE runs only; 13.7: `accept` does not show the checks that failed inside the phase reports | <a id="row-c29"></a>**FedDP-Marginal is in the epsilon check, and `accept` shows the failed checks of the phases (2026-12-23, asked by the user).** [full text below](#c29) | `src/ppfeddata/audit.py`, `results/reports/dod_checklist.md`, `tests/test_audit.py` | OWN CHOICE (the rule of (b)), the rest FIXED |
+| C.30 | (not in the spec) Names left over in the code: 4 that nothing uses, 6 functions that only tests use | **Leftover code removed (2026-12-23, approved by the user).** The final report and `results/summary.csv` written without it are the same byte for byte. The tests of `classify_value` checked a copy; they now run the function that counts the formats, `format_audit_chunk`, which had none. `preprocess.multi_value` is read by no code either, but it stays with a note: removing it changes the config hash of the recorded runs | `demo_lib.py`, `fed_classifier.py`, `mg_select.py`, `models/marginal.py`, `data/harmonize.py`, `data/parse_multi.py`, `eval/overhead.py`, `configs/default.yaml`, `tests/test_harmonize.py` | FIXED |
+| C.31 | (not in the spec) The authors of the dataset label a packet by the address of the attack machines; the study gives every row of an attack capture the class of the capture, and the share of the rows this concerns was not known | <a id="row-c31"></a>**The labels stay by capture; the share of the rows sent by other hosts is measured (2026-12-23, decided by the user).** [full text below](#c31) | `source` column of `data/interim/6class/`, `artifacts/*/preds/test.npz` | DECIDED |
 | C.32 | C.29 (g): `robustness` changes `fl.num_clients` itself, so its partitions of 10 and 20 clients took the file name of the main one | **A partition with a number of clients other than 5 has its own file, `_k<K>` (2026-12-23).** The main files keep their name and content: the 14 record-level files on disk equal a fresh draw from the seed, and no run is repeated. The stored specifications of `MGs-k10-eps5` and `MGs-k20-eps5` (seed 0) still name the main file, so D12 keeps drawing their clients again | `src/ppfeddata/partition.py`, `tests/test_fl.py` | FIXED |
+| C.33 | C.12 (c): a later point of `mg-select` must store its settings without rounding | **The state of `mg-select` keeps every setting in full (2026-12-23).** The version tested at a later ε is then exactly the version chosen. `select` also keeps the recorded stops of ε = 1, for which it would have trained 8 reference configurations again, and a resumed run settles the number of bootstrap resamples on the same configuration as the first. The record of ε = 1 does not change: saving it again gives the same file. `select --eps` runs single points, and `report` names the points added later and keeps the comparisons of every point. ε = 5 was started with it, a point left out by C.10; it has no result yet | `mg_select.py` (`_exact`, `save_state`, `run_select`, the report), `cli.py`, `tests/test_mg_select.py` | FIXED |
+| C.34 | 8 (simulation): each gateway is a Flower client in a Ray actor; no real gateway was named as its model | <a id="row-c34"></a>**The simulated gateways are not configured after real ones; the memory their work needs is measured against real devices (2026-12-23, asked by the user).** [full text below](#c34) | below | RECORDED |
 
 #### C.1
 
@@ -2992,7 +2997,7 @@ neighbouring values).
 - (a) *Why C.5 (b) is replaced [evidence]:* the out-of-bag score on the synthetic rows measures how well a forest learns the synthetic distribution,
   which keeps improving as more rows are drawn from it, and says nothing about the real rows.
   - In the code check of C.7 (p) (3 seeds, not a result) it rose by more than one standard error at every doubling from 128 to 131,072 rows per class,
-    and the next forest ran out of the machine's memory (16 GB); with 18 seeds the standard error is smaller, so the search would run to the cap of
+    and the next forest ran out of the machine's memory (16 GB installed, 15.7 GB usable); with 18 seeds the standard error is smaller, so the search would run to the cap of
     2²⁰ rows per class (C.7 (d)), which this machine cannot train.
   - The researcher was offered three ways (validation, a fixed size, the out-of-bag score with a memory cap) and chose validation.
 - (b) *Rule arm and start of the searches [T]:* `rule_rows`: the class totals read from Release 1 (a negative noisy total counts as 0), summed and
@@ -3570,3 +3575,103 @@ Markdown renderer and measured at the width of the page.
 a report, `results/reports/`, the documents in Markdown, `tests/test_md_layout.py`
 
 [back to the row in the table](#row-c25)
+
+#### C.29
+
+**FedDP-Marginal is in the epsilon check, and `accept` shows the failed checks of the phases (2026-12-23, asked by the user).**
+
+- (a) *Epsilon:* F5 now also covers every FedDP-Marginal run with DP, 121 runs and 566 epsilons (the reported one, and the one with only some clients
+  honest).
+  - Skellam noise: the Rényi divergence is summed over the probabilities of the noise, not taken from the bound the runs are calibrated with.
+  - Gaussian noise: the exact trade-off of the mechanism is solved, not the zCDP conversion.
+  - No exact value is above the reported one. It is 0 to 12.1 % below for Skellam and 11.5 to 29.6 % below for Gaussian noise.
+- (b) *Rule (own choice):* the reported epsilon of this generator is an upper bound, so F5 triggers only when the exact value is above it by more than
+  0.1 %. A value below is on the safe side and is only shown. The rule for the CVAE does not change.
+- (c) *What it does not cover:* 45 runs of MGd, MGl and MGb kept no noise scale. Theirs is calibrated again, so for them only the accounting is checked.
+- (d) *Checklist:* `accept` has three more rows, and D3 now reads the streams from the rows themselves, not from the record of the split.
+  - D11 names every failed check of the phase reports. It is PARTIAL while one fails, and FAIL if the log does not examine one.
+  - D12 takes what each client sent minus its true counts: 94 runs, 10,578,650 values, variance 0.986 to 1.023 times the expected one, largest
+    deviation 3.5 standard errors. An error of 2 to 6 % in the variance would be seen, depending on the release.
+  - D13 applies the rule of each recorded search again to its validation scores: 26 of 26 give the recorded choice.
+- (e) *Failed checks:* 6 of 33. Three were examined before (7.6, 8.6, C.17), three are examined here.
+  - `val_loss_monotone_in_eps`: the mean validation loss is 5.81 at ε 5 and 5.97 at ε 10. One seed causes it (7.71 to 8.55); the other two fall (4.29 to
+    4.18, 5.43 to 5.17). Three seeds do not settle the order.
+  - `m2_f1_within_seed_std_of_b3`: TAug-MLP of M2 is 0.0216 above B3, seed std 0.0115, in all three seeds (+0.0102, +0.0296, +0.0251). Runs that differ
+    only by noise of 1e-5 exist for seed 0, where they differ by up to 0.0161. Secure aggregation gives no reason for a gain: the cause is open.
+  - `m3_f1_within_seed_std_of_m1`: 1 of 8 comparisons, TAug-RF of the variant outside epsilon, +0.0004 with a seed std of 0.0002.
+- (f) *Origin of a number:* `trace 0.425 --grep MGr-eps5 TSTR-rf` lists every stored value that rounds to it, its place and the command that writes it.
+  Without words, 0.425 alone matches about 200 stored values, so a match is no proof.
+- (g) *Found on the way, not changed:* `robustness` stores its partitions of 10 and 20 clients under the file name of the main one, which is then drawn
+  again from the seed. No number is wrong, but the file no longer holds the clients of those two runs; D12 draws them again.
+- (h) *Limit:* these checks were written by the same hands as the study. They find a slip between two pieces of code, not a wrong idea that both share;
+  that still needs a reader from outside.
+
+**Evidence:** `src/ppfeddata/audit.py`, `src/ppfeddata/eval/dp_check.py`, `src/ppfeddata/interpret.py`, `interpret_report.py`, `acceptance.py`,
+`cli.py` (`trace`), `tests/test_audit.py` (plants an error for every check), `results/interpretation.json`, `results/reports/dod_checklist.md`
+
+[back to the row in the table](#row-c29)
+
+#### C.31
+
+**The labels stay by capture; the share of the rows sent by other hosts is measured (2026-12-23, decided by the user).**
+
+- (a) *The difference:* for the authors only packets from 192.168.90.100, .101 and .102 are attacks (Alatram et al. 2023, section 4.1). The study follows
+  the folders of the release, so what sensors, subscribers and the broker sent during an attack carries the attack class.
+- (b) *Share:* 6,932 of 28,500 attack rows in train (24.3 %), 3,235 of 10,000 in validation (32.4 %) and 8,444 of 25,000 in test (33.8 %).
+  - In the released attack CSV it is 3,009,038 of 14,044,596 TCP and MQTT rows (21.4 %), from 17.6 % in BCF to 70.5 % in SYN.
+  - In SYN, the broker sent 542, 388 and 838 of these rows (train, validation, test), all of them to hosts that are not attack machines.
+- (c) *Effect:* the saved test predictions were scored again without these rows. This is a diagnosis; nothing is chosen on it.
+  - RF on real data: macro-F1 0.561 instead of 0.448. Trained with these rows relabelled NORMAL, it has 0.560 on the same test rows.
+  - Rule of R1 on 61 comparisons: 50 keep their verdict, 11 change.
+  - MGs-eps10 minus real data (TSTR, RF): +0.006, no effect, becomes -0.058, worse.
+  - DP at ε 5 (MGr-eps5 minus MGs-nodp, TSTR): RF -0.017, worse, becomes +0.015, better; MLP -0.033, worse, becomes -0.006, no effect.
+- (d) *Decision:* labels, models and recorded results stay as they are, and no experiment is run again. The choice is a limitation of the study.
+- (e) *Not measured:* generators trained with labels by address, the 11-class mode, the membership attacks and the sensitivity worlds.
+- (f) *Origin of the numbers:* scripts run by hand on the files of the last column, not a command of this repository. A second, separate count gives the
+  same shares and the same RF scores.
+- (g) *Content of the two SYN captures:* in SYN_DDoS-AD_1 all 96,659 packets of the attack machines are RST/ACK, none is a SYN.
+  - In SYN_DoS_AD_1 they sent about 16,000 each of SYN, ACK, CONNECT, SUBSCRIBE and RST, the same mix as in Sub_DoS_AD_11, a capture of INVALID.
+  - The files are used as released. Scores of SYN and INVALID, and confusions between the two, are read with this in mind.
+
+**Evidence:** `data/interim/6class/{train,val,test}.parquet`, the released attack CSV, `artifacts/*/preds/test.npz`, `results/runs.csv`
+
+[back to the row in the table](#row-c31)
+
+#### C.34
+
+**The simulated gateways are not configured after real ones; the memory their work needs is measured against real devices (2026-12-23, asked by the
+user).**
+
+- (a) *The simulated gateway:* a process with one CPU slot of a laptop and no memory limit. The dataset describes no gateway; five gateways and the
+  Dirichlet split are choices of this study.
+- (b) *Real devices*, read in the pages and data sheets linked here. This was not a systematic search.
+
+| Device | Role in the source | CPU | RAM |
+|---|---|---|---|
+| Milesight UG65 | gateway with MQTT integration ([Milesight](https://www.milesight.com/iot/product/lorawan-gateway/ug65)) | 4 x Cortex-A53, 1.5 GHz | 512 MB |
+| Siemens SIMATIC IOT2050 | IoT gateway; MQTT not named ([manual, 1.2](https://cache.industry.siemens.com/dl/files/016/109779016/att_1018122/v2/iot2050_operating_instructions_en_en-US.pdf)) | TI AM6528 or AM6548, 1 GHz | 1 or 2 GB |
+| Moxa UC-8100A-ME-T | IIoT gateway; MQTT not named ([data sheet, p. 2](https://moxa.com/getmedia/11085ce9-ac8b-4a2f-b7ea-0bc95ce9b820/moxa-uc-8100a-me-t-series-datasheet-v3.2.pdf)) | Cortex-A8, 1 GHz | 1 GB |
+| MultiTech Conduit | gateway for industrial IoT; MQTT not named ([data sheet](https://multitech.com/wp-content/uploads/86002282.pdf)) | ARM9, 400 MHz | printed as "128X16 MB DDR" (256 MB if 128M x 16 bit) |
+| Raspberry Pi 3 B+ | MQTT publisher and subscriber in the testbed of the dataset ([Table 3](https://doi.org/10.1016/j.comnet.2023.109809), [product page](https://www.raspberrypi.com/products/raspberry-pi-3-model-b-plus/)) | 4 x Cortex-A53, 1.4 GHz | 1 GB |
+
+- (c) *Measured:* the work of one gateway in a process of its own, on one core, with only its own rows; then the largest gateway (69,578 rows) with a
+  limit on the memory of the process.
+
+| Work of one gateway | Peak memory | Completes with | Fails with |
+|---|---|---|---|
+| FedDP-Marginal with SecAgg+, whole run (MGr-eps5, 15 gateways of 3 seeds) | 238 to 297 MB | 512 MB | 256 MB |
+| CVAE, one round (B3, largest gateway) | 300 MB | 512 MB | 256 MB |
+| CVAE with DP-SGD, one round (M1-eps5, largest gateway) | 632 to 635 MB | 1 GB | 512 MB |
+
+- (d) *Reading:* the work fits in the memory of the devices with 1 GB or more. With 512 MB only the runs without DP-SGD fit, and with 256 MB none does
+  as the code is.
+  - The operating system and an MQTT broker need memory beside it, and are not in these numbers.
+  - The hardware of a gateway changes time and memory, not the scores, so no run is repeated.
+- (e) *Not modelled or measured:* the slower processor of a gateway, network delay, packet capture and feature extraction. The measurement ran under
+  Windows on an x86 processor, not under Linux on ARM.
+- (f) *Origin of the numbers:* scripts run by hand, not a command of this repository. The vectors of FedDP-Marginal equal those the gateways sent in the
+  recorded runs.
+
+**Evidence:** `src/ppfeddata/fl/mg_app.py`, `src/ppfeddata/fl/run.py` (client resources), `artifacts/MGr-eps5_*`, `artifacts/B3_1`, `artifacts/M1-eps5_1`
+
+[back to the row in the table](#row-c34)

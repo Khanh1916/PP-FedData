@@ -58,6 +58,13 @@ Nothing to install. Open on GitHub:
 | `results/reports/scorecard.md` | every configuration on every axis: utility, ε, SecAgg, membership attack, cost |
 | `results/figures/` | the figures of the report |
 | `results/reports/data_provenance.md` | where the raw data come from and how that was checked |
+| `results/reports/dod_checklist.md` | what was checked and what failed: read the list of failed checks under the table, not only the PASS rows |
+
+To see where a number of the text comes from (needs the package, section 2; the ledger and the summary are searched where they exist):
+
+```bash
+python -m ppfeddata.cli trace 0.425 --grep MGr-eps5 TSTR
+```
 
 ## 4. Path B: the demo
 
@@ -181,7 +188,7 @@ The order and the gates are those of the spec; the README table "Running each ph
 4. The CVAE matrix (Phases 7-11). The committed `configs/best_cvae.yaml` and `configs/best_cvae_dp.yaml` let you skip `tune`, `tune-dp` and `verify-dp`. `run --stage trial --dry-run` prints the plan; `run --stage trial` runs the whole matrix for one seed in its own workspace (`artifacts/_trial`, 28.0 min on the study's machine); read `results/reports/g4_trial.md` (Gate G4), and only then `run --stage full --approve-g4` (three seeds).
 5. `aggregate` (about 75 s): summary, figures, report, `results/interpretation.json`, the generated blocks of the READMEs, the interactive page `docs/index.html`.
 6. The later rounds (optimisation O0-O4, follow-up P1-P2, Q1, R): the commands of the README table, in its order. Most write a report of their own; those whose `--help` says so need `aggregate` and `scorecard` after them. The committed `best_*.yaml` files let you skip the searches and run only the `--final` stages.
-7. `scorecard`, `recommend` and `aggregate` again (it also updates the interactive page), then `accept` (the Definition of Done, D1-D10) and `package --no-update-lock` (the reproducibility bundle `results/repro/`).
+7. `scorecard`, `recommend` and `aggregate` again (it also updates the interactive page), then `accept` (the Definition of Done, D1-D13) and `package --no-update-lock` (the reproducibility bundle `results/repro/`).
 
 Runs are keyed by their name and seed: a finished run is skipped when a command is repeated, and `--no-resume` forces it again where the command has that option.
 

@@ -32,8 +32,3 @@ def first_values(series: pd.Series) -> pd.Series:
     first element is the only value comparable between Normal and Attack rows.
     """
     return series.map(lambda c: (parse_multi(c) or [None])[0])
-
-
-def count_values(series: pd.Series) -> pd.Series:
-    """Number of elements per cell (not used as a feature after G1; kept for audits and tests)."""
-    return series.map(lambda c: len(parse_multi(c)))

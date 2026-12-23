@@ -25,6 +25,7 @@ run and start it again. Run one file with `python -m pytest -q tests/test_margin
 | `test_experiment.py` | Phase 11: the experiment matrix, planning against the ledger, resume |
 | `test_aggregate.py`, `test_interpret.py` | Phases 11-12: summary, figures, final report, interpretation rules R1-R6 and red flags |
 | `test_demo.py`, `test_accept.py` | Phase 13: limitations, demo logic, generated README blocks and links, report links, acceptance checks |
+| `test_audit.py` | SPEC_DEVIATIONS C.29: the exact epsilon of FedDP-Marginal and the rows D11-D13 of `accept`, each with a planted error it has to find; `trace` |
 | `test_live_demo.py` | the live terminal demo: same messages in both languages, language menu, progress reader, timed pause, retry after a dead worker, outputs apart from the study |
 | `test_explorer.py` | the interactive page: the committed page equals the template with the committed JSON, same texts in both languages, scores equal to the scorecard, shares and counts add up, no network request, a flat look (no rounded corner, shadow or gradient), the full names of the attack classes, the animated picture of the READMEs (drawn from the committed JSON, masks that cancel, moves by CSS alone, last frame without motion), bins and shares on toy columns, the update after `aggregate` (rebuilt once for new runs, old page kept on a failure, only for the recorded study) |
 | `test_fed_classifier.py`, `test_mia.py` | follow-ups: the IDS trained by FL, federated SMOTE, sensitivity worlds (A2, A4, A5), membership attacks with model access |

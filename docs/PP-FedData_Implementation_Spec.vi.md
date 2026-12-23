@@ -107,7 +107,7 @@ ppfeddata/
 ├── requirements.txt, requirements-lock.txt, README.md, README.vi.md, BLOCKERS.md (nếu có)
 ```
 
-CLI thống nhất: `python -m ppfeddata.cli <lệnh> --config ...` với lệnh ∈ {`inventory`, `harmonize`, `sample`, `preprocess`, `check`, `baseline`, `tune`, `b2`, `benchmark`, `b3`, `m1`, `tune-dp`, `verify-dp`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run`, `aggregate`, `demo`, `package`, `accept`, `fed-baseline`, `sensitivity`, `mia`, `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal`, `robustness`, `privacy-units`, `ids-followup`, `mg-nodp`, `check-extraction`, `extract-normal`, `split-check`, `mg-select`, `compare-published`, `noise-signal`, `b3-k1-check`, `explorer`} (**v1.3**, `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal` và `robustness` **v1.4**; the last three are the follow-ups after Phase 13: the classifier trained directly by FL, the extensions A4/A5, and membership inference with access to the released model).
+CLI thống nhất: `python -m ppfeddata.cli <lệnh> --config ...` với lệnh ∈ {`inventory`, `harmonize`, `sample`, `preprocess`, `check`, `baseline`, `tune`, `b2`, `benchmark`, `b3`, `m1`, `tune-dp`, `verify-dp`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run`, `aggregate`, `demo`, `package`, `accept`, `fed-baseline`, `sensitivity`, `mia`, `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal`, `robustness`, `privacy-units`, `ids-followup`, `mg-nodp`, `check-extraction`, `extract-normal`, `split-check`, `mg-select`, `compare-published`, `noise-signal`, `b3-k1-check`, `explorer`, `trace`} (**v1.3**, `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal` và `robustness` **v1.4**; the last three are the follow-ups after Phase 13: the classifier trained directly by FL, the extensions A4/A5, and membership inference with access to the released model).
 
 ---
 
@@ -656,7 +656,7 @@ Sau đó chạy lại Phase 4 (và Phase 3 nếu đổi bộ lọc dòng hoặc 
   - Kiểm tra độ nhạy bắt buộc: lặp lại bằng **bootstrap theo stream** (rút nguyên stream), đánh dấu † khi kết luận đổi.
 - **R3:** chỉ báo cáo mức mất B2 − B3. **R4:** so DP với `B3-plain` (cùng decoder, điểm ε = ∞); "đường cong đơn điệu hợp lý" = bước sang ε lớn hơn không làm xấu đi quá std lớn nhất của hai điểm. **R5:** "trong nhiễu" = kết luận "không tác dụng" theo luật R1.
 - **R6:** B2 gộp dữ liệu thật nên **không đủ điều kiện** (vẫn có trong bảng); các cấu hình "không tệ hơn bản tốt nhất theo luật R1" coi là **hoà**, hoà được phá theo mức bảo vệ hình thức (ε hữu hạn, càng nhỏ càng mạnh; rồi SecAgg). Báo cáo thêm nhánh "cần bảo đảm DP" (bỏ riêng điều kiện overhead) và xếp hạng theo TSTR bên cạnh TAug.
-- **Cờ đỏ:** F1 (B0 ≥ `f1_near_one`), F2 (TSTR hơn B0 theo luật R1; nếu bị kích hoạt phải điều tra bằng cách so với tham chiếu thật cân bằng lớp B1b, tín hiệu cân bằng lớp trong recall, và việc không dùng test để fit/tune), F3 (trùng lặp > `dup_rate_max` hoặc DCR ratio < `dcr_ratio_min`), F4 (std > `seed_std_redflag`; phân biệt dòng trong và ngoài ma trận), F5 (ε báo cáo khác ε tính lại độc lập quá `eps_recompute_rtol`).
+- **Cờ đỏ:** F1 (B0 ≥ `f1_near_one`), F2 (TSTR hơn B0 theo luật R1; nếu bị kích hoạt phải điều tra bằng cách so với tham chiếu thật cân bằng lớp B1b, tín hiệu cân bằng lớp trong recall, và việc không dùng test để fit/tune), F3 (trùng lặp > `dup_rate_max` hoặc DCR ratio < `dcr_ratio_min`), F4 (std > `seed_std_redflag`; phân biệt dòng trong và ngoài ma trận), F5 (ε báo cáo khác ε tính lại độc lập quá `eps_recompute_rtol`; với FedDP-Marginal, có ε báo cáo là cận trên, thì khi ε chính xác cao hơn nó quá 0,1 %).
 - **Báo cáo mục 9 sinh từ `interpretation.json`, không viết tay số.**
   - Báo cáo phải có:
     - (9.9) giải trình vì sao dùng CVAE khi R1, R2 âm: CVAE là **tiền đề thiết kế** của đề tài chứ không phải kết quả so sánh bộ
@@ -847,6 +847,7 @@ Gate.
     hiển thị, phân tích hai lượt), capture SYN_DDoS-AD_1 tác giả xuất cả hai chiều, và nghiên cứu thứ nhất dùng bản trích
     mọi gói.
 - [ ] README đủ để người khác chạy lại từ đầu (**v1.3:** cả hai bản README; phép thử thật là cài trên máy/venv sạch).
+- [ ] Mọi kiểm tra trong báo cáo từng phase đều đạt, hoặc mục không đạt được xem xét trong `SPEC_DEVIATIONS.md`; nhiễu mà client FedDP-Marginal đã gửi khớp với ε của nó; mọi lựa chọn đã ghi suy ra được từ điểm validation (C.29).
 
 ---
 
@@ -869,6 +870,7 @@ Chỉ dùng khi giao các bước cho một AI agent; người chạy tay bỏ q
     mục 3 và Phase 1 ghi `normal_csv_dir` và `expected_counts` của vòng R (trước đây chỉ có ở khối vòng R của Phase 14); khối `results` của README
     viết theo ngôn ngữ của từng file; luật không đổi.
   - 2026-10-25: Phase 4, 5, 9 và 11 đánh dấu số và tên của nghiên cứu thứ nhất cạnh số và tên của vòng R (SPEC_DEVIATIONS R.8).
+  - 2026-12-23: F5 kiểm cả FedDP-Marginal, Definition of Done thêm một ô, lệnh mới `trace` (SPEC_DEVIATIONS C.29).
 - **v1.5, vòng R (2026-10-15/16):** trích lại Normal theo thiết lập của tác giả và chạy lại toàn bộ; lưới MG 3 seed, ε 0,5 / 2 / 20 cho MG, cấu hình chính chọn theo val ở mọi ε; A2, A3 cho CVAE, SMOTE liên kết; lệnh mới `extract-normal`.
 - **v1.5, bổ sung nguồn gốc dữ liệu (2026-10-13):** kiểm chứng nguồn gốc dữ liệu thô (tệp so với bản phát hành Kaggle, CSV Normal trích từ PCAP, quy trình so với CSV của tác giả, tái tạo thiết lập xuất của tác giả, ảnh hưởng lên kết quả); lệnh mới `check-extraction`, thư mục `tools/`; thêm một hạn chế vào Definition of Done.
 - **v1.5, bổ sung vòng Q1 (2026-10-12):** FedDP-Marginal không DP, qua SecAgg+ và qua các vòng Flower thường (tham chiếu ε = ∞ của khung), mục 9.12, kịch bản `hidden-tables` của `recommend`; lệnh mới `mg-nodp`.

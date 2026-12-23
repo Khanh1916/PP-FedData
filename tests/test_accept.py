@@ -165,7 +165,7 @@ def test_accept_on_the_repository(tmp_path, monkeypatch):
     from ppfeddata.utils import load_config
     path, items = ac.write_report(load_config(), regenerate=False, out=tmp_path / "dod.md")
     by = {i.id: i for i in items}
-    assert path.exists() and len(items) == 12
+    assert path.exists() and len(items) == 15
     assert by["D1"].status == "PASS" and by["D2"].status == "PASS" and by["D4"].status == "PASS" and by["D9"].status == "PASS"
     assert by["D7"].status == "PARTIAL"                                                                  # not regenerated: the row says so
     assert by["D10"].status in ("PASS", "PARTIAL", "FAIL") and by["D6c"].status in ("PASS", "FAIL")

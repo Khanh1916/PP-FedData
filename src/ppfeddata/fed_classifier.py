@@ -39,7 +39,6 @@ logger = logging.getLogger("ppfeddata.fed_classifier")
 NAMES = ("FedMLP", "FedMLPcw", "CentMLP", "CentMLPcw")
 EXTRA = ("FedMLPsm",)                    # round R: federated SMOTE (run with `fed-baseline --only FedMLPsm --merge`)
 REFERENCES = {"B0-mlp": "real data only (pooled)", "B1b-mlp": "SMOTE (pooled)", "B3-TSTR-mlp": "CVAE + FL, synthetic data only", "M2-TSTR-mlp": "CVAE + FL + SecAgg, synthetic data only"}
-OUT = Path("results") / "fed_classifier.json"
 LONGER = 100                             # the second budget (rounds), against the 30 of the federated CVAE
 BATCH, LR = 256, 1.0e-3                  # the CVAE's own batch size and learning rate; nothing was tuned here
 

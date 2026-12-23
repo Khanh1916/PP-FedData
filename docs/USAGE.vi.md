@@ -58,6 +58,13 @@ Không cần cài gì. Mở trên GitHub:
 | `results/reports/scorecard.md` | mọi cấu hình trên mọi trục: tiện ích, ε, SecAgg, tấn công suy luận thành viên, chi phí |
 | `results/figures/` | các hình của báo cáo |
 | `results/reports/data_provenance.md` | dữ liệu thô đến từ đâu và đã được kiểm tra thế nào |
+| `results/reports/dod_checklist.md` | đã kiểm tra gì và mục nào không đạt: đọc danh sách mục không đạt dưới bảng, đừng chỉ xem dòng PASS |
+
+Để xem một con số trong văn bản lấy từ đâu (cần cài gói, mục 2; sổ chạy và bảng tổng hợp được tìm khi có trên máy):
+
+```bash
+python -m ppfeddata.cli trace 0.425 --grep MGr-eps5 TSTR
+```
 
 ## 4. Lối B: demo
 
@@ -181,7 +188,7 @@ Thứ tự và các gate là của spec; bảng "Chạy từng Phase" trong READ
 4. Ma trận CVAE (Phase 7-11). `configs/best_cvae.yaml` và `configs/best_cvae_dp.yaml` đã commit nên có thể bỏ qua `tune`, `tune-dp` và `verify-dp`. `run --stage trial --dry-run` in ra kế hoạch; `run --stage trial` chạy cả ma trận cho một seed trong không gian làm việc riêng (`artifacts/_trial`, 28,0 phút trên máy của nghiên cứu); đọc `results/reports/g4_trial.md` (Gate G4), rồi mới chạy `run --stage full --approve-g4` (ba seed).
 5. `aggregate` (khoảng 75 giây): bảng tóm tắt, hình, báo cáo, `results/interpretation.json`, các khối sinh tự động của hai README, trang tương tác `docs/index.html`.
 6. Các vòng sau (tối ưu O0-O4, tiếp theo P1-P2, Q1, R): các lệnh trong bảng của README, theo đúng thứ tự. Phần lớn tự viết báo cáo riêng; lệnh nào có `--help` ghi như vậy thì cần chạy `aggregate` và `scorecard` sau nó. Các file `best_*.yaml` đã commit cho phép bỏ qua các lần tìm kiếm và chỉ chạy các bước `--final`.
-7. `scorecard`, `recommend` và `aggregate` lần nữa (lệnh này cũng cập nhật trang tương tác), rồi `accept` (Definition of Done, D1-D10) và `package --no-update-lock` (gói tái lập `results/repro/`).
+7. `scorecard`, `recommend` và `aggregate` lần nữa (lệnh này cũng cập nhật trang tương tác), rồi `accept` (Definition of Done, D1-D13) và `package --no-update-lock` (gói tái lập `results/repro/`).
 
 Mỗi lần chạy được nhận diện bằng tên và seed: lần chạy đã xong sẽ được bỏ qua khi lặp lại lệnh, và `--no-resume` buộc chạy lại ở những lệnh có tùy chọn này.
 

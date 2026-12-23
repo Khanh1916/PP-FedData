@@ -1321,7 +1321,7 @@ nhiễu: M3-local), mỗi mô hình đánh giá hai biến thể đều nằm tr
 - Biến thể nhiễu phần dư DP thắng ở 8/26 thử nghiệm nhưng không ở nhóm đầu (tốt nhất 0,251); ở #27 nó cho 0,269.
 - **ε = 1 dừng ở 5 thử nghiệm:** #0 (anchor) 0,206, #3 0,128; #1, #2 lỗi; #4 bị dừng giữa chừng và được đánh dấu FAIL. **ε = 10 chưa chạy.**
 - **Lỗi:** mọi thử nghiệm có width 256 (ε 5: #1, #9, #20, #22; ε 1: #1) và một lần batch 2048 / latent 32 (ε 1: #2; cùng tham số ở ε 5 thì chạy được)
-  chết vì actor Ray mất kết nối (Windows 10054) sau 3 lần thử: rất có thể hết RAM (gradient từng mẫu của Opacus × 5 actor song song, máy 16,9 GB).
+  chết vì actor Ray mất kết nối (Windows 10054) sau 3 lần thử: rất có thể hết RAM (gradient từng mẫu của Opacus × 5 actor song song, máy có 15,7 GB bộ nhớ dùng được).
   Chưa đánh giá trên test, chưa có số 3 seed
 
 **Bằng chứng:** `artifacts/optuna_dpfull_eps{5,1}_6class.db`, `artifacts/o1_search.log`, `configs/best_cvae_dp_full.yaml` (chỉ có ε 5)
@@ -2521,7 +2521,12 @@ kiểm tra ở các giá trị lân cận).
 | C.26 | (không có trong spec) Có link từ dòng của nhật ký này tới toàn văn (C.25), nhưng không có link quay lại | **Mỗi mục toàn văn kết thúc bằng một link quay lại dòng của nó (2026-12-22, người dùng yêu cầu).** Các tài liệu khác không thêm: vài link trong trang của chúng dẫn tới mục đọc tiếp, không rời khỏi một bảng | cả hai nhật ký, `tests/test_docs.py` | ĐÃ SỬA |
 | C.27 | C.21: tiêu đề là dòng bấm của phần thu gọn, nên biểu tượng link của GitHub nằm đè lên mũi tên và nhận cú bấm | **Tiêu đề của mục thu gọn đứng phía trên phần thu gọn (2026-12-22, người dùng yêu cầu).** Dòng bấm để mở nói bên trong có gì; chín mục của C.21 vẫn thu gọn | `README.md`, `README.vi.md`, `tests/test_docs.py` | ĐÃ SỬA |
 | C.28 | C.18: live demo trong terminal được mô tả ở `demo/README.md` và hướng dẫn sử dụng, nhưng mục Demo của README chỉ nêu trang Streamlit | **Mục Demo mô tả cả hai demo (2026-12-22, người dùng yêu cầu).** Năm trang của ứng dụng thành danh sách, còn live demo có lệnh chạy, huấn luyện gì, ghi vào đâu và cần gì | `README.md`, `README.vi.md` | ĐÃ SỬA |
+| C.29 | 12.7: F5 chỉ tính lại ε cho các run CVAE; 13.7: `accept` không cho thấy các kiểm tra không đạt nằm trong báo cáo từng phase | <a id="row-c29"></a>**FedDP-Marginal có trong kiểm tra ε, và `accept` cho thấy các kiểm tra không đạt của từng phase (2026-12-23, người dùng yêu cầu).** [toàn văn bên dưới](#c29) | `src/ppfeddata/audit.py`, `results/reports/dod_checklist.md`, `tests/test_audit.py` | TỰ QUYẾT (luật ở (b)), phần còn lại ĐÃ SỬA |
+| C.30 | (không có trong spec) Tên còn sót trong code: 4 tên không nơi nào dùng, 6 hàm chỉ test dùng | **Đã bỏ code còn sót (2026-12-23, người dùng duyệt).** Báo cáo cuối và `results/summary.csv` tạo ra khi không có chúng giống hệt từng byte. Các test của `classify_value` kiểm một bản sao; nay chúng chạy hàm đếm định dạng thật, `format_audit_chunk`, vốn chưa có test nào. `preprocess.multi_value` cũng không được code nào đọc, nhưng được giữ kèm ghi chú: bỏ nó thì config hash của các run đã ghi thay đổi | `demo_lib.py`, `fed_classifier.py`, `mg_select.py`, `models/marginal.py`, `data/harmonize.py`, `data/parse_multi.py`, `eval/overhead.py`, `configs/default.yaml`, `tests/test_harmonize.py` | ĐÃ SỬA |
+| C.31 | (không có trong spec) Tác giả bộ dữ liệu gán nhãn gói theo địa chỉ của máy tấn công; nghiên cứu gán cho mọi dòng của capture tấn công lớp của capture đó, và chưa biết tỷ lệ các dòng liên quan | <a id="row-c31"></a>**Giữ nhãn theo capture; tỷ lệ các dòng do máy khác gửi đã được đo (2026-12-23, người dùng quyết định).** [toàn văn bên dưới](#c31) | cột `source` của `data/interim/6class/`, `artifacts/*/preds/test.npz` | ĐÃ QUYẾT |
 | C.32 | C.29 (g): `robustness` đổi thẳng `fl.num_clients`, nên cách chia 10 và 20 client của nó lấy tên file của cách chia chính | **Cách chia có số client khác 5 có file riêng, `_k<K>` (2026-12-23).** Các file chính giữ nguyên tên và nội dung: 14 file mức bản ghi trên đĩa trùng với bản bốc lại từ seed, và không run nào phải chạy lại. Đặc tả đã lưu của `MGs-k10-eps5` và `MGs-k20-eps5` (seed 0) vẫn ghi tên file chính, nên D12 vẫn bốc lại client của hai run này | `src/ppfeddata/partition.py`, `tests/test_fl.py` | ĐÃ SỬA |
+| C.33 | C.12 (c): điểm chạy sau của `mg-select` phải lưu thiết lập không làm tròn | **State của `mg-select` lưu đủ mọi chữ số của thiết lập (2026-12-23).** Nhờ đó bản được test ở một ε sau đúng là bản được chọn. `select` cũng giữ các điều kiện dừng đã ghi của ε = 1, nơi nó vốn sẽ huấn luyện lại 8 cấu hình tham chiếu, và lần chạy tiếp chốt số lần lấy mẫu lại của bootstrap trên cùng cấu hình như lần đầu. Bản ghi của ε = 1 không đổi: lưu lại cho ra đúng file cũ. `select --eps` chạy từng điểm riêng, và `report` nêu các điểm được thêm sau và giữ các phép so sánh của mọi điểm. ε = 5, điểm mà C.10 đã bỏ, được bắt đầu chạy bằng tùy chọn này; chưa có kết quả | `mg_select.py` (`_exact`, `save_state`, `run_select`, báo cáo), `cli.py`, `tests/test_mg_select.py` | ĐÃ SỬA |
+| C.34 | 8 (mô phỏng): mỗi gateway là một Flower client trong một Ray actor; chưa nêu gateway thật nào làm mẫu | <a id="row-c34"></a>**Các gateway giả lập không được cấu hình theo gateway thật; bộ nhớ mà phần việc của chúng cần được đo và đối chiếu với thiết bị thật (2026-12-23, người dùng yêu cầu).** [toàn văn bên dưới](#c34) | ở dưới | ĐÃ GHI |
 
 #### C.1
 
@@ -2992,7 +2997,7 @@ kiểm tra ở các giá trị lân cận).
 - (a) *Vì sao thay C.5 (b) [bằng chứng]:* điểm out-of-bag trên dòng sinh đo mức một rừng học được phân phối sinh, mà mức này cứ tăng khi rút thêm dòng
   từ phân phối đó, và không nói gì về dòng thật.
   - Trong lần kiểm tra mã của C.7 (p) (3 seed, không phải kết quả) nó tăng quá một sai số chuẩn ở mọi lần nhân đôi từ 128 đến 131.072 dòng mỗi lớp, và
-    rừng kế tiếp làm máy hết bộ nhớ (16 GB); với 18 seed sai số chuẩn nhỏ hơn, nên lần tìm sẽ chạy tới mức chặn 2²⁰ dòng mỗi lớp (C.7 (d)), mức máy
+    rừng kế tiếp làm máy hết bộ nhớ (lắp 16 GB, dùng được 15,7 GB); với 18 seed sai số chuẩn nhỏ hơn, nên lần tìm sẽ chạy tới mức chặn 2²⁰ dòng mỗi lớp (C.7 (d)), mức máy
     này không huấn luyện được.
   - Người nghiên cứu được đưa ba cách (validation, một cỡ cố định, điểm out-of-bag với mức chặn theo bộ nhớ) và đã chọn validation.
 - (b) *Nhánh quy tắc và điểm khởi đầu của các lần tìm [T]:* `rule_rows`: tổng theo lớp đọc từ Release 1 (tổng có nhiễu bị âm thì tính là 0), cộng lại
@@ -3570,3 +3575,105 @@ GitHub và đo ở bề rộng của trang.
 báo cáo, `results/reports/`, các tài liệu Markdown, `tests/test_md_layout.py`
 
 [quay lại dòng trong bảng](#row-c25)
+
+#### C.29
+
+**FedDP-Marginal có trong kiểm tra ε, và `accept` cho thấy các kiểm tra không đạt của từng phase (2026-12-23, người dùng yêu cầu).**
+
+- (a) *Epsilon:* F5 nay kiểm cả mọi run FedDP-Marginal có DP, 121 run và 566 giá trị ε (giá trị báo cáo, và giá trị khi chỉ một số client trung
+  thực).
+  - Nhiễu Skellam: phân kỳ Rényi được cộng trực tiếp trên xác suất của nhiễu, không lấy từ cận dùng để hiệu chỉnh các run.
+  - Nhiễu Gaussian: giải đường đánh đổi chính xác của cơ chế, không dùng phép đổi từ zCDP.
+  - Không giá trị chính xác nào cao hơn giá trị báo cáo. Nó thấp hơn 0 đến 12,1 % với Skellam và 11,5 đến 29,6 % với nhiễu Gaussian.
+- (b) *Luật (tự quyết):* ε báo cáo của bộ sinh này là cận trên, nên F5 chỉ kích hoạt khi giá trị chính xác cao hơn nó quá 0,1 %.
+  Giá trị thấp hơn nằm ở phía an toàn và chỉ được nêu ra. Luật cho CVAE không đổi.
+- (c) *Phần không kiểm được:* 45 run của MGd, MGl và MGb không lưu mức nhiễu. Mức nhiễu của chúng được hiệu chỉnh lại, nên chỉ phần tính ε được kiểm.
+- (d) *Danh mục nghiệm thu:* `accept` có thêm ba dòng, và D3 nay đọc stream từ chính các dòng dữ liệu, không từ bản ghi của phép chia.
+  - D11 nêu tên mọi kiểm tra không đạt trong báo cáo từng phase. Dòng này là PARTIAL khi còn một mục không đạt, và là FAIL nếu nhật ký chưa xem xét mục đó.
+  - D12 lấy vector mỗi client đã gửi trừ số đếm thật của nó: 94 run, 10.578.650 giá trị, phương sai bằng 0,986 đến 1,023 lần mức cần có, độ lệch lớn
+    nhất 3,5 sai số chuẩn. Sai lệch 2 đến 6 % của phương sai sẽ bị phát hiện, tuỳ lần phát hành.
+  - D13 áp lại luật của từng lần tìm kiếm đã ghi lên điểm validation của nó: 26 trên 26 cho đúng lựa chọn đã ghi.
+- (e) *Các kiểm tra không đạt:* 6 trên 33. Ba mục đã được xem xét trước đây (7.6, 8.6, C.17), ba mục được xem xét ở đây.
+  - `val_loss_monotone_in_eps`: validation loss trung bình là 5,81 ở ε 5 và 5,97 ở ε 10. Một seed gây ra điều này (7,71 lên 8,55); hai seed kia giảm (4,29
+    xuống 4,18, 5,43 xuống 5,17). Ba seed chưa đủ để kết luận thứ tự.
+  - `m2_f1_within_seed_std_of_b3`: TAug-MLP của M2 cao hơn B3 0,0216, độ lệch chuẩn theo seed 0,0115, ở cả ba seed (+0,0102, +0,0296, +0,0251). Các run chỉ
+    khác nhau ở nhiễu cỡ 1e-5 chỉ có cho seed 0, và chúng lệch nhau tới 0,0161. Secure aggregation không có lý do gì để tăng điểm: nguyên nhân còn để ngỏ.
+  - `m3_f1_within_seed_std_of_m1`: 1 trên 8 phép so sánh, TAug-RF của biến thể ngoài ε, +0,0004 với độ lệch chuẩn theo seed 0,0002.
+- (f) *Nguồn của một con số:* `trace 0.425 --grep MGr-eps5 TSTR-rf` liệt kê mọi giá trị đã lưu làm tròn ra số đó, vị trí và lệnh ghi ra nó.
+  Không kèm từ khoá thì riêng 0.425 khớp khoảng 200 giá trị, nên khớp không phải là bằng chứng.
+- (g) *Phát hiện trong lúc làm, chưa sửa:* `robustness` lưu cách chia 10 và 20 client dưới tên file của cách chia chính, rồi cách chia chính được bốc lại
+  từ seed. Không con số nào sai, nhưng file không còn giữ các client của hai run đó; D12 bốc lại chúng.
+- (h) *Giới hạn:* các kiểm tra này do cùng người làm nghiên cứu viết. Chúng tìm ra chỗ lệch giữa hai đoạn mã, không tìm ra ý tưởng sai mà cả hai cùng
+  mắc; việc đó vẫn cần người ngoài đọc.
+
+**Bằng chứng:** `src/ppfeddata/audit.py`, `src/ppfeddata/eval/dp_check.py`, `src/ppfeddata/interpret.py`, `interpret_report.py`, `acceptance.py`,
+`cli.py` (`trace`), `tests/test_audit.py` (cài một lỗi cho mỗi kiểm tra), `results/interpretation.json`, `results/reports/dod_checklist.md`
+
+[quay lại dòng trong bảng](#row-c29)
+
+#### C.31
+
+**Giữ nhãn theo capture; tỷ lệ các dòng do máy khác gửi đã được đo (2026-12-23, người dùng quyết định).**
+
+- (a) *Khác biệt:* với tác giả, chỉ gói từ 192.168.90.100, .101 và .102 là tấn công (Alatram et al. 2023, mục 4.1). Nghiên cứu theo
+  thư mục của bản phát hành, nên những gì cảm biến, subscriber và broker gửi trong lúc có tấn công đều mang lớp tấn công.
+- (b) *Tỷ lệ:* 6.932 trên 28.500 dòng tấn công ở train (24,3 %), 3.235 trên 10.000 ở validation (32,4 %) và 8.444 trên 25.000 ở test (33,8 %).
+  - Trong CSV tấn công được phát hành là 3.009.038 trên 14.044.596 dòng TCP và MQTT (21,4 %), từ 17,6 % ở BCF đến 70,5 % ở SYN.
+  - Trong SYN, broker gửi 542, 388 và 838 dòng trong số này (train, validation, test), tất cả đều gửi tới máy không phải máy tấn công.
+- (c) *Ảnh hưởng:* các dự đoán test đã lưu được chấm lại khi bỏ các dòng này. Đây là chẩn đoán; không chọn gì dựa trên nó.
+  - RF trên dữ liệu thật: macro-F1 0,561 thay vì 0,448. Khi huấn luyện với các dòng này gán lại là NORMAL, nó đạt 0,560 trên cùng các dòng test.
+  - Luật của R1 trên 61 phép so sánh: 50 giữ nguyên kết luận, 11 thay đổi.
+  - MGs-eps10 trừ dữ liệu thật (TSTR, RF): +0,006, không khác, thành -0,058, kém hơn.
+  - DP ở ε 5 (MGr-eps5 trừ MGs-nodp, TSTR): RF -0,017, kém hơn, thành +0,015, tốt hơn; MLP -0,033, kém hơn, thành -0,006, không khác.
+- (d) *Quyết định:* nhãn, mô hình và kết quả đã ghi giữ nguyên, không chạy lại thí nghiệm nào. Lựa chọn này là một hạn chế của nghiên cứu.
+- (e) *Chưa đo:* bộ sinh huấn luyện với nhãn theo địa chỉ, chế độ 11 lớp, các tấn công thành viên và các thế giới độ nhạy.
+- (f) *Nguồn của các con số:* script chạy tay trên các file ở cột cuối, không phải một lệnh của repo này. Một lần đếm thứ hai, làm riêng, cho
+  cùng tỷ lệ và cùng điểm RF.
+- (g) *Nội dung hai capture SYN:* trong SYN_DDoS-AD_1, cả 96.659 gói của máy tấn công đều là RST/ACK, không gói nào là SYN.
+  - Trong SYN_DoS_AD_1 chúng gửi mỗi loại khoảng 16.000 gói SYN, ACK, CONNECT, SUBSCRIBE và RST, cùng thành phần với Sub_DoS_AD_11, một capture của
+    INVALID.
+  - Các file được dùng đúng như bản phát hành. Điểm của SYN và INVALID, và nhầm lẫn giữa hai lớp, cần đọc với lưu ý này.
+
+**Bằng chứng:** `data/interim/6class/{train,val,test}.parquet`, CSV tấn công được phát hành, `artifacts/*/preds/test.npz`, `results/runs.csv`
+
+[quay lại dòng trong bảng](#row-c31)
+
+#### C.34
+
+**Các gateway giả lập không được cấu hình theo gateway thật; bộ nhớ mà phần việc của chúng cần được đo và đối chiếu với thiết bị thật (2026-12-23,
+người dùng yêu cầu).**
+
+- (a) *Gateway giả lập:* một tiến trình dùng một suất CPU của laptop, không giới hạn bộ nhớ. Bộ dữ liệu không mô tả gateway nào; số năm gateway và cách
+  chia Dirichlet là lựa chọn của nghiên cứu này.
+- (b) *Thiết bị thật*, đọc trong các trang và tài liệu có liên kết ở đây. Đây không phải tìm kiếm có hệ thống.
+
+| Thiết bị | Vai trò theo nguồn | CPU | RAM |
+|---|---|---|---|
+| Milesight UG65 | gateway có tích hợp MQTT ([Milesight](https://www.milesight.com/iot/product/lorawan-gateway/ug65)) | 4 x Cortex-A53, 1,5 GHz | 512 MB |
+| Siemens SIMATIC IOT2050 | IoT gateway; không nêu MQTT ([tài liệu, 1.2](https://cache.industry.siemens.com/dl/files/016/109779016/att_1018122/v2/iot2050_operating_instructions_en_en-US.pdf)) | TI AM6528 hoặc AM6548, 1 GHz | 1 hoặc 2 GB |
+| Moxa UC-8100A-ME-T | IIoT gateway; không nêu MQTT ([data sheet, tr. 2](https://moxa.com/getmedia/11085ce9-ac8b-4a2f-b7ea-0bc95ce9b820/moxa-uc-8100a-me-t-series-datasheet-v3.2.pdf)) | Cortex-A8, 1 GHz | 1 GB |
+| MultiTech Conduit | gateway cho IoT công nghiệp; không nêu MQTT ([data sheet](https://multitech.com/wp-content/uploads/86002282.pdf)) | ARM9, 400 MHz | in là "128X16 MB DDR" (256 MB nếu là 128M x 16 bit) |
+| Raspberry Pi 3 B+ | publisher và subscriber MQTT trong testbed của bộ dữ liệu ([Bảng 3](https://doi.org/10.1016/j.comnet.2023.109809), [trang sản phẩm](https://www.raspberrypi.com/products/raspberry-pi-3-model-b-plus/)) | 4 x Cortex-A53, 1,4 GHz | 1 GB |
+
+- (c) *Đã đo:* phần việc của một gateway trong một tiến trình riêng, trên một nhân, chỉ với các dòng của chính nó; rồi gateway lớn nhất (69.578 dòng)
+  khi giới hạn bộ nhớ của tiến trình.
+
+| Phần việc của một gateway | Bộ nhớ đỉnh | Chạy xong với | Không chạy được với |
+|---|---|---|---|
+| FedDP-Marginal với SecAgg+, cả lần chạy (MGr-eps5, 15 gateway của 3 seed) | 238 đến 297 MB | 512 MB | 256 MB |
+| CVAE, một vòng (B3, gateway lớn nhất) | 300 MB | 512 MB | 256 MB |
+| CVAE với DP-SGD, một vòng (M1-eps5, gateway lớn nhất) | 632 đến 635 MB | 1 GB | 512 MB |
+
+- (d) *Cách đọc:* phần việc vừa với bộ nhớ của các thiết bị có từ 1 GB. Với 512 MB chỉ các lần chạy không có DP-SGD vừa, và với 256 MB thì không phần
+  nào chạy được với code hiện tại.
+  - Hệ điều hành và MQTT broker cần thêm bộ nhớ bên cạnh, và không nằm trong các số này.
+  - Phần cứng của gateway làm đổi thời gian và bộ nhớ, không làm đổi điểm số, nên không chạy lại lần nào.
+- (e) *Chưa mô phỏng hoặc chưa đo:* bộ xử lý chậm hơn của gateway, độ trễ mạng, việc bắt gói và trích đặc trưng. Phép đo chạy trên Windows với bộ xử lý
+  x86, không phải Linux trên ARM.
+- (f) *Nguồn của các số:* script chạy tay, không phải một lệnh của repo này. Các vector của FedDP-Marginal trùng với những gì các gateway đã gửi trong
+  các run đã ghi.
+
+**Bằng chứng:** `src/ppfeddata/fl/mg_app.py`, `src/ppfeddata/fl/run.py` (tài nguyên của client), `artifacts/MGr-eps5_*`, `artifacts/B3_1`,
+`artifacts/M1-eps5_1`
+
+[quay lại dòng trong bảng](#row-c34)

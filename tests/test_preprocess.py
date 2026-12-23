@@ -12,7 +12,7 @@ pytest.importorskip("scipy")
 pytest.importorskip("pyarrow")
 
 from ppfeddata.data.harmonize import SHARED_COLUMNS  # noqa: E402
-from ppfeddata.data.parse_multi import count_values, first_values, parse_multi  # noqa: E402
+from ppfeddata.data.parse_multi import first_values, parse_multi  # noqa: E402
 from ppfeddata.data.preprocess import (  # noqa: E402
     Preprocessor, label_map, load_decisions, processed_dir, run_preprocess,
 )
@@ -79,10 +79,9 @@ class TestParseMulti:
     def test_empty(self, cell):
         assert parse_multi(cell) == []
 
-    def test_first_and_count(self):
+    def test_first(self):
         s = pd.Series(["40,41", None, "7", ""])
         assert first_values(s).tolist() == ["40", None, "7", None]
-        assert count_values(s).tolist() == [2, 0, 1, 0]
 
 
 class TestTransform:

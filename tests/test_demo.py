@@ -18,6 +18,7 @@ from ppfeddata import package as pk  # noqa: E402
 from ppfeddata import readme_gen as rg  # noqa: E402
 from ppfeddata.cli import build_parser  # noqa: E402
 from ppfeddata.data.preprocess import Preprocessor  # noqa: E402
+from ppfeddata.eval.runs import run_id  # noqa: E402
 from ppfeddata.models.cvae import build_layout  # noqa: E402
 from ppfeddata.models.generate import gen_stats_from_cfg, generate  # noqa: E402
 from ppfeddata.models.train import train_cvae  # noqa: E402
@@ -124,6 +125,12 @@ def test_sample_is_deterministic_and_is_the_generate_of_the_evaluation(world):
     assert a.variant == "residual" and len(a.table) == 90 and a.classes == CLASSES
 
 
+def synthetic_path(cfg, g, seed, variant):
+    """The synthetic set the evaluation saved for this model: `<run>[-plain]_<seed>/synthetic.npz` (B2 has no separate plain run)."""
+    name = g.run_name + ("-plain" if variant == "plain" and g.kind not in ("b2", "mg") else "")
+    return Path(cfg["compute"]["artifacts_dir"]) / run_id(name, int(seed), cfg["label_mode"]) / "synthetic.npz"
+
+
 def test_sample_reproduces_the_synthetic_set_the_evaluation_saved(world):
     """The claim of the demo: same model, seed and counts give the rows of artifacts/<run>/synthetic.npz."""
     k, target = 3, int(world.cfg["generate"]["target_per_class"])
@@ -131,13 +138,13 @@ def test_sample_reproduces_the_synthetic_set_the_evaluation_saved(world):
         g = gen(world, label)
         stats = gen_stats_from_cfg(world.model, world.X, world.y, world.schema, world.cfg["generate"]) if variant == "residual" else None
         Xs, ys = generate(world.model, world.schema, [target] * k, 0, stats=stats)           # what evaluate_generator does
-        p = dl.synthetic_path(world.cfg, g, 0, variant)
+        p = synthetic_path(world.cfg, g, 0, variant)
         p.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(p, X=Xs, y=ys.astype(np.int16))
         s = dl.sample(world.cfg, g, 0, None, target, 0, variant, assets=world.assets)
         assert np.array_equal(s.X, np.load(p)["X"]) and np.array_equal(s.y, np.load(p)["y"])
-    assert dl.synthetic_path(world.cfg, gen(world, "B3"), 0, "plain").parent.name == "B3-plain_0"
-    assert dl.synthetic_path(world.cfg, gen(world, "B2"), 0, "plain").parent.name == "B2_0"           # B2 has no separate plain run
+    assert synthetic_path(world.cfg, gen(world, "B3"), 0, "plain").parent.name == "B3-plain_0"
+    assert synthetic_path(world.cfg, gen(world, "B2"), 0, "plain").parent.name == "B2_0"           # B2 has no separate plain run
 
 
 def test_dp_generator_cannot_use_the_residual_noise_and_plain_uses_only_the_weights(world):
@@ -216,7 +223,7 @@ def test_real_models_reproduce_every_saved_synthetic_set(monkeypatch):
     for g, seeds in dl.available_generators(cfg):
         model = dl.load_model(cfg, g, seeds[0], assets.schema)
         for variant in ("plain", "residual"):
-            p = dl.synthetic_path(cfg, g, seeds[0], variant)
+            p = synthetic_path(cfg, g, seeds[0], variant)
             if (variant == "residual" and g.dp) or (variant == "plain" and g.kind == "b2") or not p.exists():
                 continue
             s = dl.sample(cfg, g, seeds[0], None, target, seeds[0], variant, assets=assets, model=model)

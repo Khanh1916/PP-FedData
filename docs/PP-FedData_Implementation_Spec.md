@@ -107,7 +107,7 @@ ppfeddata/
 ├── requirements.txt, requirements-lock.txt, README.md, README.vi.md, BLOCKERS.md (if any)
 ```
 
-Single CLI: `python -m ppfeddata.cli <command> --config ...` with command ∈ {`inventory`, `harmonize`, `sample`, `preprocess`, `check`, `baseline`, `tune`, `b2`, `benchmark`, `b3`, `m1`, `tune-dp`, `verify-dp`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run`, `aggregate`, `demo`, `package`, `accept`, `fed-baseline`, `sensitivity`, `mia`, `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal`, `robustness`, `privacy-units`, `ids-followup`, `mg-nodp`, `check-extraction`, `extract-normal`, `split-check`, `mg-select`, `compare-published`, `noise-signal`, `b3-k1-check`, `explorer`} (**v1.3**; `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal` and `robustness` **v1.4**; `fed-baseline`, `sensitivity` and `mia` are the follow-ups after Phase 13: the classifier trained directly by FL, the extensions A4/A5, and membership inference with access to the released model).
+Single CLI: `python -m ppfeddata.cli <command> --config ...` with command ∈ {`inventory`, `harmonize`, `sample`, `preprocess`, `check`, `baseline`, `tune`, `b2`, `benchmark`, `b3`, `m1`, `tune-dp`, `verify-dp`, `m2`, `m3`, `secagg-check`, `secagg-report`, `run`, `aggregate`, `demo`, `package`, `accept`, `fed-baseline`, `sensitivity`, `mia`, `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal`, `robustness`, `privacy-units`, `ids-followup`, `mg-nodp`, `check-extraction`, `extract-normal`, `split-check`, `mg-select`, `compare-published`, `noise-signal`, `b3-k1-check`, `explorer`, `trace`} (**v1.3**; `scorecard`, `tune-dp-full`, `taug-rare`, `tune-fedsgd`, `secagg-bits`, `tune-marginal`, `recommend`, `mia-marginal` and `robustness` **v1.4**; `fed-baseline`, `sensitivity` and `mia` are the follow-ups after Phase 13: the classifier trained directly by FL, the extensions A4/A5, and membership inference with access to the released model).
 
 ---
 
@@ -656,7 +656,7 @@ classes). Then rerun Phase 4 (and Phase 3 if the row filter or `label_mode` chan
   - Mandatory sensitivity check: repeat with a **stream bootstrap** (whole streams drawn), marked † when the conclusion changes.
 - **R3:** only report the loss B2 − B3. **R4:** compare DP with `B3-plain` (same decoder, the ε = ∞ point); "reasonably monotone curve" = a step to a larger ε does not get worse by more than the larger std of the two points. **R5:** "within the noise" = the conclusion "does not work" under the R1 rule.
 - **R6:** B2 pools the real data, so it is **not eligible** (it stays in the table); the configurations "not worse than the best one under the R1 rule" count as **tied**, and ties are broken by the formal protection level (a finite ε, the smaller the stronger; then SecAgg). Also report the branch "DP guarantee required" (dropping only the overhead condition) and the ranking by TSTR next to TAug.
-- **Red flags:** F1 (B0 ≥ `f1_near_one`), F2 (TSTR beats B0 under the R1 rule; if raised, investigate by comparing with the class-balanced real reference B1b, the class-balance signal in the recall, and that the test set was not used for fitting/tuning), F3 (duplicates > `dup_rate_max` or DCR ratio < `dcr_ratio_min`), F4 (std > `seed_std_redflag`; rows inside and outside the matrix are told apart), F5 (the reported ε differs from the independently recomputed ε by more than `eps_recompute_rtol`).
+- **Red flags:** F1 (B0 ≥ `f1_near_one`), F2 (TSTR beats B0 under the R1 rule; if raised, investigate by comparing with the class-balanced real reference B1b, the class-balance signal in the recall, and that the test set was not used for fitting/tuning), F3 (duplicates > `dup_rate_max` or DCR ratio < `dcr_ratio_min`), F4 (std > `seed_std_redflag`; rows inside and outside the matrix are told apart), F5 (the reported ε differs from the independently recomputed ε by more than `eps_recompute_rtol`; for FedDP-Marginal, whose reported ε is an upper bound, the exact ε is above it by more than 0.1 %).
 - **Report section 9 is generated from `interpretation.json`; no number is written by hand.**
   - The report must have:
     - (9.9) the justification for using the CVAE when R1, R2 are negative: the CVAE is the **design premise** of the topic, not the result of a
@@ -847,6 +847,7 @@ per turn, stopping at each Gate.
     filter, two-pass analysis), the capture SYN_DDoS-AD_1 was exported by the authors in both directions, and the first study used the every-packet
     extraction.
 - [ ] The README is enough for someone else to rerun everything from scratch (**v1.3:** both READMEs; the real test is an install on a clean machine/venv).
+- [ ] Every check of the phase reports passes, or its failure is examined in `SPEC_DEVIATIONS.md`; the noise the FedDP-Marginal clients sent matches their ε; every recorded choice follows from its validation scores (C.29).
 
 ---
 
@@ -869,6 +870,7 @@ Use it only when the steps are handed to an AI agent; someone running them by ha
     (running it by hand or with an AI agent); section 3 and Phase 1 give the round-R `normal_csv_dir` and `expected_counts` (until now only in the
     round-R block of Phase 14); the README `results` block is written in the language of each file; the rules do not change.
   - 2026-10-25: Phases 4, 5, 9 and 11 mark the first-study numbers and names next to the round-R ones (SPEC_DEVIATIONS R.8).
+  - 2026-12-23: F5 covers FedDP-Marginal, the Definition of Done has one more box, new command `trace` (SPEC_DEVIATIONS C.29).
 - **v1.5, round R (2026-10-15/16):** Normal re-extracted with the authors' settings and everything rerun; the MG grid with 3 seeds, ε 0.5 / 2 / 20 for MG, the main configuration chosen on val at every ε; A2, A3 for the CVAE, federated SMOTE; new command `extract-normal`.
 - **v1.5, data-provenance addition (2026-10-13):** verification of the raw-data provenance (files against the Kaggle release, the Normal CSV extracted from the PCAP, the procedure against the authors' CSV, reproduction of the authors' export settings, effect on the results); new command `check-extraction`, folder `tools/`; one limitation added to the Definition of Done.
 - **v1.5, round Q1 addition (2026-10-12):** FedDP-Marginal without DP, through SecAgg+ and through plain Flower rounds (the framework's ε = ∞ reference), section 9.12, the `hidden-tables` scenario of `recommend`; new command `mg-nodp`.
