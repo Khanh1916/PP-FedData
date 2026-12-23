@@ -3,8 +3,9 @@
 For every class, the shares of that class's rows are drawn from Dirichlet(alpha * 1_K) over the K clients; small alpha =
 strong label skew (non-IID), large alpha = nearly IID. The whole draw is repeated until every client has at least
 `fl.min_client_size` rows. Indices refer to rows of the train split (`data/processed/<mode>/train.npz`) and are stored in
-`<work_dir>/partitions/alpha{alpha}_seed{seed}[_{mode}].json`. Rows are split regardless of TCP stream, so the same stream
-can be seen by several clients (stated as a limitation: client data is not stream-disjoint).
+`<work_dir>/partitions/alpha{alpha}_seed{seed}[_{mode}][_k{K}].json` (`_k{K}` when K is not the 5 clients of the main study).
+Rows are split regardless of TCP stream, so the same stream can be seen by several clients (stated as a limitation: client data
+is not stream-disjoint).
 """
 from __future__ import annotations
 
@@ -17,6 +18,8 @@ import numpy as np
 import pandas as pd
 
 logger = logging.getLogger("ppfeddata.partition")
+
+MAIN_CLIENTS = 5                      # `fl.num_clients` of the main study (configs/default.yaml): its partition files carry no `_k<K>`
 
 
 def dirichlet_partition(y: np.ndarray, num_clients: int, alpha: float, seed: int, min_size: int,
@@ -56,6 +59,9 @@ def label_table(y: np.ndarray, parts: list[np.ndarray], class_names: list[str]) 
 
 def partition_path(cfg: dict[str, Any], alpha: float, seed: int) -> Path:
     suffix = "" if cfg["label_mode"] == "6class" else f"_{cfg['label_mode']}"
+    k = int(cfg.get("fl", {}).get("num_clients", MAIN_CLIENTS))
+    if k != MAIN_CLIENTS:                                     # a configuration with another K (`robustness`) must not take the file of the main study
+        suffix += f"_k{k}"
     return Path(cfg["paths"]["work_dir"]) / "partitions" / f"alpha{alpha:g}_seed{seed}{suffix}.json"
 
 

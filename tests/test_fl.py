@@ -1,6 +1,7 @@
 """Phase 8 tests: Dirichlet partition, FedAvg, client determinism, checkpoint/resume through a real Flower simulation."""
 import json
 from collections import OrderedDict
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -56,11 +57,30 @@ def test_make_partition_stores_and_reloads(tmp_path):
     y = np.random.default_rng(3).integers(0, 3, 1000)
     p1, m1 = make_partition(cfg, y, ["a", "b", "c"], seed=2)
     f = partition_path(cfg, 0.5, 2)
-    assert f.exists() and f.name == "alpha0.5_seed2_toy.json" and json.loads(f.read_text())["sizes"] == m1["sizes"]
+    assert f.exists() and f.name == "alpha0.5_seed2_toy_k3.json" and json.loads(f.read_text())["sizes"] == m1["sizes"]
     p2, _ = make_partition(cfg, y, ["a", "b", "c"], seed=2)
     assert all(np.array_equal(a, b) for a, b in zip(p1, p2))
     t = label_table(y, p1, ["a", "b", "c"])
     assert t["n"].sum() == 1000 and (t[["a", "b", "c"]].sum(axis=1) == t["n"]).all()
+
+
+def test_another_number_of_clients_never_overwrites_the_main_partition(tmp_path):
+    """`robustness` changes `fl.num_clients` in its configuration: its files get the suffix `_k<K>`, and the file of the main study stays as it is."""
+    import yaml
+
+    from ppfeddata.robustness import FED, _cfg
+    cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "configs" / "default.yaml").read_text(encoding="utf-8"))
+    cfg["paths"]["work_dir"] = str(tmp_path)
+    y, names = np.random.default_rng(3).integers(0, 6, 30000), list("abcdef")
+    make_partition(cfg, y, names, seed=0)
+    main = tmp_path / "partitions" / "alpha0.5_seed0.json"
+    before = main.read_bytes()
+    for tag in ("k10", "k20"):
+        c = _cfg(cfg, *FED[tag])
+        make_partition(c, y, names, seed=0)
+        f = partition_path(c, 0.5, 0)                                      # the path the run specification stores
+        assert f.name == f"alpha0.5_seed0_{tag}.json" and len(json.loads(f.read_text())["parts"]) == FED[tag][1]
+    assert main.read_bytes() == before and partition_path(cfg, 0.5, 0) == main
 
 
 def test_b3_report_names_follow_the_label_mode_like_the_partition_files(tmp_path):
