@@ -3649,7 +3649,7 @@ user).**
 | Device | Role in the source | CPU | RAM |
 |---|---|---|---|
 | Milesight UG65 | gateway with MQTT integration ([Milesight](https://www.milesight.com/iot/product/lorawan-gateway/ug65)) | 4 x Cortex-A53, 1.5 GHz | 512 MB |
-| Siemens SIMATIC IOT2050 | IoT gateway; MQTT not named ([manual, 1.2](https://cache.industry.siemens.com/dl/files/016/109779016/att_1018122/v2/iot2050_operating_instructions_en_en-US.pdf)) | TI AM6528 or AM6548, 1 GHz | 1 or 2 GB |
+| Siemens SIMATIC IOT2050 | IoT gateway; MQTT not named ([product page](https://www.siemens.com/en-us/products/simatic-industrial-computing/iot2050/), [manual, 1.2](https://cache.industry.siemens.com/dl/files/016/109779016/att_1018122/v2/iot2050_operating_instructions_en_en-US.pdf)) | TI AM6528 or AM6548, 1 GHz | 1 or 2 GB |
 | Moxa UC-8100A-ME-T | IIoT gateway; MQTT not named ([data sheet, p. 2](https://moxa.com/getmedia/11085ce9-ac8b-4a2f-b7ea-0bc95ce9b820/moxa-uc-8100a-me-t-series-datasheet-v3.2.pdf)) | Cortex-A8, 1 GHz | 1 GB |
 | MultiTech Conduit | gateway for industrial IoT; MQTT not named ([data sheet](https://multitech.com/wp-content/uploads/86002282.pdf)) | ARM9, 400 MHz | printed as "128X16 MB DDR" (256 MB if 128M x 16 bit) |
 | Raspberry Pi 3 B+ | MQTT publisher and subscriber in the testbed of the dataset ([Table 3](https://doi.org/10.1016/j.comnet.2023.109809), [product page](https://www.raspberrypi.com/products/raspberry-pi-3-model-b-plus/)) | 4 x Cortex-A53, 1.4 GHz | 1 GB |
@@ -3659,12 +3659,15 @@ user).**
 
 | Work of one gateway | Peak memory | Completes with | Fails with |
 |---|---|---|---|
-| FedDP-Marginal with SecAgg+, whole run (MGr-eps5, 15 gateways of 3 seeds) | 238 to 297 MB | 512 MB | 256 MB |
-| CVAE, one round (B3, largest gateway) | 300 MB | 512 MB | 256 MB |
-| CVAE with DP-SGD, one round (M1-eps5, largest gateway) | 632 to 635 MB | 1 GB | 512 MB |
+| FedDP-Marginal with SecAgg+, whole run (MGr-eps5, 15 gateways of 3 seeds) | 239 to 314 MB | 512 MB | 256 MB |
+| CVAE, one round (B3, largest gateway) | 299 to 301 MB | 512 MB | 256 MB |
+| CVAE with DP-SGD, one round (M3o-t28-eps5, batch 512, layers 64 and 32, largest gateway) | 417 to 418 MB | 512 MB | 256 MB |
+| CVAE with DP-SGD, one round (M1d-t18-eps1, batch 1024, layers 64 and 32, largest gateway) | 464 to 469 MB | 512 MB | 256 MB |
+| CVAE with DP-SGD, one round (M1-eps5, batch 256, layers 256 and 128, largest gateway) | 632 to 635 MB | 1 GB | 512 MB |
+| CVAE with DP-SGD, one round (M1o-t3-eps10, batch 1024, layers 128 and 64, largest gateway) | 661 to 694 MB | 1 GB | 512 MB |
 
-- (d) *Reading:* the work fits in the memory of the devices with 1 GB or more. With 512 MB only the runs without DP-SGD fit, and with 256 MB none does
-  as the code is.
+- (d) *Reading:* the work fits in the memory of the devices with 1 GB or more. With 512 MB the runs without DP-SGD fit, and of those
+  with DP-SGD only the two with the smaller network. With 256 MB none does as the code is.
   - The operating system and an MQTT broker need memory beside it, and are not in these numbers.
   - The hardware of a gateway changes time and memory, not the scores, so no run is repeated.
 - (e) *Not modelled or measured:* the slower processor of a gateway, network delay, packet capture and feature extraction. The measurement ran under
@@ -3672,6 +3675,7 @@ user).**
 - (f) *Origin of the numbers:* scripts run by hand, not a command of this repository. The vectors of FedDP-Marginal equal those the gateways sent in the
   recorded runs.
 
-**Evidence:** `src/ppfeddata/fl/mg_app.py`, `src/ppfeddata/fl/run.py` (client resources), `artifacts/MGr-eps5_*`, `artifacts/B3_1`, `artifacts/M1-eps5_1`
+**Evidence:** `src/ppfeddata/fl/mg_app.py`, `src/ppfeddata/fl/run.py` (client resources), `artifacts/MGr-eps5_*`, `artifacts/B3_1`, `artifacts/M1-eps5_1`,
+`artifacts/M1d-t18-eps1_1`, `artifacts/M3o-t28-eps5_1`, `artifacts/M1o-t3-eps10_1`
 
 [back to the row in the table](#row-c34)

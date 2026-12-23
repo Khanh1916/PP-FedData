@@ -3650,7 +3650,7 @@ người dùng yêu cầu).**
 | Thiết bị | Vai trò theo nguồn | CPU | RAM |
 |---|---|---|---|
 | Milesight UG65 | gateway có tích hợp MQTT ([Milesight](https://www.milesight.com/iot/product/lorawan-gateway/ug65)) | 4 x Cortex-A53, 1,5 GHz | 512 MB |
-| Siemens SIMATIC IOT2050 | IoT gateway; không nêu MQTT ([tài liệu, 1.2](https://cache.industry.siemens.com/dl/files/016/109779016/att_1018122/v2/iot2050_operating_instructions_en_en-US.pdf)) | TI AM6528 hoặc AM6548, 1 GHz | 1 hoặc 2 GB |
+| Siemens SIMATIC IOT2050 | IoT gateway; không nêu MQTT ([trang sản phẩm](https://www.siemens.com/en-us/products/simatic-industrial-computing/iot2050/), [tài liệu, 1.2](https://cache.industry.siemens.com/dl/files/016/109779016/att_1018122/v2/iot2050_operating_instructions_en_en-US.pdf)) | TI AM6528 hoặc AM6548, 1 GHz | 1 hoặc 2 GB |
 | Moxa UC-8100A-ME-T | IIoT gateway; không nêu MQTT ([data sheet, tr. 2](https://moxa.com/getmedia/11085ce9-ac8b-4a2f-b7ea-0bc95ce9b820/moxa-uc-8100a-me-t-series-datasheet-v3.2.pdf)) | Cortex-A8, 1 GHz | 1 GB |
 | MultiTech Conduit | gateway cho IoT công nghiệp; không nêu MQTT ([data sheet](https://multitech.com/wp-content/uploads/86002282.pdf)) | ARM9, 400 MHz | in là "128X16 MB DDR" (256 MB nếu là 128M x 16 bit) |
 | Raspberry Pi 3 B+ | publisher và subscriber MQTT trong testbed của bộ dữ liệu ([Bảng 3](https://doi.org/10.1016/j.comnet.2023.109809), [trang sản phẩm](https://www.raspberrypi.com/products/raspberry-pi-3-model-b-plus/)) | 4 x Cortex-A53, 1,4 GHz | 1 GB |
@@ -3660,12 +3660,15 @@ người dùng yêu cầu).**
 
 | Phần việc của một gateway | Bộ nhớ đỉnh | Chạy xong với | Không chạy được với |
 |---|---|---|---|
-| FedDP-Marginal với SecAgg+, cả lần chạy (MGr-eps5, 15 gateway của 3 seed) | 238 đến 297 MB | 512 MB | 256 MB |
-| CVAE, một vòng (B3, gateway lớn nhất) | 300 MB | 512 MB | 256 MB |
-| CVAE với DP-SGD, một vòng (M1-eps5, gateway lớn nhất) | 632 đến 635 MB | 1 GB | 512 MB |
+| FedDP-Marginal với SecAgg+, cả lần chạy (MGr-eps5, 15 gateway của 3 seed) | 239 đến 314 MB | 512 MB | 256 MB |
+| CVAE, một vòng (B3, gateway lớn nhất) | 299 đến 301 MB | 512 MB | 256 MB |
+| CVAE với DP-SGD, một vòng (M3o-t28-eps5, batch 512, lớp 64 và 32, gateway lớn nhất) | 417 đến 418 MB | 512 MB | 256 MB |
+| CVAE với DP-SGD, một vòng (M1d-t18-eps1, batch 1024, lớp 64 và 32, gateway lớn nhất) | 464 đến 469 MB | 512 MB | 256 MB |
+| CVAE với DP-SGD, một vòng (M1-eps5, batch 256, lớp 256 và 128, gateway lớn nhất) | 632 đến 635 MB | 1 GB | 512 MB |
+| CVAE với DP-SGD, một vòng (M1o-t3-eps10, batch 1024, lớp 128 và 64, gateway lớn nhất) | 661 đến 694 MB | 1 GB | 512 MB |
 
-- (d) *Cách đọc:* phần việc vừa với bộ nhớ của các thiết bị có từ 1 GB. Với 512 MB chỉ các lần chạy không có DP-SGD vừa, và với 256 MB thì không phần
-  nào chạy được với code hiện tại.
+- (d) *Cách đọc:* phần việc vừa với bộ nhớ của các thiết bị có từ 1 GB. Với 512 MB, các lần chạy không có DP-SGD vừa, còn
+  trong các lần có DP-SGD chỉ hai lần dùng mạng nhỏ hơn vừa. Với 256 MB thì không phần nào chạy được với code hiện tại.
   - Hệ điều hành và MQTT broker cần thêm bộ nhớ bên cạnh, và không nằm trong các số này.
   - Phần cứng của gateway làm đổi thời gian và bộ nhớ, không làm đổi điểm số, nên không chạy lại lần nào.
 - (e) *Chưa mô phỏng hoặc chưa đo:* bộ xử lý chậm hơn của gateway, độ trễ mạng, việc bắt gói và trích đặc trưng. Phép đo chạy trên Windows với bộ xử lý
@@ -3673,7 +3676,7 @@ người dùng yêu cầu).**
 - (f) *Nguồn của các số:* script chạy tay, không phải một lệnh của repo này. Các vector của FedDP-Marginal trùng với những gì các gateway đã gửi trong
   các run đã ghi.
 
-**Bằng chứng:** `src/ppfeddata/fl/mg_app.py`, `src/ppfeddata/fl/run.py` (tài nguyên của client), `artifacts/MGr-eps5_*`, `artifacts/B3_1`,
-`artifacts/M1-eps5_1`
+**Bằng chứng:** `src/ppfeddata/fl/mg_app.py`, `src/ppfeddata/fl/run.py` (tài nguyên của client), `artifacts/MGr-eps5_*`, `artifacts/B3_1`, `artifacts/M1-eps5_1`,
+`artifacts/M1d-t18-eps1_1`, `artifacts/M3o-t28-eps5_1`, `artifacts/M1o-t3-eps10_1`
 
 [quay lại dòng trong bảng](#row-c34)
