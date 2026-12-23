@@ -36,6 +36,7 @@ quota_11class:
 train_sampling:
   max_rows_per_stream: null
 preprocess:
+  # No code reads multi_value: the first element is always used (data/parse_multi.py). It stays because the config hash of the recorded runs includes it.
   multi_value: {message_type: first, numeric_multi: first}   # G1: Normal export keeps first occurrence only (spec default was first+count / sum)
   categorical_top_k: 10
   log1p_skew_threshold: 2.0

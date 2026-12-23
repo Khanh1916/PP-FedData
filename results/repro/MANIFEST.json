@@ -1,6 +1,6 @@
 {
   "label_mode": "6class",
-  "git_commit": "2d0b176dc4806b85dcda36d70c565b8bb419a992",
+  "git_commit": "4991c56ad48d2fc9e1f01a9f5419bb97010fb477",
   "files": {
     "results/runs.csv": {
       "sha256": "0a340e9a93b779b703c1923b71dfffb6e1a8f61be290ad1efa23cc80923d7ff3",
@@ -11,12 +11,12 @@
       "bytes": 595526
     },
     "results/interpretation.json": {
-      "sha256": "fa47157b1961928e37c6042c72319405d0f9444d30d954cc8b75aa1b61a2f663",
-      "bytes": 502406
+      "sha256": "bd2e1dcb21572745bf51f5b8fc3fc6f1f2223fec70b75cbe777e92eb8df7f41a",
+      "bytes": 540751
     },
     "results/reports/final_report.md": {
-      "sha256": "b73464329687f51bf0c9e285d5112f97ff5ca511f96575272d4ba76d657dc25f",
-      "bytes": 139129
+      "sha256": "2f6fcef9c2020a08b5803c7a6a639dbd67f8ec9975c03b462a3b922ff9742a4c",
+      "bytes": 141678
     },
     "results/manifests/split_manifest_6class.json": {
       "sha256": "482b5eae0af79b449b9e96d49d8cc8e9c2e45947c2403ac327cf817628f2609c",
@@ -35,7 +35,7 @@
       "bytes": 4998
     },
     "results/repro/environment.json": {
-      "sha256": "a30385914f302afe1bb9115dcc48cd91ac55b5dc8c882ebafd65fe8200a6b837",
+      "sha256": "6bb3a00a190c6b016ed1e105c4611868aa12730e434879f1c4be8d0b11cd50cd",
       "bytes": 807
     },
     "results/repro/configs/best_cvae.yaml": {
@@ -71,8 +71,8 @@
       "bytes": 23191
     },
     "results/repro/configs/default.yaml": {
-      "sha256": "1de360c4c93a56a6bca41db504d430afeeacb59f08352270fb504018d21c82e9",
-      "bytes": 8248
+      "sha256": "2f9fb6db89e1b165f9ca7d07cbe4d6aa50b4038b369baf9bc8ffd273c0e55dfb",
+      "bytes": 8403
     },
     "results/repro/configs/feature_decisions.yaml": {
       "sha256": "cdc68dcbbedb9c504e641a2aefa3835714c9f415f4c5848426cf37583a7c1e75",
